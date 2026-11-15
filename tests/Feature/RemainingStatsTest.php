@@ -95,14 +95,14 @@ class RemainingStatsTest extends TestCase
         $admin = User::factory()->role(UserRole::Admin)->create();
         CommissionTeam::where('commission', Commission::Liturgique->value)->update(['leader_id' => $leader->id, 'associate_id' => $associate->id]);
         $document = Document::factory()->create(['commission' => Commission::Liturgique, 'category' => 'Partition', 'visibility' => 'private']);
-        foreach ([[$leader, 1], [$associate, 1], [$admin, 0]] as [$user, $expected]) {
+        foreach ([[$leader, 1], [$associate, 1], [$admin, 1]] as [$user, $expected]) {
             $this->actingAs($user);
             $this->assertSame($expected, $this->statsComponent('Works/Index')->stats()['partitions']);
         }
         $document->update(['visibility' => 'published']);
         $this->assertSame(1, $this->statsComponent('Works/Index')->stats()['partitions']);
         $document->update(['visibility' => 'private']);
-        $this->assertSame(0, $this->statsComponent('Works/Index')->stats()['partitions']);
+        $this->assertSame(1, $this->statsComponent('Works/Index')->stats()['partitions']);
     }
 
     public function test_dates_include_today_without_counting_missing_dates_as_overdue(): void

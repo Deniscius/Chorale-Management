@@ -70,7 +70,7 @@ class PersistentFilesAndCommissionAccessTest extends TestCase
         $doc = Document::factory()->create(['commission' => Commission::Liturgique, 'visibility' => 'private', 'path' => 'documents/retained.pdf', 'mime_type' => 'application/pdf', 'original_name' => 'Programme de messe.pdf']);
         Storage::fake('local');
         $this->actingAs($leader)->get(route('documents.download', $doc))->assertOk()->assertStreamedContent('%PDF-1.4 retained')->assertHeader('X-Content-Type-Options', 'nosniff');
-        $this->actingAs(User::factory()->role(UserRole::Admin)->create())->get(route('documents.download', $doc))->assertForbidden();
+        $this->actingAs(User::factory()->role(UserRole::Admin)->create())->get(route('documents.download', $doc))->assertOk()->assertStreamedContent('%PDF-1.4 retained');
     }
 
     public function test_quota_failure_preserves_the_existing_file(): void

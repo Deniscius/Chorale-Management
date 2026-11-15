@@ -48,7 +48,9 @@ class AuditHardeningTest extends TestCase
         foreach (UserRole::cases() as $role) {
             $user = User::factory()->role($role)->create();
             foreach ($docs as $doc) {
-                $this->actingAs($user)->get(route('documents.download', $doc))->assertStatus((! $doc->commission->hasPrivateArchive() && in_array($doc->commission, Commission::forRole($role), true)) ? 200 : 403);
+                $allowed = $role === UserRole::Admin
+                    || (! $doc->commission->hasPrivateArchive() && in_array($doc->commission, Commission::forRole($role), true));
+                $this->actingAs($user)->get(route('documents.download', $doc))->assertStatus($allowed ? 200 : 403);
             }
         }
     }

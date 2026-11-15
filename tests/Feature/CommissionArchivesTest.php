@@ -45,16 +45,17 @@ class CommissionArchivesTest extends TestCase
         return $d;
     }
 
-    public function test_private_partition_is_reserved_to_the_two_designated_users(): void
+    public function test_private_partition_is_reserved_to_the_designated_users_and_tenant_administrator(): void
     {
         [$leader,$associate] = $this->team();
         $doc = $this->document();
-        foreach (UserRole::cases() as $role) {
+        foreach (array_filter(UserRole::cases(), fn (UserRole $role) => $role !== UserRole::Admin) as $role) {
             $u = User::factory()->role($role)->create();
             $this->actingAs($u)->get(route('documents.download', $doc))->assertForbidden();
             $this->get('/documents?commission=commission_liturgique')->assertOk()->assertDontSee($doc->title);
         }
-        foreach ([$leader, $associate] as $u) {
+        $admin = User::factory()->role(UserRole::Admin)->create();
+        foreach ([$leader, $associate, $admin] as $u) {
             $this->actingAs($u)->get(route('documents.download', $doc))->assertOk()->assertHeader('Cache-Control', 'no-store, private');
             $this->get('/documents?commission=commission_liturgique')->assertSee($doc->title);
         }

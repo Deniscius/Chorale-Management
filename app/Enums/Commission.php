@@ -80,12 +80,21 @@ enum Commission: string
 
     public function canManageArchive(?User $user, ?CommissionTeam $team = null): bool
     {
-        if (! $this->hasPrivateArchive()) {
-            return $this->canManage($user);
-        }
         if (! $user) {
             return false;
         }
+
+        // L'administrateur du tenant conserve la maîtrise de chaque archive,
+        // y compris des archives liturgiques et du secrétariat qui ont une
+        // équipe dédiée pour les responsables délégués.
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if (! $this->hasPrivateArchive()) {
+            return $this->canManage($user);
+        }
+
         $team ??= CommissionTeam::where('commission', $this->value)->first();
 
         return $team?->allows($user) ?? false;

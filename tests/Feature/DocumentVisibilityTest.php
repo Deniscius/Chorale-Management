@@ -65,6 +65,16 @@ class DocumentVisibilityTest extends TestCase
         }
     }
 
+    public function test_tenant_administrator_can_manage_private_liturgical_archives_without_team_assignment(): void
+    {
+        $admin = User::factory()->role(UserRole::Admin)->create();
+
+        $this->assertTrue(Commission::Liturgique->canManageArchive($admin));
+
+        Livewire::actingAs($admin)->test(Index::class, ['commission' => Commission::Liturgique->value])
+            ->assertSee('Importer un document');
+    }
+
     public function test_whole_choir_sharing_is_discoverable_and_revocation_protects_bytes_and_metadata(): void
     {
         Storage::fake('local');

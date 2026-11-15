@@ -2,8 +2,14 @@
     <x-page-header title="Œuvres & partitions" icon="book"
         :subtitle="'Répertoire, œuvres et supports — '.$this->stats['total'].' œuvre(s) enregistrée(s).'">
         <x-slot name="actions">
-            <a href="{{ route('documents.index',['commission'=>'commission_liturgique','categorie'=>'Partition']) }}" wire:navigate class="btn btn-secondary">Archives des partitions</a>
+            <a href="{{ route('documents.index',['commission'=>'commission_liturgique','categorie'=>'Partition']) }}" wire:navigate class="btn btn-secondary">Voir les partitions</a>
             <a href="{{ route('documents.index',['commission'=>'commission_liturgique','categorie'=>'Programme de messe']) }}" wire:navigate class="btn btn-secondary">Programmes de messe</a>
+            @if ($this->canImportLiturgicalDocuments())
+                <a href="{{ route('documents.index',['commission'=>'commission_liturgique','categorie'=>'Partition']) }}" wire:navigate class="btn btn-secondary">
+                    <x-icon name="upload" class="h-4 w-4" />
+                    Importer une partition
+                </a>
+            @endif
             @if ($this->canManage())
                 <button type="button" wire:click="create"
                     class="btn btn-primary">

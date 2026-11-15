@@ -3,6 +3,7 @@
 namespace App\Livewire\Works;
 
 use App\Enums\Difficulty;
+use App\Enums\Commission;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Livewire\Concerns\InteractsWithModule;
@@ -62,6 +63,11 @@ class Index extends Component
     {
         $this->reset(['search', 'type', 'seasonId', 'difficulty', 'repertoire', 'overview']);
         $this->resetPage();
+    }
+
+    public function canImportLiturgicalDocuments(): bool
+    {
+        return Commission::Liturgique->canManageArchive(auth()->user());
     }
 
     public function create(): void

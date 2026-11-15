@@ -133,6 +133,14 @@ class Document extends Model
         if (! $user) {
             return $query->whereRaw('1=0');
         }
+
+        // L'administrateur du tenant peut auditer et administrer toutes les
+        // archives privées sans devoir être ajouté à chaque équipe.
+        if ($user->isAdmin()) {
+            return $query->where($query->qualifyColumn('tenant_id'), $user->tenant_id)
+                ->whereIn('visibility', ['private', 'commission', 'published']);
+        }
+
         $readable = array_map(fn ($c) => $c->value, Commission::forUser($user));
         $manageable = array_map(fn ($c) => $c->value, array_filter(Commission::cases(),
             fn ($c) => ! $c->hasPrivateArchive() && $c->canManageArchive($user)));

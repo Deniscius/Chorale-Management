@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EventStatus;
 use App\Enums\UserRole;
 use App\Models\Choir;
 use App\Models\Rehearsal;
@@ -10,8 +11,8 @@ use App\Models\User;
 use App\Services\RehearsalPlanner;
 use App\Services\RehearsalRhythmRemoval;
 use Carbon\CarbonImmutable;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 final class RehearsalRhythmRetirementTest extends TestCase
@@ -39,7 +40,7 @@ final class RehearsalRhythmRetirementTest extends TestCase
         $this->assertNull(RehearsalRhythm::find($rhythm->id));
     }
 
-    public function test_used_rhythm_is_deactivated_without_deleting_rehearsals(): void
+    public function test_used_rhythm_is_deleted_without_deleting_rehearsals(): void
     {
         CarbonImmutable::setTestNow('2026-11-06 09:00:00');
         $this->actingAs(User::factory()->role(UserRole::Admin)->create());
@@ -47,9 +48,12 @@ final class RehearsalRhythmRetirementTest extends TestCase
         $from = CarbonImmutable::parse('2026-11-07');
 
         $this->assertSame(1, app(RehearsalPlanner::class)->generate($from, $from));
-        $this->assertSame('archived', app(RehearsalRhythmRemoval::class)->remove($rhythm->id));
-        $this->assertFalse($rhythm->fresh()->is_active);
-        $this->assertSame(1, Rehearsal::query()->where('rehearsal_rhythm_id', $rhythm->id)->count());
+        $sessionId = Rehearsal::query()->sole()->id;
+        $this->assertSame('deleted', app(RehearsalRhythmRemoval::class)->remove($rhythm->id));
+        $this->assertNull($rhythm->fresh());
+        $session = Rehearsal::findOrFail($sessionId);
+        $this->assertNull($session->rehearsal_rhythm_id);
+        $this->assertSame(EventStatus::Annulee, $session->status);
         $this->assertSame(0, app(RehearsalPlanner::class)->generate($from->addWeek(), $from->addWeek()));
         CarbonImmutable::setTestNow();
     }

@@ -38,11 +38,11 @@ class Index extends Component
     #[Url(as: 'type', except: '')]
     public string $type = '';
 
-    #[Url(as: 'statut', except: '')]
-    public string $status = '';
+    #[Url(as: 'statut', except: 'planifiee')]
+    public string $status = 'planifiee';
 
-    #[Url(as: 'periode', except: '')]
-    public string $period = '';
+    #[Url(as: 'periode', except: 'avenir')]
+    public string $period = 'avenir';
 
     public bool $showForm = false;
 
@@ -162,8 +162,8 @@ class Index extends Component
         $row = Rehearsal::query()
             ->when(app(ManagementYearContext::class)->selected(), fn ($q, $year) => $q->whereDate('date', '>=', $year->starts_on)->whereDate('date', '<=', $year->ends_on))
             ->selectRaw(
-                'COUNT(*) AS total, COALESCE(SUM(CASE WHEN date >= ? THEN 1 ELSE 0 END), 0) AS avenir, COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) AS terminees',
-                [today()->toDateString(), EventStatus::Terminee->value]
+                'COUNT(*) AS total, COALESCE(SUM(CASE WHEN date >= ? AND status = ? THEN 1 ELSE 0 END), 0) AS avenir, COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) AS terminees',
+                [today()->toDateString(), EventStatus::Planifiee->value, EventStatus::Terminee->value]
             )->toBase()->first();
 
         return ['total' => (int) $row->total, 'avenir' => (int) $row->avenir, 'terminees' => (int) $row->terminees, 'presence' => (int) app(TenantContext::class)->table('rehearsal_attendances')->where('status', 'present')->count()];

@@ -383,7 +383,7 @@ final class RehearsalRhythmNotebookSyncTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-11-04 09:00:00'));
         $this->actingAs(User::factory()->role(UserRole::Admin)->create());
         $rhythm = $this->rhythm();
-        $other = Choir::factory()->create();
+        $other = Choir::factory()->create(['name' => 'Chorale secondaire', 'slug' => 'chorale-secondaire']);
 
         Livewire::test(Rhythms::class)->set('choir_id', (string) $other->id)
             ->set('replaces_id', (string) $rhythm->id)->call('save')->assertHasErrors('replaces_id');

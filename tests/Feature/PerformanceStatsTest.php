@@ -136,7 +136,7 @@ class PerformanceStatsTest extends TestCase
     {
         return [
             'total' => Rehearsal::count(),
-            'avenir' => Rehearsal::whereDate('date', '>=', today())->count(),
+            'avenir' => Rehearsal::whereDate('date', '>=', today())->where('status', EventStatus::Planifiee->value)->count(),
             'terminees' => Rehearsal::where('status', EventStatus::Terminee->value)->count(),
             'presence' => (int) DB::table('rehearsal_attendances')->where('status', 'present')->count(),
         ];

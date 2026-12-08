@@ -9,9 +9,21 @@
     <form wire:submit="save" class="rounded-xl border bg-white p-5 space-y-4">
         <x-validation-summary />
         <h2 class="font-semibold">{{ $editingId ? 'Modifier le rythme' : 'Nouveau rythme hebdomadaire' }}</h2>
+        @if(!$editingId)
+            <label class="block text-sm">Rythme à remplacer (facultatif)
+                <select wire:model="replaces_id" class="form-select mt-1">
+                    <option value="">Aucun — ajouter un créneau supplémentaire</option>
+                    @foreach($rhythms->where('choir_id', (int) $choir_id) as $existing)
+                        <option value="{{ $existing->id }}">{{ [1=>'Lundi',2=>'Mardi',3=>'Mercredi',4=>'Jeudi',5=>'Vendredi',6=>'Samedi',7=>'Dimanche'][$existing->weekday] }} à {{ substr($existing->starts_at, 0, 5) }} — depuis le {{ $existing->effective_from->format('d/m/Y') }}</option>
+                    @endforeach
+                </select>
+                @error('replaces_id')<span class="text-red-600">{{ $message }}</span>@enderror
+                <span class="mt-1 block text-xs text-slate-500">Choisissez l’ancien rythme pour le remplacer à la date d’application. Ses séances futures seront recalculées.</span>
+            </label>
+        @endif
         <div class="grid gap-4 sm:grid-cols-3">
             <label class="block text-sm">Chorale
-                <select wire:model="choir_id" class="form-select mt-1" required>
+                <select wire:model.live="choir_id" class="form-select mt-1" required>
                     @foreach($choirs as $choir)<option value="{{ $choir->id }}">{{ $choir->name }}</option>@endforeach
                 </select>
                 @error('choir_id')<span class="text-red-600">{{ $message }}</span>@enderror
@@ -54,13 +66,13 @@
     </form>
     <section class="rounded-xl border bg-white p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="font-semibold">Rythmes configurés</h2>
+            <h2 class="font-semibold">Rythmes configurés</h2><span class="text-xs text-slate-500">Prochaines séances en premier</span>
             <button type="button" wire:click="generate" wire:confirm="Générer les séances des 45 prochains jours ? Les répétitions existantes seront conservées." class="btn btn-primary">Programmer les 45 prochains jours</button>
         </div>
-        <p class="text-xs text-slate-600">Le rythme prend effet à la date « Applicable à partir du », uniquement pour le jour choisi. Si vous modifiez un rythme avec une date future, l’ancien reste valable jusqu’à la veille et le nouveau prend le relais sans trou dans le planning. Les séances personnalisées, celles ayant des présences, des œuvres ou des rappels conservent leurs données. Aucune répétition passée n’est supprimée.</p>
+        <p class="text-xs text-slate-600">Le rythme prend effet à la date « Applicable à partir du », uniquement pour le jour choisi. Si vous modifiez ou remplacez un rythme avec une date future, l’ancien reste valable jusqu’à la veille et le nouveau prend le relais sans trou dans le planning. Les séances personnalisées, celles ayant des présences, des œuvres ou des rappels conservent leurs données. Aucune répétition passée n’est supprimée.</p>
         <div class="overflow-x-auto">
             <table class="table w-full text-left text-sm">
-                <thead><tr class="border-b"><th class="p-2">Chorale</th><th class="p-2">Jour</th><th class="p-2">Horaire</th><th class="p-2">Période</th><th class="p-2">État</th><th class="p-2"></th></tr></thead>
+                <thead><tr class="border-b"><th class="p-2">Chorale</th><th class="p-2">Jour</th><th class="p-2">Horaire</th><th class="p-2">Période</th><th class="p-2">Prochaine séance</th><th class="p-2">État</th><th class="p-2"></th></tr></thead>
                 <tbody>
                     @forelse($rhythms as $rhythm)
                         <tr wire:key="rhythm-{{ $rhythm->id }}" class="border-b">
@@ -68,6 +80,7 @@
                             <td class="p-2">{{ [1=>'Lundi',2=>'Mardi',3=>'Mercredi',4=>'Jeudi',5=>'Vendredi',6=>'Samedi',7=>'Dimanche'][$rhythm->weekday] }}</td>
                             <td class="p-2">{{ substr($rhythm->starts_at, 0, 5) }} – {{ $rhythm->ends_at ? substr($rhythm->ends_at,0,5) : '—' }}</td>
                             <td class="p-2">{{ $rhythm->effective_from->format('d/m/Y') }} – {{ $rhythm->effective_until?->format('d/m/Y') ?? 'Sans fin' }}</td>
+                            <td class="p-2">{{ $rhythm->nextOccurrence()?->format('d/m/Y à H:i') ?? 'Aucune séance à venir' }}</td>
                             <td class="p-2">{{ $rhythm->is_active ? 'Actif' : 'Inactif' }}</td>
                             <td class="p-2">
                                 <div class="flex flex-wrap items-center gap-3">
@@ -76,13 +89,13 @@
                                         wire:confirm="Vérifier et aligner les séances futures de ce rythme dans les carnets ? Seules les séances automatiquement créées et jamais modifiées, sans présence, œuvre ou rappel, seront corrigées ou annulées. Toutes les autres seront conservées."
                                         class="font-semibold text-sky-700">Réparer les carnets</button>
                                     <button type="button" wire:click="remove({{ $rhythm->id }})"
-                                        wire:confirm="{{ $rhythm->rehearsals_count ? 'Ce rythme a déjà généré des répétitions. Il sera désactivé, mais les séances, présences et notifications seront conservées. Continuer ?' : 'Ce rythme n’a jamais servi. Le supprimer définitivement ?' }}"
-                                        class="font-semibold text-red-700">{{ $rhythm->rehearsals_count ? 'Arrêter le rythme' : 'Supprimer' }}</button>
+                                        wire:confirm="Supprimer ce rythme et annuler ses séances automatiques futures ? Les répétitions passées et les séances personnalisées ou avec historique seront conservées."
+                                        class="font-semibold text-red-700">Supprimer</button>
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="p-4 text-slate-500">Aucun rythme configuré.</td></tr>
+                        <tr><td colspan="7" class="p-4 text-slate-500">Aucun rythme configuré.</td></tr>
                     @endforelse
                 </tbody>
             </table>

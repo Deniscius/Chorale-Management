@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,6 +22,26 @@ final class RehearsalRhythm extends Model
             'effective_until' => 'date',
             'is_active' => 'boolean',
         ];
+    }
+
+    /** Next real appointment, including future start dates and expired periods. */
+    public function nextOccurrence(?CarbonImmutable $at = null): ?CarbonImmutable
+    {
+        if (! $this->is_active) {
+            return null;
+        }
+
+        $at ??= CarbonImmutable::now();
+        $day = $at->startOfDay()->max(CarbonImmutable::instance($this->effective_from)->startOfDay());
+        $day = $day->addDays(($this->weekday - $day->dayOfWeekIso + 7) % 7);
+        $next = $day->setTimeFromTimeString($this->starts_at);
+        if ($next->lt($at)) {
+            $next = $next->addWeek();
+        }
+
+        return $this->effective_until && $next->startOfDay()->gt($this->effective_until)
+            ? null
+            : $next;
     }
 
     public function choir(): BelongsTo

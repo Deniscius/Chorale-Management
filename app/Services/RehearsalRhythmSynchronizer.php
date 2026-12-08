@@ -19,7 +19,7 @@ final class RehearsalRhythmSynchronizer
     /** Recover old automatically generated sessions created before synchronization existed. */
     public function repairPreviouslyGenerated(RehearsalRhythm $rhythm): array
     {
-        return $this->synchronize($rhythm, $rhythm->getRawOriginal(), true);
+        return $this->synchronize($rhythm, $rhythm->getRawOriginal(), true, true);
     }
 
     /**
@@ -30,11 +30,11 @@ final class RehearsalRhythmSynchronizer
      * @param  array<string, mixed>|null  $previous  previous rhythm attributes
      * @return array{updated:int,cancelled:int,protected:int,created:int}
      */
-    public function synchronize(RehearsalRhythm $rhythm, ?array $previous, bool $repairLegacy = false): array
+    public function synchronize(RehearsalRhythm $rhythm, ?array $previous, bool $repairLegacy = false, bool $repairOutdated = false): array
     {
         $counts = ['updated' => 0, 'cancelled' => 0, 'protected' => 0, 'created' => 0];
         if ($previous !== null) {
-            DB::transaction(function () use ($rhythm, $previous, $repairLegacy, &$counts): void {
+            DB::transaction(function () use ($rhythm, $previous, $repairLegacy, $repairOutdated, &$counts): void {
                 $current = RehearsalRhythm::query()->whereKey($rhythm->id)->lockForUpdate()->firstOrFail();
                 $sessions = Rehearsal::query()->where(function ($query) use ($current, $repairLegacy): void {
                     $query->where('rehearsal_rhythm_id', $current->id);
@@ -73,12 +73,18 @@ final class RehearsalRhythmSynchronizer
                         && $session->notes === self::GENERATED_NOTE
                         && ! $session->attendances_exists && ! $session->reminders_exists && ! $session->works_exists
                         && ! $notifiedIds->has((int) $session->id)
-                        && ($repairLegacy
-                            ? ($session->created_by === null && $session->created_at->equalTo($session->updated_at))
+                        && ($session->rehearsal_rhythm_id === null
+                            ? ($repairLegacy && $session->created_by === null && $session->created_at->equalTo($session->updated_at)
+                                && (int) $session->date->dayOfWeekIso === (int) $previous['weekday']
+                                && $session->starts_at === substr((string) $previous['starts_at'], 0, 5)
+                                && $session->ends_at === (empty($previous['ends_at']) ? null : substr((string) $previous['ends_at'], 0, 5))
+                                && ($session->venue ?: null) === ($previous['venue'] ?: null))
                             : ((int) $session->choir_id === (int) $previous['choir_id']
                                 && $session->starts_at === substr((string) $previous['starts_at'], 0, 5)
                                 && $session->ends_at === (empty($previous['ends_at']) ? null : substr((string) $previous['ends_at'], 0, 5))
-                                && $session->venue === ($previous['venue'] ?: null)));
+                                && ($session->venue ?: null) === ($previous['venue'] ?: null))
+                            || ($repairOutdated && $session->rehearsal_rhythm_id !== null
+                                && $session->created_by === null && $session->created_at->equalTo($session->updated_at)));
 
                     if (! $untouched) {
                         $counts['protected']++;

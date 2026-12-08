@@ -47,6 +47,29 @@ final class Rhythms extends Component
         $this->authorizeManage();
         $this->effective_from = today()->toDateString();
         $this->choir_id = (string) (Choir::query()->orderBy('id')->value('id') ?? '');
+        $this->selectDefaultReplacement();
+    }
+
+    public function updatedChoirId(): void
+    {
+        if ($this->editingId === null) {
+            $this->selectDefaultReplacement();
+        }
+    }
+
+    private function replacementRhythms()
+    {
+        return RehearsalRhythm::query()->where('choir_id', $this->choir_id)
+            ->where('is_active', true)
+            ->where(fn ($query) => $query->whereNull('effective_until')
+                ->orWhereDate('effective_until', '>=', today()->toDateString()))
+            ->get()->filter(fn (RehearsalRhythm $rhythm) => $rhythm->nextOccurrence() !== null);
+    }
+
+    private function selectDefaultReplacement(): void
+    {
+        $choices = $this->replacementRhythms();
+        $this->replaces_id = $choices->count() === 1 ? (string) $choices->first()->id : '';
     }
 
     public function edit(int $id): void
@@ -68,10 +91,11 @@ final class Rhythms extends Component
     public function save(RehearsalRhythmSynchronizer $synchronizer): void
     {
         $this->authorizeManage();
+        $replacementIds = $this->replacementRhythms()->modelKeys();
         $data = $this->validate([
             'choir_id' => ['required', 'integer', Rule::exists('choirs', 'id')->where('tenant_id', app(TenantContext::class)->requireId())],
-            'replaces_id' => ['nullable', 'integer', Rule::exists('rehearsal_rhythms', 'id')
-                ->where('tenant_id', app(TenantContext::class)->requireId())->where('choir_id', $this->choir_id)],
+            'replaces_id' => [Rule::requiredIf($this->editingId === null && $replacementIds !== []),
+                'nullable', 'integer', Rule::in($replacementIds)],
             'weekday' => ['required', 'integer', 'between:1,7'],
             'starts_at' => ['required', 'date_format:H:i'],
             'ends_at' => ['nullable', 'date_format:H:i', 'after:starts_at'],
@@ -131,6 +155,7 @@ final class Rhythms extends Component
         $this->ends_at = '18:00';
         $this->effective_from = today()->toDateString();
         $this->is_active = true;
+        $this->selectDefaultReplacement();
         $this->dispatch('toast', type: 'success', message: 'Rythme enregistré et carnet synchronisé : '.$sync['created'].' séance(s) créée(s), '.$sync['updated'].' actualisée(s), '.$sync['cancelled'].' ancienne(s) annulée(s).'.($sync['protected'] ? ' '.$sync['protected'].' séance(s) personnalisée(s) ou avec historique conservée(s) : vérifiez-les dans les répétitions.' : ''));
     }
 
@@ -141,6 +166,7 @@ final class Rhythms extends Component
         if ($this->editingId === $id) {
             $this->editingId = null;
         }
+        $this->selectDefaultReplacement();
         $this->dispatch('toast', type: 'success', message: 'Rythme supprimé. Les séances automatiques futures ont été annulées ; les répétitions passées et les séances personnalisées ou avec historique sont conservées.');
     }
 
@@ -167,6 +193,7 @@ final class Rhythms extends Component
     {
         return view('livewire.rehearsals.rhythms', [
             'choirs' => Choir::query()->orderBy('name')->get(['id', 'name']),
+            'replacementRhythms' => $this->replacementRhythms(),
             'rhythms' => RehearsalRhythm::query()->with('choir')->get()
                 ->sortBy(fn (RehearsalRhythm $rhythm) => [
                     $rhythm->nextOccurrence()?->getTimestamp() ?? PHP_INT_MAX,

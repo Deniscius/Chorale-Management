@@ -9,11 +9,11 @@
     <form wire:submit="save" class="rounded-xl border bg-white p-5 space-y-4">
         <x-validation-summary />
         <h2 class="font-semibold">{{ $editingId ? 'Modifier le rythme' : 'Nouveau rythme hebdomadaire' }}</h2>
-        @if(!$editingId)
-            <label class="block text-sm">Rythme à remplacer (facultatif)
-                <select wire:model="replaces_id" class="form-select mt-1">
-                    <option value="">Aucun — ajouter un créneau supplémentaire</option>
-                    @foreach($rhythms->where('choir_id', (int) $choir_id) as $existing)
+        @if(!$editingId && $replacementRhythms->isNotEmpty())
+            <label class="block text-sm">Rythme à remplacer
+                <select wire:model="replaces_id" class="form-select mt-1" required>
+                    <option value="">Choisissez le rythme à remplacer</option>
+                    @foreach($replacementRhythms as $existing)
                         <option value="{{ $existing->id }}">{{ [1=>'Lundi',2=>'Mardi',3=>'Mercredi',4=>'Jeudi',5=>'Vendredi',6=>'Samedi',7=>'Dimanche'][$existing->weekday] }} à {{ substr($existing->starts_at, 0, 5) }} — depuis le {{ $existing->effective_from->format('d/m/Y') }}</option>
                     @endforeach
                 </select>

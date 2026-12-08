@@ -292,6 +292,38 @@ final class RehearsalRhythmNotebookSyncTest extends TestCase
             ->where('status', 'planifiee')->get()->filter(fn ($session) => $session->date->dayOfWeekIso !== 7)->count());
     }
 
+    public function test_livewire_save_preserves_a_manual_override_made_in_the_creation_second(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-04 09:00:00'));
+        $this->actingAs(User::factory()->role(UserRole::Admin)->create());
+        $rhythm = $this->rhythm();
+        app(RehearsalPlanner::class)->generate(CarbonImmutable::parse('2026-11-07'), CarbonImmutable::parse('2026-11-07'));
+        $session = Rehearsal::query()->sole();
+        $session->update(['venue' => 'Lieu personnalisé']);
+
+        Livewire::test(Rhythms::class)->call('edit', $rhythm->id)
+            ->set('starts_at', '16:00')->call('save')->assertHasNoErrors();
+
+        $this->assertSame('Lieu personnalisé', $session->fresh()->venue);
+        $this->assertSame('15:00', $session->fresh()->starts_at);
+    }
+
+    public function test_removal_does_not_cancel_a_legacy_session_from_another_weekly_slot(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-04 09:00:00'));
+        $this->actingAs(User::factory()->role(UserRole::Admin)->create());
+        $rhythm = $this->rhythm();
+        $legacy = Rehearsal::create([
+            'choir_id' => $rhythm->choir_id, 'date' => '2026-11-08', 'starts_at' => '10:00', 'ends_at' => '12:00',
+            'venue' => 'Salle A', 'type' => 'repetition', 'status' => 'planifiee', 'is_special' => false,
+            'notes' => RehearsalRhythmSynchronizer::GENERATED_NOTE,
+        ]);
+
+        app(RehearsalRhythmRemoval::class)->remove($rhythm->id);
+
+        $this->assertSame(EventStatus::Planifiee, $legacy->fresh()->status);
+    }
+
     public function test_new_rhythm_can_explicitly_replace_an_existing_rhythm_from_its_start_date(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-11-04 09:00:00'));
@@ -310,6 +342,40 @@ final class RehearsalRhythmNotebookSyncTest extends TestCase
         $this->assertSame(1, Rehearsal::query()->whereDate('date', '2026-11-14')->where('status', 'planifiee')->count());
         $this->assertSame(0, Rehearsal::query()->whereDate('date', '2026-11-21')->where('status', 'planifiee')->count());
         $this->assertSame('10:00', Rehearsal::query()->whereDate('date', '2026-11-15')->where('status', 'planifiee')->sole()->starts_at);
+    }
+
+    public function test_new_schedule_replaces_the_only_current_rhythm_by_default(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-04 09:00:00'));
+        $this->actingAs(User::factory()->role(UserRole::Admin)->create());
+        $rhythm = $this->rhythm();
+        app(RehearsalPlanner::class)->generate(CarbonImmutable::parse('2026-11-07'), CarbonImmutable::parse('2026-11-07'));
+
+        Livewire::test(Rhythms::class)->set('choir_id', (string) $rhythm->choir_id)
+            ->assertSet('replaces_id', (string) $rhythm->id)
+            ->set('weekday', '7')->set('starts_at', '10:00')
+            ->call('save')->assertHasNoErrors();
+
+        $this->assertSame('2026-11-03', $rhythm->fresh()->effective_until->toDateString());
+        $this->assertSame(0, Rehearsal::query()->whereDate('date', '2026-11-07')->where('status', 'planifiee')->count());
+        $this->assertSame(1, Rehearsal::query()->whereDate('date', '2026-11-08')->where('status', 'planifiee')->count());
+    }
+
+    public function test_multiple_current_rhythms_require_an_explicit_replacement_choice(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-04 09:00:00'));
+        $this->actingAs(User::factory()->role(UserRole::Admin)->create());
+        $rhythm = $this->rhythm();
+        RehearsalRhythm::create([
+            'choir_id' => $rhythm->choir_id, 'weekday' => 7, 'starts_at' => '10:00',
+            'effective_from' => '2026-11-01', 'is_active' => true,
+        ]);
+
+        Livewire::test(Rhythms::class)->set('choir_id', (string) $rhythm->choir_id)
+            ->assertSet('replaces_id', '')->call('save')->assertHasErrors('replaces_id');
+
+        $this->assertNull($rhythm->fresh()->effective_until);
+        $this->assertSame(2, RehearsalRhythm::query()->count());
     }
 
     public function test_replacement_cannot_target_a_rhythm_from_a_different_choir(): void
@@ -372,8 +438,7 @@ final class RehearsalRhythmNotebookSyncTest extends TestCase
         $this->assertSame('2026-12-05 10:00', $future->nextOccurrence()->format('Y-m-d H:i'));
         $this->assertNull($inactive->nextOccurrence());
         $this->assertNull($expired->nextOccurrence());
-        Livewire::test(Rhythms::class)->assertViewHas('rhythms', fn ($rhythms) =>
-            $rhythms->take(3)->modelKeys() === [$saturday->id, $monday->id, $future->id]
+        Livewire::test(Rhythms::class)->assertViewHas('rhythms', fn ($rhythms) => $rhythms->take(3)->modelKeys() === [$saturday->id, $monday->id, $future->id]
         );
     }
 }

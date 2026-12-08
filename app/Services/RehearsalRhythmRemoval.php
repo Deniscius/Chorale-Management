@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\UserRole;
 use App\Models\RehearsalRhythm;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +18,7 @@ final class RehearsalRhythmRemoval
      */
     public function remove(int $id): string
     {
-        Gate::authorize('manage-module', \App\Enums\UserRole::MODULE_LITURGIQUE);
+        Gate::authorize('manage-module', UserRole::MODULE_LITURGIQUE);
 
         return DB::transaction(function () use ($id): string {
             $rhythm = RehearsalRhythm::query()->lockForUpdate()->findOrFail($id);

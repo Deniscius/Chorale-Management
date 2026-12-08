@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EventStatus;
 use App\Enums\UserRole;
 use App\Models\Choir;
 use App\Models\Rehearsal;
@@ -10,8 +11,8 @@ use App\Models\User;
 use App\Services\RehearsalPlanner;
 use App\Services\RehearsalRhythmRemoval;
 use Carbon\CarbonImmutable;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 final class RehearsalRhythmRetirementTest extends TestCase
@@ -52,7 +53,7 @@ final class RehearsalRhythmRetirementTest extends TestCase
         $this->assertNull($rhythm->fresh());
         $session = Rehearsal::findOrFail($sessionId);
         $this->assertNull($session->rehearsal_rhythm_id);
-        $this->assertSame(\App\Enums\EventStatus::Annulee, $session->status);
+        $this->assertSame(EventStatus::Annulee, $session->status);
         $this->assertSame(0, app(RehearsalPlanner::class)->generate($from->addWeek(), $from->addWeek()));
         CarbonImmutable::setTestNow();
     }

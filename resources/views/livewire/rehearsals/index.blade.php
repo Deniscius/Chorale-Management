@@ -14,14 +14,14 @@
     </x-page-header>
 
     <div class="metric-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-stat-card label="Séances planifiées" :value="$this->stats['total']" icon="calendar" color="slate" :href="route('rehearsals.index', []).'#resultats'" />
+        <x-stat-card label="Toutes les séances" :value="$this->stats['total']" icon="calendar" color="slate" :href="route('rehearsals.index', ['periode'=>'', 'statut'=>'']).'#resultats'" />
         <x-stat-card label="À venir" :value="$this->stats['avenir']" icon="chart" color="blue" :href="route('rehearsals.index', ['periode'=>'avenir']).'#resultats'" />
-        <x-stat-card label="Séances terminées" :value="$this->stats['terminees']" icon="sparkles" color="green" :href="route('rehearsals.index', ['statut'=>'terminee']).'#resultats'" />
-        <x-stat-card label="Présences enregistrées" :value="$this->stats['presence']" icon="users" color="purple" :href="route('rehearsals.index', ['vue'=>'presences']).'#resultats'" />
+        <x-stat-card label="Séances terminées" :value="$this->stats['terminees']" icon="sparkles" color="green" :href="route('rehearsals.index', ['statut'=>'terminee', 'periode'=>'']).'#resultats'" />
+        <x-stat-card label="Présences enregistrées" :value="$this->stats['presence']" icon="users" color="purple" :href="route('rehearsals.index', ['vue'=>'presences', 'periode'=>'', 'statut'=>'']).'#resultats'" />
     </div>
 
     @if ($overview !== '')
-        <p class="mt-4 text-sm text-slate-600">Séances avec des présences enregistrées. <a href="{{ route('rehearsals.index') }}" wire:navigate class="underline">Tout afficher</a></p>
+        <p class="mt-4 text-sm text-slate-600">Séances avec des présences enregistrées. <a href="{{ route('rehearsals.index', ['periode'=>'', 'statut'=>'']) }}" wire:navigate class="underline">Tout afficher</a></p>
     @endif
     <x-filter-bar class="mt-6">
         <div class="grid gap-3 md:grid-cols-4">
@@ -70,12 +70,13 @@
             </div>
         </div>
 
-        @if ($this->search !== '' || $this->type !== '' || $this->status !== '' || $this->period !== '')
+        <p class="mt-3 text-xs text-slate-500">Par défaut : répétitions planifiées à venir, de la plus proche à la plus lointaine. Pour consulter les anciennes séances annulées après un changement de rythme, choisissez le statut « Annulée ».</p>
+        @if ($this->search !== '' || $this->type !== '' || $this->status !== 'planifiee' || $this->period !== 'avenir' || $overview !== '')
             <div class="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3">
                 <span class="text-xs text-slate-500">Filtres actifs</span>
                 <button type="button" wire:click="resetFilters"
                     class="btn btn-soft btn-sm">
-                    Tout réinitialiser
+                    Revenir aux prochaines séances
                 </button>
             </div>
         @endif

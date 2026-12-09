@@ -25,13 +25,13 @@ final class LetterheadTemplate extends Model
     public const STATUS_ERROR = 'error';
 
     protected $fillable = [
-        'original_name', 'original_path', 'preview_path', 'header_path', 'status',
-        'header_height_mm', 'error_message', 'activated_at', 'uploaded_by',
+        'original_name', 'original_path', 'preview_path', 'header_path', 'footer_path', 'status',
+        'header_height_mm', 'footer_height_mm', 'error_message', 'activated_at', 'uploaded_by',
     ];
 
     protected function casts(): array
     {
-        return ['activated_at' => 'immutable_datetime'];
+        return ['activated_at' => 'immutable_datetime', 'header_height_mm' => 'integer', 'footer_height_mm' => 'integer'];
     }
 
     public function uploader(): BelongsTo
@@ -42,7 +42,8 @@ final class LetterheadTemplate extends Model
     public function isUsable(): bool
     {
         return in_array($this->status, [self::STATUS_READY, self::STATUS_ACTIVE, self::STATUS_REPLACED], true)
-            && filled($this->header_path);
+            && filled($this->header_path)
+            && (! $this->footer_height_mm || filled($this->footer_path));
     }
 
     public static function statusLabels(): array

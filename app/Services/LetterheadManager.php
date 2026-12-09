@@ -21,7 +21,7 @@ final class LetterheadManager
         private readonly TenantContext $tenant,
     ) {}
 
-    public function upload(UploadedFile $document, int $height, User $user): LetterheadTemplate
+    public function upload(UploadedFile $document, int $height, User $user, int $footerHeight = 25): LetterheadTemplate
     {
         if (strtolower($document->getClientOriginalExtension()) === 'pdf') {
             $this->pdfInspector->inspect($document);
@@ -29,11 +29,12 @@ final class LetterheadManager
             $this->inspector->inspect($document);
         }
 
-        $template = DB::transaction(function () use ($document, $height, $user): LetterheadTemplate {
+        $template = DB::transaction(function () use ($document, $height, $user, $footerHeight): LetterheadTemplate {
             $template = LetterheadTemplate::create([
                 'original_name' => $document->getClientOriginalName(),
                 'status' => LetterheadTemplate::STATUS_PENDING,
                 'header_height_mm' => $height,
+                'footer_height_mm' => $footerHeight,
                 'uploaded_by' => $user->id,
             ]);
             $template->update([
@@ -51,14 +52,16 @@ final class LetterheadManager
         return $template;
     }
 
-    public function reprocess(LetterheadTemplate $template, int $height): void
+    public function reprocess(LetterheadTemplate $template, int $height, ?int $footerHeight = null): void
     {
         abort_unless($template->original_path, 422);
+        $footerHeight ??= (int) $template->footer_height_mm;
         if ($template->status === LetterheadTemplate::STATUS_ACTIVE) {
             $template = LetterheadTemplate::create([
                 'original_name' => $template->original_name,
                 'original_path' => $template->original_path,
                 'header_height_mm' => $height,
+                'footer_height_mm' => $footerHeight,
                 'status' => LetterheadTemplate::STATUS_PENDING,
                 'uploaded_by' => auth()->id() ?: $template->uploaded_by,
             ]);
@@ -68,6 +71,7 @@ final class LetterheadManager
         }
         $template->update([
             'header_height_mm' => $height,
+            'footer_height_mm' => $footerHeight,
             'status' => LetterheadTemplate::STATUS_PENDING,
             'error_message' => null,
         ]);
@@ -79,7 +83,8 @@ final class LetterheadManager
         DB::transaction(function () use ($template): void {
             $this->tenant->lockForAccountChanges();
             $selected = LetterheadTemplate::query()->whereKey($template->id)->lockForUpdate()->firstOrFail();
-            if (! $selected->isUsable() || ! $this->files->exists($selected->header_path)) {
+            if (! $selected->isUsable() || ! $this->files->exists($selected->header_path)
+                || ($selected->footer_height_mm > 0 && ! $this->files->exists($selected->footer_path))) {
                 throw ValidationException::withMessages(['activation' => 'Vérifiez l’aperçu avant d’activer ce papier à en-tête.']);
             }
             LetterheadTemplate::query()->whereKeyNot($selected->id)
@@ -100,6 +105,7 @@ final class LetterheadManager
                 $selected->original_path,
                 $selected->preview_path,
                 $selected->header_path,
+                $selected->footer_path,
             ])));
 
             // A recalculated version can share its original with the active
@@ -110,7 +116,8 @@ final class LetterheadManager
                     ->where(function ($query) use ($path): void {
                         $query->where('original_path', $path)
                             ->orWhere('preview_path', $path)
-                            ->orWhere('header_path', $path);
+                            ->orWhere('header_path', $path)
+                            ->orWhere('footer_path', $path);
                     })
                     ->exists();
             }));

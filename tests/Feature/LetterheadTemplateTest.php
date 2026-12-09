@@ -41,6 +41,7 @@ class LetterheadTemplateTest extends TestCase
 
         $template = LetterheadTemplate::sole();
         $this->assertSame(52, $template->header_height_mm);
+        $this->assertSame(25, $template->footer_height_mm);
         $this->assertSame(LetterheadTemplate::STATUS_PENDING, $template->status);
         Storage::disk('local')->assertExists($template->original_path);
         Bus::assertDispatchedAfterResponse(ProcessLetterheadTemplate::class, fn ($job) => $job->templateId === $template->id && $job->tenantId === 1);
@@ -153,6 +154,7 @@ class LetterheadTemplateTest extends TestCase
         $this->assertSame(LetterheadTemplate::STATUS_READY, $template->status, $template->error_message ?? '');
         $this->assertStringStartsWith("\x89PNG", Storage::disk('local')->get($template->preview_path));
         $this->assertStringStartsWith("\x89PNG", Storage::disk('local')->get($template->header_path));
+        $this->assertStringStartsWith("\x89PNG", Storage::disk('local')->get($template->footer_path));
     }
 
     public function test_recalculating_an_active_template_keeps_it_active_until_the_new_version_is_approved(): void
@@ -181,7 +183,7 @@ class LetterheadTemplateTest extends TestCase
         $admin = User::factory()->role(UserRole::Admin)->create();
         $base = app(TenantContext::class)->path('letterheads/42');
         $files = app(PrivateFiles::class);
-        foreach (['original.docx', 'preview.png', 'header.png'] as $name) {
+        foreach (['original.docx', 'preview.png', 'header.png', 'footer.png'] as $name) {
             $files->storeContents($base.'/'.$name, $name, 'application/octet-stream');
         }
         $template = LetterheadTemplate::create([
@@ -189,6 +191,7 @@ class LetterheadTemplateTest extends TestCase
             'original_path' => $base.'/original.docx',
             'preview_path' => $base.'/preview.png',
             'header_path' => $base.'/header.png',
+            'footer_path' => $base.'/footer.png', 'footer_height_mm' => 25,
             'status' => LetterheadTemplate::STATUS_ACTIVE,
             'activated_at' => now(),
             'uploaded_by' => $admin->id,
@@ -200,7 +203,7 @@ class LetterheadTemplateTest extends TestCase
             ->assertDispatched('toast', type: 'success', message: 'Le fichier et ses aperçus ont été supprimés.');
 
         $this->assertDatabaseMissing('letterhead_templates', ['id' => $template->id]);
-        foreach (['original.docx', 'preview.png', 'header.png'] as $name) {
+        foreach (['original.docx', 'preview.png', 'header.png', 'footer.png'] as $name) {
             Storage::disk('local')->assertMissing($base.'/'.$name);
         }
     }
@@ -240,6 +243,51 @@ class LetterheadTemplateTest extends TestCase
         );
 
         $this->addToAssertionCount(1);
+    }
+
+    public function test_activation_requires_the_requested_footer_and_its_private_file(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->role(UserRole::Admin)->create();
+        $path = app(TenantContext::class)->path('letterheads/guard/header.png');
+        app(PrivateFiles::class)->storeContents($path, base64_decode(self::PNG), 'image/png');
+        $template = LetterheadTemplate::create(['original_name' => 'officiel.pdf', 'header_path' => $path,
+            'footer_height_mm' => 25, 'status' => 'ready', 'uploaded_by' => $admin->id]);
+        $this->expectException(ValidationException::class);
+        app(LetterheadManager::class)->activate($template);
+    }
+
+    public function test_a_ready_footer_is_served_privately_and_can_be_activated(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->role(UserRole::Admin)->create();
+        $files = app(PrivateFiles::class);
+        $base = app(TenantContext::class)->path('letterheads/complete');
+        foreach (['header', 'footer'] as $part) {
+            $files->storeContents($base.'/'.$part.'.png', base64_decode(self::PNG), 'image/png');
+        }
+        $template = LetterheadTemplate::create(['original_name' => 'complet.pdf', 'header_path' => $base.'/header.png',
+            'footer_path' => $base.'/footer.png', 'footer_height_mm' => 25, 'status' => 'ready', 'uploaded_by' => $admin->id]);
+        $this->actingAs($admin)->get(route('settings.letterheads.file', [$template, 'footer']))->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+        app(LetterheadManager::class)->activate($template);
+        $this->get(route('settings.letterheads.sample'))->assertOk()->assertSee('class="document-letterfoot"', false);
+        $this->assertSame('active', $template->fresh()->status);
+    }
+
+    public function test_footer_height_can_be_disabled_and_invalid_heights_are_rejected(): void
+    {
+        Storage::fake('local');
+        Bus::fake();
+        $admin = User::factory()->role(UserRole::Admin)->create();
+        $this->actingAs($admin)->post(route('settings.letterheads.upload'), [
+            'document' => $this->docx(), 'header_height_mm' => 45, 'footer_height_mm' => 61,
+        ])->assertSessionHasErrors('footer_height_mm');
+        $this->assertDatabaseCount('letterhead_templates', 0);
+        $this->post(route('settings.letterheads.upload'), [
+            'document' => $this->docx(), 'header_height_mm' => 45, 'footer_height_mm' => 0,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(0, LetterheadTemplate::sole()->footer_height_mm);
     }
 
     private function docx(string $relationship = ''): UploadedFile

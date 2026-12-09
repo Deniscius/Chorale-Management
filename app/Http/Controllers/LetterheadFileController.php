@@ -15,6 +15,7 @@ final class LetterheadFileController
             'original' => [$template->original_path, $template->original_name, false, strtolower(pathinfo($template->original_name, PATHINFO_EXTENSION)) === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
             'preview' => [$template->preview_path, 'apercu-papier-entete.png', true, 'image/png'],
             'header' => [$template->header_path, 'papier-entete.png', true, 'image/png'],
+            'footer' => [$template->footer_path, 'pied-de-page.png', true, 'image/png'],
             default => abort(404),
         };
         abort_unless($path, 404);

@@ -37,13 +37,13 @@
 
             <div>
                 <label for="role" class="sr-only">Rôle</label>
-                <select id="role" wire:model.live="role"
+                <x-choice id="role" wire:model.live="role"
                     class="form-select">
                     <option value="">Tous les rôles</option>
                     @foreach ($this->roleOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
         </div>
 

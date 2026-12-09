@@ -10,24 +10,24 @@
 
             <div>
                 <x-input-label for="budgets-form-category" value="Poste budgétaire" />
-                <select id="budgets-form-category" aria-describedby="budgets-form-category-error" aria-invalid="{{ $errors->has('category') ? 'true' : 'false' }}" wire:model="category"
+                <x-choice id="budgets-form-category" aria-describedby="budgets-form-category-error" aria-invalid="{{ $errors->has('category') ? 'true' : 'false' }}" wire:model="category"
                     class="form-select mt-1">
                     @foreach ($this->categoryOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="budgets-form-category-error" :messages="$errors->get('category')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="budgets-form-choir_id" value="Chorale" />
-                <select id="budgets-form-choir_id" aria-describedby="budgets-form-choir_id-error" aria-invalid="{{ $errors->has('choir_id') ? 'true' : 'false' }}" wire:model="choir_id"
+                <x-choice id="budgets-form-choir_id" aria-describedby="budgets-form-choir_id-error" aria-invalid="{{ $errors->has('choir_id') ? 'true' : 'false' }}" wire:model="choir_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->choirs as $choir)
                         <option value="{{ $choir->id }}">{{ $choir->name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="budgets-form-choir_id-error" :messages="$errors->get('choir_id')" class="mt-1" />
             </div>
         </div>

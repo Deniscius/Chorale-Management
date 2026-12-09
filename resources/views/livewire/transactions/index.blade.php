@@ -42,53 +42,53 @@
 
             <div>
                 <label for="type" class="sr-only">Nature</label>
-                <select id="type" wire:model.live="type"
+                <x-choice id="type" wire:model.live="type"
                     class="form-select">
                     <option value="">Recettes & dépenses</option>
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="status" class="sr-only">Statut</label>
-                <select id="status" wire:model.live="status"
+                <x-choice id="status" wire:model.live="status"
                     class="form-select">
                     <option value="">Tous les statuts</option>
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="category" class="sr-only">Poste</label>
-                <select id="category" wire:model.live="category"
+                <x-choice id="category" wire:model.live="category"
                     class="form-select">
                     <option value="">Tous les postes</option>
                     @foreach ($this->categoryOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
-                <select aria-label="Mois" id="month" wire:model.live="month"
+                <x-choice aria-label="Mois" id="month" wire:model.live="month"
                     class="form-select">
                     <option value="">Mois</option>
                     @foreach (range(1, 12) as $m)
                         <option value="{{ $m }}">{{ \App\Support\Months::label($m) }}</option>
                     @endforeach
-                </select>
+                </x-choice>
 
-                <select aria-label="Exercice" id="year" wire:model.live="year"
+                <x-choice aria-label="Exercice" id="year" wire:model.live="year"
                     class="form-select">
                     <option value="">Année</option>
                     @foreach (range((int) now()->year, (int) now()->year - 4) as $y)
                         <option value="{{ $y }}">{{ $y }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
         </div>
 
@@ -104,8 +104,8 @@
     </x-filter-bar>
 
     <div class="my-4 grid gap-4 md:grid-cols-2">
-        <div><label for="transaction-activity-filter" class="form-label">Activité</label><select id="transaction-activity-filter" wire:model.live="activityId" class="form-select"><option value="">Toutes les activités</option>@foreach($this->activities as $activity)<option value="{{ $activity->id }}">{{ $activity->title }}</option>@endforeach</select></div>
-        <div><label for="transaction-account-filter" class="form-label">Compte d’opération</label><select id="transaction-account-filter" wire:model.live="accountId" class="form-select"><option value="">Tous les comptes</option>@foreach($this->accounts as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}{{ $account->is_active ? '' : ' (désactivé)' }}</option>@endforeach</select></div>
+        <div><label for="transaction-activity-filter" class="form-label">Activité</label><x-choice id="transaction-activity-filter" wire:model.live="activityId" class="form-select"><option value="">Toutes les activités</option>@foreach($this->activities as $activity)<option value="{{ $activity->id }}">{{ $activity->title }}</option>@endforeach</x-choice></div>
+        <div><label for="transaction-account-filter" class="form-label">Compte d’opération</label><x-choice id="transaction-account-filter" wire:model.live="accountId" class="form-select"><option value="">Tous les comptes</option>@foreach($this->accounts as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}{{ $account->is_active ? '' : ' (désactivé)' }}</option>@endforeach</x-choice></div>
     </div>
     @if($activityId)<p class="my-3 text-sm text-slate-600">Toutes les écritures de cette activité sont incluses, même hors de la période globale de travail. Les autres filtres ci-dessus restent applicables.</p>@endif
     <div class="mt-4">

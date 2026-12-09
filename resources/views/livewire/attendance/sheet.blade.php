@@ -4,29 +4,45 @@
         subtitle="Saisissez les faits, enregistrez un brouillon puis finalisez la fiche pour la transmettre à la comptabilité." />
 
     <div class="work-surface p-5">
-        <div class="grid gap-4 md:grid-cols-2">
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-[12rem_15rem_minmax(0,1fr)]">
             <div>
                 <label for="attendance-type" class="form-label">Type d’événement</label>
-                <select id="attendance-type" wire:model.live="eventType" class="form-select">
+                <x-choice id="attendance-type" wire:model.live="eventType" class="form-select">
                     <option value="rehearsal">Répétition</option>
                     <option value="activity">Activité</option>
-                </select>
+                </x-choice>
+            </div>
+            <div>
+                <label for="attendance-period" class="form-label">Période</label>
+                <x-choice id="attendance-period" wire:model.live="eventPeriod" class="form-select">
+                    <option value="recent">Récentes et à venir</option>
+                    <option value="all">Tout l’historique</option>
+                </x-choice>
             </div>
             <div>
                 <label for="attendance-event" class="form-label">Événement</label>
-                <select id="attendance-event" wire:model.live="eventId" class="form-select">
-                    <option value="">Choisir…</option>
-                    @foreach($this->events as $event)
-                        <option value="{{ $event->id }}">
-                            @if($eventType === 'rehearsal')
-                                {{ $event->date->format('d/m/Y') }}{{ $event->venue ? ' — '.$event->venue : '' }}
-                            @else
-                                {{ $event->starts_at->format('d/m/Y') }} — {{ $event->title }}
-                            @endif
-                        </option>
+                <x-choice id="attendance-event" wire:model.live="eventId" class="form-select" data-searchable aria-describedby="attendance-event-help" data-placeholder="Rechercher une date, un jour ou un lieu…">
+                    <option value="">Choisir un événement…</option>
+                    @foreach($this->events->groupBy(fn ($event) => ($eventType === 'rehearsal' ? $event->date : $event->starts_at)->isToday() ? 'Aujourd’hui' : (($eventType === 'rehearsal' ? $event->date : $event->starts_at)->isFuture() ? 'À venir' : 'Passés'))->sortBy(fn ($events, $period) => array_search($period, ['Aujourd’hui', 'À venir', 'Passés'])) as $period => $events)
+                        <optgroup label="{{ $period }}">
+                            @foreach($events->sortBy(fn ($event) => $period === 'Passés' ? -($eventType === 'rehearsal' ? $event->date : $event->starts_at)->timestamp : ($eventType === 'rehearsal' ? $event->date : $event->starts_at)->timestamp) as $event)
+                                <option value="{{ $event->id }}">
+                                    {{ ($eventType === 'rehearsal' ? $event->date : $event->starts_at)->translatedFormat('l d/m/Y') }} · {{ $eventType === 'rehearsal' ? ($event->timeRange() ?: 'Horaire à préciser') : $event->starts_at->format('H:i') }}
+                                    — {{ $eventType === 'rehearsal' ? ($event->venue ?: 'Lieu à préciser') : $event->title }}
+                                    · {{ $event->status->label() }}{{ $event->attendance_finalized_at ? ' · Fiche finalisée' : '' }}
+                                </option>
+                            @endforeach
+                        </optgroup>
                     @endforeach
-                </select>
+                </x-choice>
+                <p id="attendance-event-help" class="form-help">Par défaut : 30 jours passés et 45 jours à venir. Recherchez par date, jour ou lieu. Les annulations sans présence sont masquées ; les fiches déjà renseignées restent accessibles.</p>
                 <x-input-error :messages="$errors->get('eventId')" class="mt-1" />
+                @if($this->events->isEmpty())
+                    <div class="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
+                        Aucun événement disponible sur cette période.
+                        @if($eventPeriod !== 'all')<button type="button" wire:click="$set('eventPeriod', 'all')" class="mt-2 block font-semibold text-primary-700 underline underline-offset-2">Consulter tout l’historique</button>@endif
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -86,10 +102,10 @@
                                 <tr wire:key="attendance-row-{{ $eventType }}-{{ $eventId }}-{{ $row['member_id'] }}">
                                     <td class="px-4 py-3 text-sm font-medium text-slate-900">{{ $row['name'] }}</td>
                                     <td class="px-4 py-3">
-                                        <select wire:model.live="rows.{{ $index }}.status" @disabled($this->isFinalized()) class="form-select min-w-36">
+                                        <x-choice wire:model.live="rows.{{ $index }}.status" :disabled="$this->isFinalized()" class="form-select min-w-36">
                                             <option value="">Non renseigné</option>
                                             @foreach($this->statusOptions as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
-                                        </select>
+                                        </x-choice>
                                         <x-input-error :messages="$errors->get('rows.'.$index.'.status')" class="mt-1" />
                                     </td>
                                     <td class="px-4 py-3">

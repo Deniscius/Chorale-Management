@@ -451,3 +451,16 @@ html.comfortable-text { font-size: 125%; }
 @media(max-width:639px) {
     .table:has(th:nth-child(6)) { min-width:56rem; }
 }
+
+/* Recherche commune : les petits choix restent des contrôles natifs. */
+.choice-field, .choice-control { min-width:0; }
+.choice-input-wrap { position:relative; }
+.choice-input { width:100%; cursor:text; text-overflow:ellipsis; font-size:1rem; padding-right:2rem; }
+.choice-popup { position:fixed; z-index:1000; margin:0; padding:.35rem; overflow-y:auto; overscroll-behavior:contain; border:1px solid #c5b9c3; border-radius:.65rem; background:#fff; color:#302832; box-shadow:0 12px 32px #30283226; }
+.choice-count { padding:.5rem .65rem; margin:0; font-size:.8rem; color:#625563; border-bottom:1px solid #eee8ed; }
+.choice-option { display:flex; justify-content:space-between; align-items:center; gap:.75rem; min-height:44px; padding:.65rem; border-radius:.35rem; cursor:pointer; overflow-wrap:anywhere; line-height:1.4; }
+.choice-option small { display:block; color:#625563; font-size:.75rem; margin-bottom:.15rem; }
+.choice-option[aria-selected=true] { background:#f1eaf0; font-weight:600; }
+.choice-option[data-active=true] { outline:2px solid #71536b; outline-offset:-2px; background:#f6f1f5; }
+.choice-option[aria-disabled=true] { opacity:.5; cursor:not-allowed; }
+@media print { .choice-popup { display:none!important; } }

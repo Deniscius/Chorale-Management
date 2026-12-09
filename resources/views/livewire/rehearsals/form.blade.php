@@ -35,23 +35,23 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <x-input-label for="rehearsals-form-type" value="Type de séance" />
-                <select id="rehearsals-form-type" aria-describedby="rehearsals-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
+                <x-choice id="rehearsals-form-type" aria-describedby="rehearsals-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
                     class="form-select mt-1">
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="rehearsals-form-type-error" :messages="$errors->get('type')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="rehearsals-form-status" value="Statut" />
-                <select id="rehearsals-form-status" aria-describedby="rehearsals-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
+                <x-choice id="rehearsals-form-status" aria-describedby="rehearsals-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
                     class="form-select mt-1">
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="rehearsals-form-status-error" :messages="$errors->get('status')" class="mt-1" />
             </div>
         </div>

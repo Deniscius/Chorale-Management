@@ -28,6 +28,8 @@ final class Sheet extends Component
     #[Url(as: 'evenement')]
     public ?int $eventId = null;
 
+    public string $eventPeriod = 'recent';
+
     public string $memberSearch = '';
 
     public array $selectedMemberIds = [];
@@ -201,12 +203,39 @@ final class Sheet extends Component
         $this->dispatch('toast', type: 'success', message: 'Fiche rouverte. Les incidents précédents ont été annulés.');
     }
 
+    public function updatedEventPeriod(): void
+    {
+        $this->validateOnly('eventPeriod', ['eventPeriod' => ['in:recent,all']]);
+        unset($this->events);
+    }
+
     #[Computed]
     public function events()
     {
-        return $this->eventType === 'rehearsal'
-            ? Rehearsal::query()->orderByDesc('date')->get()
-            : Activity::query()->orderByDesc('starts_at')->get();
+        $rehearsal = $this->eventType === 'rehearsal';
+        $date = $rehearsal ? 'date' : 'starts_at';
+        $query = $rehearsal ? Rehearsal::query() : Activity::query();
+        $query->where(function ($query) use ($rehearsal): void {
+            $query->where('status', '!=', 'annulee')->orWhereNotNull('attendance_finalized_at');
+            if ($rehearsal) {
+                $query->orWhereHas('attendances');
+            } else {
+                $query->orWhereHas('participantRecords', fn ($participants) => $participants->whereNotNull('checked_at'));
+            }
+            if ($this->eventId) {
+                $query->orWhere('id', $this->eventId);
+            }
+        });
+        if ($this->eventPeriod !== 'all') {
+            $query->where(function ($query) use ($date): void {
+                $query->whereBetween($date, [today()->subDays(30)->startOfDay(), today()->addDays(45)->endOfDay()]);
+                if ($this->eventId) {
+                    $query->orWhere('id', $this->eventId);
+                }
+            });
+        }
+
+        return $query->orderBy($date)->orderBy('id')->get();
     }
 
     #[Computed]

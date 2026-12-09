@@ -30,12 +30,12 @@
 
             <div>
                 <x-input-label for="users-form-role" value="Rôle général du compte" />
-                <select id="users-form-role" aria-describedby="users-form-role-error" aria-invalid="{{ $errors->has('role') ? 'true' : 'false' }}" wire:model="role"
+                <x-choice id="users-form-role" aria-describedby="users-form-role-error" aria-invalid="{{ $errors->has('role') ? 'true' : 'false' }}" wire:model="role"
                     class="form-select mt-1">
                     @foreach ($this->roleOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="users-form-role-error" :messages="$errors->get('role')" class="mt-1" />
                 <p class="mt-1 text-xs text-slate-500">
                     Les anciens rôles généraux sont conservés. Pour un choriste sans privilège global, choisissez Choriste puis utilisez Commissions et accès pour cocher ses responsabilités.
@@ -45,13 +45,13 @@
 
         <div>
             <x-input-label for="users-form-member_id" value="Fiche de choriste" />
-            <select id="users-form-member_id" aria-describedby="users-form-member_id-error" aria-invalid="{{ $errors->has('member_id') ? 'true' : 'false' }}" wire:model="member_id" @disabled($user)
+            <x-choice id="users-form-member_id" aria-describedby="users-form-member_id-error" aria-invalid="{{ $errors->has('member_id') ? 'true' : 'false' }}" wire:model="member_id" :disabled="(bool) $user"
                 class="form-select mt-1">
                 <option value="">—</option>
                 @foreach ($this->availableMembers as $member)
                     <option value="{{ $member->id }}">{{ $member->full_name }}</option>
                 @endforeach
-            </select>
+            </x-choice>
             @unless($user)<p class="mt-2 text-sm text-slate-700">Chaque compte représente un choriste. Choisissez sa fiche si elle existe. Sinon, le titulaire complétera son identité depuis Mon profil avant toute affectation supplémentaire.</p>@endunless
             <x-input-error id="users-form-member_id-error" :messages="$errors->get('member_id')" class="mt-1" />
         </div>

@@ -10,26 +10,26 @@
     </div>
     <form wire:submit="save" class="space-y-4 rounded-xl border bg-white p-5">
         <label class="block text-sm font-semibold">Opération
-            <select wire:model="method" class="mt-1 w-full rounded-lg border-slate-300">
+            <x-choice wire:model="method" class="mt-1 w-full rounded-lg border-slate-300">
                 <option value="exemption">Exonérer des échéances impayées</option>
                 <option value="new_start">Nouveau départ du compteur</option>
-            </select>
+            </x-choice>
         </label>
         <div class="grid gap-4 sm:grid-cols-2">
             <label class="block text-sm">Choriste
-                <select wire:model.live="member_id" class="mt-1 w-full rounded-lg border-slate-300" required>
+                <x-choice wire:model.live="member_id" class="mt-1 w-full rounded-lg border-slate-300" required>
                     <option value="">Choisir un choriste</option>
                     @foreach($members as $member)
                         <option value="{{ $member->id }}">{{ $member->last_name }} {{ $member->first_name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 @error('member_id') <span class="text-red-600">{{ $message }}</span> @enderror
             </label>
             <label class="block text-sm">Type de cotisation
-                <select wire:model.live="type_code" class="mt-1 w-full rounded-lg border-slate-300">
+                <x-choice wire:model.live="type_code" class="mt-1 w-full rounded-lg border-slate-300">
                     <option value="">Tous les types (nouveau départ uniquement)</option>
                     @foreach($types as $type)<option value="{{ $type->code }}">{{ $type->label }}</option>@endforeach
-                </select>
+                </x-choice>
                 @error('type_code') <span class="text-red-600">{{ $message }}</span> @enderror
             </label>
             <label class="block text-sm">Date de début / nouveau départ

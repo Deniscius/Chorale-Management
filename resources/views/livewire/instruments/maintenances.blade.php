@@ -38,24 +38,24 @@
 
             <div>
                 <label for="type" class="sr-only">Type</label>
-                <select id="type" wire:model.live="type"
+                <x-choice id="type" wire:model.live="type"
                     class="form-select">
                     <option value="">Tous les types</option>
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="status" class="sr-only">Statut</label>
-                <select id="status" wire:model.live="status"
+                <x-choice id="status" wire:model.live="status"
                     class="form-select">
                     <option value="">Tous les statuts</option>
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
         </div>
 

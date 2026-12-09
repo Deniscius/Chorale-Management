@@ -4,24 +4,24 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <x-input-label for="documents-form-commission" value="Commission" />
-                <select id="documents-form-commission" aria-describedby="documents-form-commission-error" aria-invalid="{{ $errors->has('commission') ? 'true' : 'false' }}" wire:model="commission"
-                    class="form-select mt-1" @disabled($document !== null)>
+                <x-choice id="documents-form-commission" aria-describedby="documents-form-commission-error" aria-invalid="{{ $errors->has('commission') ? 'true' : 'false' }}" wire:model="commission"
+                    class="form-select mt-1" :disabled="$document !== null">
                     @foreach ($this->commissionOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="documents-form-commission-error" :messages="$errors->get('commission')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="documents-form-category" value="Catégorie" />
-                <select id="documents-form-category" aria-describedby="documents-form-category-error" aria-invalid="{{ $errors->has('category') ? 'true' : 'false' }}" wire:model="category"
+                <x-choice id="documents-form-category" aria-describedby="documents-form-category-error" aria-invalid="{{ $errors->has('category') ? 'true' : 'false' }}" wire:model="category"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->categories as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="documents-form-category-error" :messages="$errors->get('category')" class="mt-1" />
             </div>
         </div>

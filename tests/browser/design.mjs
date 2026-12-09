@@ -22,7 +22,7 @@ try {
         return route.continue();
     });
     const page = await context.newPage();
-    page.on('pageerror', e => errors.push(e.message));
+    page.on('pageerror', e => errors.push(`${page.url()}: ${e.message}`));
     async function capture(url, name, audit = false) {
         const response = await page.goto(origin + url, { waitUntil: 'networkidle' });
         assert.equal(response.status(), 200, url + ': failed page');

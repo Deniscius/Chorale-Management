@@ -25,9 +25,8 @@
         </label>
     @endif
 
-    <select id="{{ $id }}" name="{{ $name }}" @if ($required) required @endif
-        @if ($message) aria-invalid="true" @endif
-        @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+    <x-choice :id="$id" :name="$name" :required="$required"
+        :aria-invalid="$message ? 'true' : null" :aria-describedby="$describedBy ?: null"
         {{ $attributes->except(['id', 'name'])->merge(['class' => 'form-select']) }}>
         @if ($placeholder)
             <option value="">{{ $placeholder }}</option>
@@ -36,7 +35,7 @@
             <option value="{{ $value }}">{{ $text }}</option>
         @endforeach
         {{ $slot }}
-    </select>
+    </x-choice>
 
     @if ($help)
         <p id="{{ $helpId }}" class="form-help">{{ $help }}</p>

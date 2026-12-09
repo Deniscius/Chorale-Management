@@ -44,35 +44,35 @@
 
             <div>
                 <label for="donorType" class="sr-only">Type de donateur</label>
-                <select id="donorType" wire:model.live="donorType"
+                <x-choice id="donorType" wire:model.live="donorType"
                     class="form-select">
                     <option value="">Tous les donateurs</option>
                     @foreach ($this->donorTypeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="donationType" class="sr-only">Nature du don</label>
-                <select id="donationType" wire:model.live="donationType"
+                <x-choice id="donationType" wire:model.live="donationType"
                     class="form-select">
                     <option value="">Toutes les natures</option>
                     @foreach ($this->donationTypeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="year" class="sr-only">Année</label>
-                <select id="year" wire:model.live="year"
+                <x-choice id="year" wire:model.live="year"
                     class="form-select">
                     <option value="">Toutes les années</option>
                     @foreach ($this->years as $y)
                         <option value="{{ $y }}">{{ $y }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
         </div>
 

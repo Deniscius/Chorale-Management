@@ -38,34 +38,34 @@
 
             <div>
                 <label for="category" class="form-label">Catégorie</label>
-                <select id="category" wire:model.live="category"
+                <x-choice id="category" wire:model.live="category"
                     class="form-select">
                     <option value="">Toutes les catégories</option>
                     @foreach ($this->categoryOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="condition" class="form-label">État</label>
-                <select id="condition" wire:model.live="condition"
+                <x-choice id="condition" wire:model.live="condition"
                     class="form-select">
                     <option value="">Tous les états</option>
                     @foreach ($this->conditionOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="borrowed" class="form-label">Disponibilité</label>
-                <select id="borrowed" wire:model.live="borrowed"
+                <x-choice id="borrowed" wire:model.live="borrowed"
                     class="form-select">
                     <option value="">Disponibilité</option>
                     <option value="non">Disponible</option>
                     <option value="oui">Sorti / prêté</option>
-                </select>
+                </x-choice>
             </div>
         </div>
 

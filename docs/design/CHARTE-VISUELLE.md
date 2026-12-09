@@ -51,3 +51,13 @@ Utiliser les classes communes `btn`, `form-*`, `page-heading`, `metric`, `work-s
 6. Exécuter `npm run test:reports` pour les huit mises en page imprimables et `php vendor/bin/phpunit` pour les permissions, l’isolation des chorales et les parcours fonctionnels.
 
 Les fontes locales sont distribuées sous SIL Open Font License ; leurs licences sont dans `public/fonts/`. Les captures et identifiants de démonstration ne sont jamais ajoutés au dépôt.
+
+## Choix et formulaires
+
+Les 163 sélecteurs des vues utilisent `x-choice` (y compris ceux de `x-select`). Les listes de plus de huit choix proposent automatiquement une recherche ; `data-searchable` la force pour une liste courte. Le champ natif conserve le nom, les options, les permissions, les validations et les liaisons Livewire. Sans JavaScript, il reste utilisable. Les petits choix (statuts, types, oui/non) restent natifs.
+
+La recherche accepte plusieurs mots et ignore les accents. Les intitulés se répartissent sur plusieurs lignes ; le menu se place dans l’espace visible au-dessus ou au-dessous du champ, même dans une fenêtre de formulaire. Les flèches parcourent les résultats, Entrée choisit et Échap ferme sans changer la valeur. Tabulation poursuit le formulaire. Au-delà de 100 résultats visibles, un message invite à préciser la recherche ; toutes les options restent recherchables.
+
+Les fiches de présence proposent d’abord les 30 jours passés et les 45 jours à venir, avec accès explicite à tout l’historique. Les choix indiquent jour, date, heure, lieu/intitulé et statut ; ils sont regroupés par aujourd’hui, à venir et passés. Les annulations sans données de présence sont masquées. Une fiche déjà renseignée ou directement sélectionnée reste accessible.
+
+Vérifications : `tests/browser/design.mjs` parcourt les modules sur ordinateur et téléphone ; `tests/browser/choices.mjs` vérifie recherche, clavier, choix Livewire, accessibilité et limites du menu à 1440 et 390 pixels. Ces scripts utilisent exclusivement la base locale fictive créée par `tests/browser/prepare.php` et complétée par `tests/browser/prepare-design.php`.

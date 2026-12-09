@@ -287,6 +287,20 @@ class AttendanceWorkflowTest extends TestCase
         $this->assertEquals(500, $response->viewData('finance')['waived']);
     }
 
+    public function test_event_choices_hide_empty_cancellations_but_keep_recorded_and_selected_sheets(): void
+    {
+        $secretary = User::factory()->role(UserRole::Secretaire)->create();
+        Rehearsal::factory()->create(['date' => today(), 'status' => 'annulee', 'venue' => 'Annulation vide']);
+        $recorded = Rehearsal::factory()->create(['date' => today(), 'status' => 'annulee', 'venue' => 'Historique conservé']);
+        RehearsalAttendance::query()->create(['rehearsal_id' => $recorded->id,
+            'member_id' => Member::factory()->active()->create()->id, 'status' => 'present']);
+        $old = Rehearsal::factory()->create(['date' => today()->subYears(2), 'venue' => 'Très ancienne fiche']);
+        Livewire::actingAs($secretary)->test(Sheet::class)
+            ->assertDontSee('Annulation vide')->assertSee('Historique conservé')->assertDontSee('Très ancienne fiche')
+            ->set('eventPeriod', 'all')->assertSee('Très ancienne fiche')
+            ->set('eventId', $old->id)->set('eventPeriod', 'recent')->assertSee('Très ancienne fiche');
+    }
+
     public function test_older_activities_remain_selectable_for_reporting(): void
     {
         $secretary = User::factory()->role(UserRole::Secretaire)->create();
@@ -294,7 +308,7 @@ class AttendanceWorkflowTest extends TestCase
         Activity::factory()->count(100)->create(['starts_at' => now()]);
 
         Livewire::actingAs($secretary)->test(Sheet::class)
-            ->set('eventType', 'activity')->assertSee('Ancienne activité')
+            ->set('eventType', 'activity')->set('eventPeriod', 'all')->assertSee('Ancienne activité')
             ->set('eventId', $old->id)->assertSee('Rapport provisoire (données enregistrées)');
     }
 }

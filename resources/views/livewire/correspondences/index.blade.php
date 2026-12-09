@@ -40,53 +40,53 @@
 
             <div>
                 <label for="type" class="sr-only">Type</label>
-                <select id="type" wire:model.live="type"
+                <x-choice id="type" wire:model.live="type"
                     class="form-select">
                     <option value="">Entrants & sortants</option>
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="status" class="sr-only">Statut</label>
-                <select id="status" wire:model.live="status"
+                <x-choice id="status" wire:model.live="status"
                     class="form-select">
                     <option value="">Tous les statuts</option>
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="channel" class="sr-only">Canal</label>
-                <select id="channel" wire:model.live="channel"
+                <x-choice id="channel" wire:model.live="channel"
                     class="form-select">
                     <option value="">Tous les canaux</option>
                     @foreach ($this->channelOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
-                <select id="serviceId" wire:model.live="serviceId"
+                <x-choice id="serviceId" wire:model.live="serviceId"
                     class="form-select">
                     <option value="">Tous les services</option>
                     @foreach ($this->services as $service)
                         <option value="{{ $service->id }}">{{ $service->name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
 
-                <select id="year" wire:model.live="year"
+                <x-choice id="year" wire:model.live="year"
                     class="form-select">
                     <option value="">Année</option>
                     @foreach ($this->years as $year)
                         <option value="{{ $year }}">{{ $year }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
         </div>
 

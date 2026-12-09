@@ -6,24 +6,24 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <x-input-label for="instruments-movement-form-instrument_id" value="Instrument" />
-                    <select id="instruments-movement-form-instrument_id" aria-describedby="instruments-movement-form-instrument_id-error" aria-invalid="{{ $errors->has('instrument_id') ? 'true' : 'false' }}" wire:model="instrument_id"
+                    <x-choice id="instruments-movement-form-instrument_id" aria-describedby="instruments-movement-form-instrument_id-error" aria-invalid="{{ $errors->has('instrument_id') ? 'true' : 'false' }}" wire:model="instrument_id"
                         class="form-select mt-1">
                         <option value="">—</option>
                         @foreach ($this->instruments as $instrument)
                             <option value="{{ $instrument->id }}">{{ $instrument->name }}</option>
                         @endforeach
-                    </select>
+                    </x-choice>
                     <x-input-error id="instruments-movement-form-instrument_id-error" :messages="$errors->get('instrument_id')" class="mt-1" />
                 </div>
 
                 <div>
                     <x-input-label for="instruments-movement-form-type" value="Que fait-on avec le matériel ?" />
-                    <select id="instruments-movement-form-type" aria-describedby="instruments-movement-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
+                    <x-choice id="instruments-movement-form-type" aria-describedby="instruments-movement-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
                         class="form-select mt-1">
                         @foreach ($this->typeOptions as $value => $label)
                             <option value="{{ $value }}">{{ $value === 'retour' ? 'Retour — ne clôture pas un prêt' : $label }}</option>
                         @endforeach
-                    </select>
+                    </x-choice>
                     <x-input-error id="instruments-movement-form-type-error" :messages="$errors->get('type')" class="mt-1" />
                 </div>
             </div>
@@ -41,13 +41,13 @@
 
                 <div>
                     <x-input-label for="instruments-movement-form-responsible_id" value="Responsable" />
-                    <select id="instruments-movement-form-responsible_id" aria-describedby="instruments-movement-form-responsible_id-error" aria-invalid="{{ $errors->has('responsible_id') ? 'true' : 'false' }}" wire:model="responsible_id"
+                    <x-choice id="instruments-movement-form-responsible_id" aria-describedby="instruments-movement-form-responsible_id-error" aria-invalid="{{ $errors->has('responsible_id') ? 'true' : 'false' }}" wire:model="responsible_id"
                         class="form-select mt-1">
                         <option value="">—</option>
                         @foreach ($this->responsibles as $member)
                             <option value="{{ $member->id }}">{{ $member->full_name }}</option>
                         @endforeach
-                    </select>
+                    </x-choice>
                     <x-input-error id="instruments-movement-form-responsible_id-error" :messages="$errors->get('responsible_id')" class="mt-1" />
                 </div>
             </div>
@@ -84,13 +84,13 @@
 
                 <div>
                     <x-input-label for="instruments-movement-form-condition_on_return" value="État au retour" />
-                    <select id="instruments-movement-form-condition_on_return" aria-describedby="instruments-movement-form-condition_on_return-error" aria-invalid="{{ $errors->has('condition_on_return') ? 'true' : 'false' }}" wire:model="condition_on_return"
+                    <x-choice id="instruments-movement-form-condition_on_return" aria-describedby="instruments-movement-form-condition_on_return-error" aria-invalid="{{ $errors->has('condition_on_return') ? 'true' : 'false' }}" wire:model="condition_on_return"
                         class="form-select mt-1">
                         <option value="">—</option>
                         @foreach ($this->conditionOptions as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
                         @endforeach
-                    </select>
+                    </x-choice>
                     <x-input-error id="instruments-movement-form-condition_on_return-error" :messages="$errors->get('condition_on_return')" class="mt-1" />
                 </div>
             </div>

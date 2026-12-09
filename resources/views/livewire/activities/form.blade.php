@@ -10,23 +10,23 @@
 
             <div>
                 <x-input-label for="activities-form-type" value="Type d'activité" />
-                <select id="activities-form-type" aria-describedby="activities-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
+                <x-choice id="activities-form-type" aria-describedby="activities-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
                     class="form-select mt-1">
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="activities-form-type-error" :messages="$errors->get('type')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="activities-form-status" value="Statut" />
-                <select id="activities-form-status" aria-describedby="activities-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
+                <x-choice id="activities-form-status" aria-describedby="activities-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
                     class="form-select mt-1">
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="activities-form-status-error" :messages="$errors->get('status')" class="mt-1" />
             </div>
         </div>
@@ -67,26 +67,26 @@
 
             <div>
                 <x-input-label for="activities-form-choir_commission_id" value="Commission organisatrice" />
-                <select id="activities-form-choir_commission_id" aria-describedby="activities-form-choir_commission_id-help activities-form-choir_commission_id-error" aria-invalid="{{ $errors->has('choir_commission_id') ? 'true' : 'false' }}" wire:model="choir_commission_id"
+                <x-choice id="activities-form-choir_commission_id" aria-describedby="activities-form-choir_commission_id-help activities-form-choir_commission_id-error" aria-invalid="{{ $errors->has('choir_commission_id') ? 'true' : 'false' }}" wire:model="choir_commission_id"
                     class="form-select mt-1">
                     <option value="">Choisir une commission</option>
                     @foreach ($this->commissions as $commission)
                         <option value="{{ $commission->id }}">{{ $commission->name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <p id="activities-form-choir_commission_id-help" class="mt-1 text-xs text-slate-600">La commission porte l’organisation ; ses membres peuvent ensuite être ajoutés comme participants.</p>
                 <x-input-error id="activities-form-choir_commission_id-error" :messages="$errors->get('choir_commission_id')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="activities-form-choir_id" value="Chorale" />
-                <select id="activities-form-choir_id" aria-describedby="activities-form-choir_id-error" aria-invalid="{{ $errors->has('choir_id') ? 'true' : 'false' }}" wire:model="choir_id"
+                <x-choice id="activities-form-choir_id" aria-describedby="activities-form-choir_id-error" aria-invalid="{{ $errors->has('choir_id') ? 'true' : 'false' }}" wire:model="choir_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->choirs as $choir)
                         <option value="{{ $choir->id }}">{{ $choir->name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="activities-form-choir_id-error" :messages="$errors->get('choir_id')" class="mt-1" />
             </div>
         </div>

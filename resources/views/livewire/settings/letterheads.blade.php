@@ -1,6 +1,6 @@
 <section id="papier-entete" class="mt-8 scroll-mt-20" @if($isProcessing) wire:poll.3s @endif>
-    <x-card title="Papier à en-tête officiel" subtitle="Importez un document Word ou PDF. L’en-tête est isolé pour cette chorale et appliqué aux documents générés.">
-        <form method="POST" action="{{ route('settings.letterheads.upload') }}" enctype="multipart/form-data" class="grid gap-4 md:grid-cols-[1fr_12rem_auto] md:items-end" x-data="{ fileName: '' }">
+    <x-card title="Papier à en-tête officiel" subtitle="Importez un document Word ou PDF. Le haut et le bas de la première page sont conservés pour les documents de cette chorale.">
+        <form method="POST" action="{{ route('settings.letterheads.upload') }}" enctype="multipart/form-data" class="grid gap-4 md:grid-cols-2 xl:grid-cols-[1fr_10rem_10rem_auto] md:items-end" x-data="{ fileName: '' }">
             @csrf
             <div>
                 <x-input-label for="letterhead-document" value="Document Word ou PDF (.docx, .pdf)" />
@@ -11,9 +11,15 @@
                 <p class="mt-1 text-xs text-slate-500">DOCX sans macro, ou PDF statique sans script ni pièce jointe — 10 Mo maximum.</p>
             </div>
             <div>
-                <x-input-label for="header-height" value="Hauteur à conserver" />
+                <x-input-label for="header-height" value="Hauteur de l’en-tête" />
                 <div class="mt-1 flex items-center gap-2"><x-text-input id="header-height" name="header_height_mm" type="number" min="20" max="100" :value="old('header_height_mm', 45)" required class="w-full" /><span class="text-sm text-slate-500">mm</span></div>
                 <x-input-error :messages="$errors->get('header_height_mm')" class="mt-1" />
+            </div>
+            <div>
+                <x-input-label for="footer-height" value="Hauteur du pied de page" />
+                <div class="mt-1 flex items-center gap-2"><x-text-input id="footer-height" name="footer_height_mm" type="number" min="0" max="60" :value="old('footer_height_mm', 25)" required class="w-full" /><span class="text-sm text-slate-500">mm</span></div>
+                <x-input-error :messages="$errors->get('footer_height_mm')" class="mt-1" />
+                <p class="mt-1 text-xs text-slate-500">Depuis le bas de la page. 0 pour désactiver.</p>
             </div>
             <button type="submit" class="btn btn-primary cursor-pointer">
                 <x-icon name="upload" class="h-4 w-4" />
@@ -24,7 +30,7 @@
 
         @if($activeTemplate)
             <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
-                <div><strong>En-tête actuellement utilisé :</strong> {{ $activeTemplate->original_name }}<p class="mt-1 text-xs text-emerald-800">Il est intégré aux rapports de présence et aux prochains documents officiels.</p></div>
+                <div><strong>Papier actuellement utilisé :</strong> {{ $activeTemplate->original_name }}<p class="mt-1 text-xs text-emerald-800">Il est intégré aux rapports de présence et aux prochains documents officiels.</p></div>
                 <a href="{{ route('settings.letterheads.sample') }}" target="_blank" rel="noopener" class="btn btn-secondary">Voir le rendu actif</a>
             </div>
         @elseif($templates->isNotEmpty())
@@ -67,6 +73,16 @@
                                 @endif
                                 <label class="text-sm font-medium text-slate-700" for="height-{{ $template->id }}">Zone d’en-tête</label>
                                 <div class="flex items-center gap-2"><x-text-input id="height-{{ $template->id }}" type="number" min="20" max="100" wire:model="heights.{{ $template->id }}" class="w-24" /><span class="text-sm text-slate-500">mm</span></div>
+                                @if($template->footer_path)
+                                    <p class="text-xs font-semibold text-slate-600">Pied de page qui sera imprimé</p>
+                                    <a href="{{ route('settings.letterheads.file', [$template, 'footer']) }}" target="_blank" rel="noopener"><img src="{{ route('settings.letterheads.file', [$template, 'footer']) }}" alt="Zone de pied de page conservée pour les rapports" style="display:block;width:100%;height:auto;object-fit:contain" class="rounded border bg-white" /></a>
+                                @else
+                                    <p class="text-xs text-slate-500">Pour ajouter le pied de page du document original, indiquez sa hauteur, recalculez puis activez la nouvelle version.</p>
+                                @endif
+                                <label class="text-sm font-medium text-slate-700" for="footer-height-{{ $template->id }}">Zone de pied de page (0 pour désactiver)</label>
+                                <div class="flex items-center gap-2"><x-text-input id="footer-height-{{ $template->id }}" type="number" min="0" max="60" wire:model="footerHeights.{{ $template->id }}" class="w-24" /><span class="text-sm text-slate-500">mm</span></div>
+                                <x-input-error :messages="$errors->get('height')" />
+                                <x-input-error :messages="$errors->get('footerHeight')" />
                                 <button type="button" wire:click="reprocess({{ $template->id }})" class="btn btn-secondary">Recalculer l’aperçu</button>
                                 @if($template->status !== 'active' && $template->isUsable())
                                     <x-confirm-action :call="'activate('.$template->id.')'" title="Activer cet en-tête" message="Il sera utilisé pour les prochains rapports et documents officiels." label="Activer après vérification" trigger-class="btn btn-primary" />

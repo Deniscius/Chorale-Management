@@ -60,6 +60,23 @@ final class LetterheadProcessor
                 '-H', (string) max(1, (int) round($headerPoints / 72 * $dpi)), $pdf, $headerBase,
             ], 30);
 
+            $previousFooterPath = $template->footer_path;
+            $footerPath = null;
+            if ($template->footer_height_mm > 0) {
+                $footerPoints = $template->footer_height_mm / 25.4 * 72;
+                if ($headerPoints + $footerPoints >= $heightPoints) {
+                    throw new RuntimeException('Les zones d’en-tête et de pied de page se chevauchent.');
+                }
+                $footerBase = $directory.'/footer';
+                $this->run([
+                    'pdftoppm', '-f', '1', '-l', '1', '-singlefile', '-png', '-r', (string) $dpi,
+                    '-x', '0', '-y', (string) max(0, (int) round(($heightPoints - $footerPoints) / 72 * $dpi)),
+                    '-W', (string) max(1, (int) round($widthPoints / 72 * $dpi)),
+                    '-H', (string) max(1, (int) round($footerPoints / 72 * $dpi)), $pdf, $footerBase,
+                ], 30);
+                $footerPath = $this->files->storeContents($this->tenant->path("letterheads/{$template->id}/footer.png"), File::get($footerBase.'.png'), 'image/png');
+            }
+
             $preview = $previewBase.'.png';
             $header = $headerBase.'.png';
             if (! File::isFile($preview) || ! File::isFile($header)) {
@@ -71,12 +88,19 @@ final class LetterheadProcessor
             $updated = LetterheadTemplate::query()->whereKey($template->id)->update([
                 'preview_path' => $previewPath,
                 'header_path' => $headerPath,
+                'footer_path' => $footerPath,
                 'status' => LetterheadTemplate::STATUS_READY,
                 'error_message' => null,
             ]);
+            if ($updated > 0 && $previousFooterPath && $previousFooterPath !== $footerPath) {
+                $this->files->delete($previousFooterPath);
+            }
             if ($updated === 0) {
                 $this->files->delete($previewPath);
                 $this->files->delete($headerPath);
+                if ($footerPath) {
+                    $this->files->delete($footerPath);
+                }
             }
         } catch (\Throwable $exception) {
             Log::warning('Échec du traitement du papier à en-tête.', [

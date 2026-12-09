@@ -26,7 +26,7 @@ final class Letterhead
         return $this->viewData()['headerHeightMm'];
     }
 
-    /** One coherent header snapshot, preserving its physical image proportions. */
+    /** One coherent stationery snapshot, preserving physical image proportions. */
     public function viewData(): array
     {
         $tenant = app(TenantContext::class)->requireId();
@@ -45,6 +45,19 @@ final class Letterhead
             }
         }
 
-        return $this->memo[$tenant] = ['header' => $header, 'headerHeightMm' => $height, 'headerWidthMm' => $width];
+        $footerHeight = max(0, min(60, (int) ($active?->footer_height_mm ?? 0)));
+        $footer = $footerHeight > 0 && $active?->footer_path
+            ? $this->files->imageDataUri($active->footer_path, 10 * 1024 * 1024) : null;
+        $footerWidth = 210.0;
+        if ($footer) {
+            $image = base64_decode(explode(',', $footer, 2)[1], true);
+            $size = $image ? @getimagesizefromstring($image) : false;
+            if ($size && $size[1] > 0) {
+                $footerWidth = round(max(1, min(420, $footerHeight * $size[0] / $size[1])), 2);
+            }
+        }
+
+        return $this->memo[$tenant] = ['header' => $header, 'headerHeightMm' => $height, 'headerWidthMm' => $width,
+            'footer' => $footer, 'footerHeightMm' => $footerHeight, 'footerWidthMm' => $footerWidth];
     }
 }

@@ -6,5 +6,5 @@
 </style></head>
 <body><div class="toolbar"><button onclick="window.print()">Imprimer le document d’essai</button></div><main class="page">
 <table class="report-layout" role="presentation"><thead><tr><td><x-document-letterhead :header="$header" :width-mm="$headerWidthMm" :identity="$identity" /></td></tr></thead><tbody><tr><td>
-<section class="content"><h2>Document d’essai</h2><p>Objet : vérification du papier à en-tête officiel</p><div class="line"></div><p>Ce document permet de contrôler le cadrage, la lisibilité et l’espace disponible avant l’utilisation dans les rapports générés par la plateforme.</p><div class="hint"><strong>Vérification :</strong> assurez-vous que l’en-tête est complet, net et qu’aucun texte utile n’est coupé.</div></section>
-</td></tr></tbody></table></main></body></html>
+<section class="content"><h2>Document d’essai</h2><p>Objet : vérification du papier à en-tête officiel</p><div class="line"></div><p>Ce document permet de contrôler le cadrage, la lisibilité et l’espace disponible avant l’utilisation dans les rapports générés par la plateforme.</p><div class="hint"><strong>Vérification :</strong> assurez-vous que l’en-tête et le pied de page sont complets, nets et qu’aucun texte utile n’est coupé.</div></section>
+</td></tr></tbody></table><x-document-footer :footer="$footer" :width-mm="$footerWidthMm" /></main></body></html>

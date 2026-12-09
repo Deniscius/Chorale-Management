@@ -69,4 +69,4 @@
 </tbody></table></div>
 </section>
 @elseif($complete)<p>Le volet comptable est réservé aux personnes ayant accès à la comptabilité.</p>@endif
-<footer class="footer"><span>Document généré le {{ now()->format('d/m/Y à H:i') }}</span><span class="signature">Visa du secrétariat / de la direction</span></footer></div></td></tr></tbody></table></main></body></html>
+<footer class="footer"><span>Document généré le {{ now()->format('d/m/Y à H:i') }}</span><span class="signature">Visa du secrétariat / de la direction</span></footer></div></td></tr></tbody></table><x-document-footer :footer="$footer" :width-mm="$footerWidthMm" /></main></body></html>

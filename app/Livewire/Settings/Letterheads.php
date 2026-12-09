@@ -11,6 +11,8 @@ final class Letterheads extends Component
 {
     public array $heights = [];
 
+    public array $footerHeights = [];
+
     public function mount(): void
     {
         $this->authorizeManage();
@@ -21,8 +23,11 @@ final class Letterheads extends Component
         $this->authorizeManage();
         $template = LetterheadTemplate::query()->findOrFail($id);
         $height = (int) ($this->heights[$id] ?? $template->header_height_mm);
-        validator(['height' => $height], ['height' => ['integer', 'min:20', 'max:100']])->validate();
-        $manager->reprocess($template, $height);
+        $footerHeight = $this->footerHeights[$id] ?? (int) $template->footer_height_mm;
+        validator(['height' => $height, 'footerHeight' => $footerHeight], [
+            'height' => ['integer', 'min:20', 'max:100'], 'footerHeight' => ['integer', 'min:0', 'max:60'],
+        ])->validate();
+        $manager->reprocess($template, $height, (int) $footerHeight);
         $this->dispatch('toast', type: 'success', message: 'Nouvel aperçu en préparation.');
     }
 
@@ -38,6 +43,7 @@ final class Letterheads extends Component
         $this->authorizeManage();
         $manager->delete(LetterheadTemplate::query()->findOrFail($id));
         unset($this->heights[$id]);
+        unset($this->footerHeights[$id]);
         $this->dispatch('toast', type: 'success', message: 'Le fichier et ses aperçus ont été supprimés.');
     }
 
@@ -51,6 +57,7 @@ final class Letterheads extends Component
         $templates = LetterheadTemplate::query()->with('uploader:id,name')->latest()->get();
         foreach ($templates as $template) {
             $this->heights[$template->id] ??= $template->header_height_mm;
+            $this->footerHeights[$template->id] ??= (int) $template->footer_height_mm;
         }
 
         return view('livewire.settings.letterheads', [

@@ -269,7 +269,7 @@ Route::middleware(['auth', 'chorale.session'])->group(function () {
     Route::post('/parametres/chorale/papier-entete', LetterheadUploadController::class)
         ->middleware(['can:manage-settings', 'throttle:10,1'])->name('settings.letterheads.upload');
     Route::get('/parametres/chorale/papier-entete/{template}/{kind}', LetterheadFileController::class)
-        ->where('kind', 'original|preview|header')
+        ->where('kind', 'original|preview|header|footer')
         ->middleware('can:manage-settings')->name('settings.letterheads.file');
 
     Route::get('/administration/journal', Index::class)

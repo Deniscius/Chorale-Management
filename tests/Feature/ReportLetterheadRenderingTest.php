@@ -29,7 +29,10 @@ final class ReportLetterheadRenderingTest extends TestCase
         $this->actingAs($admin);
         $path = app(TenantContext::class)->path('letterheads/fixture/header.png');
         app(PrivateFiles::class)->storeContents($path, ReportHeaderFixture::png(), 'image/png');
+        $footerPath = app(TenantContext::class)->path('letterheads/fixture/footer.png');
+        app(PrivateFiles::class)->storeContents($footerPath, ReportHeaderFixture::png(), 'image/png');
         LetterheadTemplate::query()->create(['original_name' => 'fixture.pdf', 'header_path' => $path,
+            'footer_path' => $footerPath, 'footer_height_mm' => 20,
             'header_height_mm' => 45, 'status' => 'active', 'activated_at' => now(), 'uploaded_by' => $admin->id]);
         $activity = Activity::factory()->create(['attendance_finalized_at' => now()]);
         $rehearsal = Rehearsal::factory()->create(['attendance_finalized_at' => now()]);
@@ -49,6 +52,11 @@ final class ReportLetterheadRenderingTest extends TestCase
                 ->assertSee('data:image/png;base64,', false)->assertSee('height:auto', false)
                 ->assertSee('object-fit:contain', false)->assertDontSee('object-fit:fill', false);
             $this->assertEquals(210.0, $response->viewData('headerWidthMm'), $url);
+            $response->assertSee('class="document-letterfoot"', false)->assertSee('@page{margin:3mm 0 28mm}', false);
+            $this->assertEquals(93.33, $response->viewData('footerWidthMm'), $url);
+            if (getenv('LETTERHEAD_RENDER_DIR')) {
+                file_put_contents(getenv('LETTERHEAD_RENDER_DIR').'/report-'.array_search($url, $urls).'.html', $response->getContent());
+            }
         }
     }
 

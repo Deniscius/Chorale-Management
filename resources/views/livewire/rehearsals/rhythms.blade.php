@@ -8,6 +8,7 @@
     </header>
     <form wire:submit="save" class="rounded-xl border bg-white p-5 space-y-4">
         <x-validation-summary />
+        <p class="text-sm text-slate-600">Chaque changement réel du rythme informe les choristes actifs de cette chorale : notification dans l’application et push pour les comptes, e-mail aux personnes joignables lorsque les envois sont activés.</p>
         <h2 class="font-semibold">{{ $editingId ? 'Modifier le rythme' : 'Nouveau rythme hebdomadaire' }}</h2>
         @if(!$editingId && $replacementRhythms->isNotEmpty())
             <label class="block text-sm">Rythme à remplacer

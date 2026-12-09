@@ -27,6 +27,7 @@ final class RehearsalRhythmRemoval
             $rhythm->update(['is_active' => false]);
             app(RehearsalRhythmSynchronizer::class)->synchronize($rhythm, $previous, true);
             $rhythm->delete();
+            app(RhythmChangeNotifications::class)->record($previous, null);
 
             return 'deleted';
         }, 3);

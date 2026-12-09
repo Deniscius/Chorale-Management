@@ -6,6 +6,7 @@ use App\Models\Rehearsal;
 use App\Models\Tenant;
 use App\Services\PlatformReminderDispatcher;
 use App\Services\ReminderDispatcher;
+use App\Services\RhythmChangeNotifications;
 use App\Tenancy\TenantContext;
 use Illuminate\Console\Command;
 use Throwable;
@@ -70,6 +71,9 @@ class SendRehearsalReminders extends Command
 
     private function handleOne(ReminderDispatcher $dispatcher, PlatformReminderDispatcher $platform): int
     {
+        if (! $this->option('dry-run') && ! $this->option('rehearsal')) {
+            app(RhythmChangeNotifications::class)->deliverPending();
+        }
         if (! config('chorale.reminders.enabled')) {
             $this->components->warn('Les rappels sont désactivés (REMINDERS_ENABLED=false).');
 

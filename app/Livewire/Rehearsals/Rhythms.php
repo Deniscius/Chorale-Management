@@ -9,6 +9,7 @@ use App\Models\RehearsalRhythm;
 use App\Services\RehearsalPlanner;
 use App\Services\RehearsalRhythmRemoval;
 use App\Services\RehearsalRhythmSynchronizer;
+use App\Services\RhythmChangeNotifications;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -130,17 +131,23 @@ final class Rhythms extends Component
                     $replacement->fill($data)->save();
                     $new = $synchronizer->synchronize($replacement, null, true);
 
-                    return collect([$old, $new])->reduce(fn (array $total, array $counts) => [
+                    $counts = collect([$old, $new])->reduce(fn (array $total, array $counts) => [
                         'created' => $total['created'] + $counts['created'],
                         'updated' => $total['updated'] + $counts['updated'],
                         'cancelled' => $total['cancelled'] + $counts['cancelled'],
                         'protected' => $total['protected'] + $counts['protected'],
                     ], ['created' => 0, 'updated' => 0, 'cancelled' => 0, 'protected' => 0]);
+                    $counts['notices'] = app(RhythmChangeNotifications::class)->record($previous, $replacement);
+
+                    return $counts;
                 }
                 $rhythm->fill($data)->save();
 
                 // Include appointments produced before rhythm linking existed.
-                return $synchronizer->synchronize($rhythm, $previous, true);
+                $counts = $synchronizer->synchronize($rhythm, $previous, true);
+                $counts['notices'] = app(RhythmChangeNotifications::class)->record($previous, $rhythm);
+
+                return $counts;
             }, 3);
         } catch (UniqueConstraintViolationException) {
             $this->addError('weekday', 'Ce rythme est déjà enregistré pour cette chorale.');
@@ -156,7 +163,7 @@ final class Rhythms extends Component
         $this->effective_from = today()->toDateString();
         $this->is_active = true;
         $this->selectDefaultReplacement();
-        $this->dispatch('toast', type: 'success', message: 'Rythme enregistré et carnet synchronisé : '.$sync['created'].' séance(s) créée(s), '.$sync['updated'].' actualisée(s), '.$sync['cancelled'].' ancienne(s) annulée(s).'.($sync['protected'] ? ' '.$sync['protected'].' séance(s) personnalisée(s) ou avec historique conservée(s) : vérifiez-les dans les répétitions.' : ''));
+        $this->dispatch('toast', type: 'success', message: 'Rythme enregistré et carnet synchronisé : '.$sync['created'].' séance(s) créée(s), '.$sync['updated'].' actualisée(s), '.$sync['cancelled'].' ancienne(s) annulée(s).'.($sync['protected'] ? ' '.$sync['protected'].' séance(s) personnalisée(s) ou avec historique conservée(s) : vérifiez-les dans les répétitions.' : '').($sync['notices'] ? ' Information du changement enregistrée pour '.$sync['notices'].' choriste(s) concernés.' : ''));
     }
 
     public function remove(int $id, RehearsalRhythmRemoval $remover): void

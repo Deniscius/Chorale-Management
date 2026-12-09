@@ -91,6 +91,13 @@
                         placeholder="https://" />
                     <x-input-error :messages="$errors->get('website')" class="mt-1" />
                 </div>
+                <div class="sm:col-span-2">
+                    <x-input-label for="footer" value="Informations en bas de page" />
+                    <textarea id="footer" wire:model="footer" rows="3" maxlength="500" class="form-textarea mt-1 block w-full" placeholder="Mention, coordonnées ou informations de votre chorale"></textarea>
+                    <p class="mt-1 text-xs text-slate-500">L’année et le nom ci-dessus sont ajoutés automatiquement. Laissez ce champ vide pour afficher uniquement l’année et le nom de la chorale.</p>
+                    <x-input-error :messages="$errors->get('footer')" class="mt-1" />
+                    <p class="mt-2 text-sm text-slate-600">Aperçu : © {{ now()->year }} {{ $name }}@if(trim($footer ?? '') !== '') — {{ $footer }}@endif</p>
+                </div>
             </div>
 
             <div class="mt-6 flex items-center justify-end border-t border-slate-200 pt-4">

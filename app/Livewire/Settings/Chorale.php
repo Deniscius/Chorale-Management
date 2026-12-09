@@ -26,6 +26,9 @@ class Chorale extends Component
     #[Validate('nullable|string|max:150')]
     public ?string $tagline = null;
 
+    #[Validate('nullable|string|max:500')]
+    public ?string $footer = null;
+
     #[Validate('nullable|email|max:150')]
     public ?string $email = null;
 
@@ -50,6 +53,7 @@ class Chorale extends Component
 
         $this->name = $identity->name();
         $this->tagline = $identity->tagline();
+        $this->footer = $identity->footer();
         $this->email = $identity->email();
         $this->phone = $identity->phone();
         $this->address = $identity->address();
@@ -65,6 +69,7 @@ class Chorale extends Component
         app(ChoraleBranding::class)->save([
             ChoraleIdentity::KEY_NAME => $this->name,
             ChoraleIdentity::KEY_TAGLINE => $this->tagline,
+            ChoraleIdentity::KEY_FOOTER => trim($this->footer ?? ''),
             ChoraleIdentity::KEY_EMAIL => $this->email,
             ChoraleIdentity::KEY_PHONE => $this->phone,
             ChoraleIdentity::KEY_ADDRESS => $this->address,

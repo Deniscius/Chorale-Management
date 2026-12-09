@@ -134,7 +134,7 @@ final class RehearsalRhythmNotebookSyncTest extends TestCase
         $this->assertSame(1, Rehearsal::query()->whereDate('date', '2026-11-07')->count());
     }
 
-    public function test_automated_sync_preserves_sessions_after_platform_notifications(): void
+    public function test_obsolete_sessions_are_cancelled_even_after_platform_notifications_without_deleting_history(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-11-04 09:00:00'));
         $rhythm = $this->rhythm();
@@ -156,9 +156,11 @@ final class RehearsalRhythmNotebookSyncTest extends TestCase
         $previous = $rhythm->getRawOriginal();
         $rhythm->update(['weekday' => 7, 'starts_at' => '11:00']);
         $result = app(RehearsalRhythmSynchronizer::class)->synchronize($rhythm, $previous);
-        $this->assertSame(1, $result['protected']);
-        $this->assertSame(EventStatus::Planifiee, $session->fresh()->status);
+        $this->assertSame(0, $result['protected']);
+        $this->assertSame(1, $result['cancelled']);
+        $this->assertSame(EventStatus::Annulee, $session->fresh()->status);
         $this->assertSame('15:00', $session->fresh()->starts_at);
+        $this->assertSame(1, NotificationDispatch::query()->where('subject_id', $session->id)->count());
     }
 
     public function test_manually_cancelled_rehearsals_are_never_reactivated_by_schedule_generation(): void

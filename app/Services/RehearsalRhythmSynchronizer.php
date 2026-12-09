@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Enums\EventStatus;
 use App\Enums\RehearsalType;
+use App\Models\AuditEvent;
+use App\Models\Choir;
 use App\Models\NotificationDispatch;
 use App\Models\Rehearsal;
 use App\Models\RehearsalRhythm;
@@ -19,13 +21,77 @@ final class RehearsalRhythmSynchronizer
     /** Recover old automatically generated sessions created before synchronization existed. */
     public function repairPreviouslyGenerated(RehearsalRhythm $rhythm): array
     {
-        return $this->synchronize($rhythm, $rhythm->getRawOriginal(), true, true);
+        $orphans = $this->reconcileOrphans($rhythm->choir_id);
+        $counts = $this->synchronize($rhythm, $rhythm->getRawOriginal(), true, true);
+        $counts['updated'] += $orphans['linked'];
+        $counts['cancelled'] += $orphans['cancelled'];
+        $counts['protected'] += $orphans['protected'];
+
+        return $counts;
+    }
+
+    /**
+     * Recover generated appointments whose schedule was deleted. Match against
+     * every current rhythm for the choir, never just the rhythm being edited.
+     * Reminder history survives cancellation and does not freeze obsolete dates.
+     *
+     * @return array{linked:int,cancelled:int,protected:int}
+     */
+    public function reconcileOrphans(int $choirId, bool $dryRun = false): array
+    {
+        return DB::transaction(function () use ($choirId, $dryRun): array {
+            Choir::query()->findOrFail($choirId);
+            $rhythms = RehearsalRhythm::query()->where('choir_id', $choirId)
+                ->where('is_active', true)->orderBy('id')->lockForUpdate()->get();
+            $sessions = Rehearsal::query()->where('choir_id', $choirId)
+                ->whereNull('rehearsal_rhythm_id')->where('status', EventStatus::Planifiee->value)
+                ->where('type', RehearsalType::Repetition->value)->where('is_special', false)
+                ->where('notes', self::GENERATED_NOTE)
+                ->where(fn ($query) => $query->whereDate('date', '>', today()->toDateString())
+                    ->orWhere(fn ($today) => $today->whereDate('date', today()->toDateString())
+                        ->where('starts_at', '>=', now()->format('H:i:s'))))
+                ->withExists(['attendances', 'works'])->orderBy('id')->lockForUpdate()->get();
+            $editedIds = AuditEvent::query()->where('subject_type', (new Rehearsal)->getMorphClass())
+                ->where('action', 'updated')->whereIn('subject_id', $sessions->modelKeys())
+                ->pluck('subject_id')->map(fn ($id) => (int) $id)->flip();
+            $counts = ['linked' => 0, 'cancelled' => 0, 'protected' => 0];
+            foreach ($sessions as $session) {
+                if ($session->created_by !== null || ! $session->created_at->equalTo($session->updated_at)
+                    || $editedIds->has((int) $session->id)
+                    || $session->attendances_exists || $session->works_exists
+                    || $session->attendance_finalized_at || filled($session->ai_report)) {
+                    $counts['protected']++;
+
+                    continue;
+                }
+                $matching = $rhythms->first(fn (RehearsalRhythm $rhythm) => $session->date->dayOfWeekIso === $rhythm->weekday
+                    && $session->date->gte($rhythm->effective_from)
+                    && (! $rhythm->effective_until || $session->date->lte($rhythm->effective_until))
+                    && $session->starts_at === substr($rhythm->starts_at, 0, 5)
+                    && $session->ends_at === ($rhythm->ends_at ? substr($rhythm->ends_at, 0, 5) : null)
+                );
+                if ($matching) {
+                    if (! $dryRun) {
+                        $session->update(['rehearsal_rhythm_id' => $matching->id]);
+                    }
+                    $counts['linked']++;
+                } else {
+                    if (! $dryRun) {
+                        $session->update(['status' => EventStatus::Annulee->value, 'notes' => self::RESCHEDULED_NOTE]);
+                    }
+                    $counts['cancelled']++;
+                }
+            }
+
+            return $counts;
+        }, 3);
     }
 
     /**
      * Update only untouched, future, automatically generated rehearsals.
-     * An edited/cancelled session, or one with attendance, works or reminders,
-     * remains an explicit exception and must be handled individually.
+     * Manual changes, attendance, works and reports remain explicit exceptions.
+     * Sent reminders protect an existing appointment's time, but do not prevent
+     * cancelling an obsolete appointment. Their history is always retained.
      *
      * @param  array<string, mixed>|null  $previous  previous rhythm attributes
      * @return array{updated:int,cancelled:int,protected:int,created:int}
@@ -40,7 +106,8 @@ final class RehearsalRhythmSynchronizer
                     $query->where('rehearsal_rhythm_id', $current->id);
                     // Older generated sessions predate the rhythm foreign key.
                     // Reconcile only their untouched automatic form; all manual
-                    // work, attendance and sent reminders stays protected below.
+                    // work and attendance stay protected below. Reminder history
+                    // survives any cancellation of an obsolete appointment.
                     if ($repairLegacy) {
                         $query->orWhere(fn ($legacy) => $legacy->whereNull('rehearsal_rhythm_id')
                             ->where('choir_id', $current->choir_id)
@@ -71,8 +138,8 @@ final class RehearsalRhythmSynchronizer
                         && ! $session->is_special
                         && $session->type === RehearsalType::Repetition
                         && $session->notes === self::GENERATED_NOTE
-                        && ! $session->attendances_exists && ! $session->reminders_exists && ! $session->works_exists
-                        && ! $notifiedIds->has((int) $session->id)
+                        && ! $session->attendances_exists && ! $session->works_exists
+                        && ! $session->attendance_finalized_at && blank($session->ai_report)
                         && ($session->rehearsal_rhythm_id === null
                             ? ($repairLegacy && $session->created_by === null && $session->created_at->equalTo($session->updated_at)
                                 && (int) $session->date->dayOfWeekIso === (int) $previous['weekday']
@@ -101,6 +168,14 @@ final class RehearsalRhythmSynchronizer
                     if (! $stillScheduled) {
                         $session->update(['status' => EventStatus::Annulee->value, 'notes' => self::RESCHEDULED_NOTE]);
                         $counts['cancelled']++;
+
+                        continue;
+                    }
+
+                    // Keep already announced times for individual review, but
+                    // an obsolete day above must no longer remain planned.
+                    if ($session->reminders_exists || $notifiedIds->has((int) $session->id)) {
+                        $counts['protected']++;
 
                         continue;
                     }

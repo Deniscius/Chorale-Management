@@ -107,6 +107,18 @@ class ChoraleLogoIsolationTest extends TestCase
         $this->assertSame([], $settings->all());
     }
 
+    public function test_custom_footer_is_isolated_between_choirs(): void
+    {
+        [$alpha, $alphaUser] = $this->space('alpha', false);
+        [, $betaUser] = $this->space('beta', false);
+        app(TenantContext::class)->set($alpha->id);
+        Livewire::actingAs($alphaUser)->test(Chorale::class)
+            ->set('footer', 'Coordonnées privées alpha')->call('save')->assertHasNoErrors();
+
+        $this->actingAs($alphaUser)->get('/dashboard')->assertOk()->assertSee('Coordonnées privées alpha');
+        $this->actingAs($betaUser)->get('/dashboard')->assertOk()->assertDontSee('Coordonnées privées alpha');
+    }
+
     public function test_replacing_or_removing_one_logo_does_not_change_another_choir(): void
     {
         [$alpha, $alphaUser] = $this->space('alpha');

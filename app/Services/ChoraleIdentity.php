@@ -23,6 +23,8 @@ class ChoraleIdentity
 
     public const KEY_TAGLINE = 'chorale.tagline';
 
+    public const KEY_FOOTER = 'chorale.footer';
+
     public const KEY_EMAIL = 'chorale.email';
 
     public const KEY_PHONE = 'chorale.phone';
@@ -62,6 +64,11 @@ class ChoraleIdentity
     public function email(): ?string
     {
         return $this->remember('email', fn (): ?string => Setting::get(self::KEY_EMAIL) ?: $this->choir()?->email);
+    }
+
+    public function footer(): string
+    {
+        return (string) $this->remember('footer', fn () => Setting::get(self::KEY_FOOTER) ?? 'Espace de gestion interne.');
     }
 
     public function phone(): ?string

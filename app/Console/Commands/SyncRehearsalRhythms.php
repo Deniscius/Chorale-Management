@@ -19,6 +19,7 @@ final class SyncRehearsalRhythms extends Command
         $days = filter_var($this->option('days'), FILTER_VALIDATE_INT);
         if ($days === false || $days < 1 || $days > 366) {
             $this->error('Le nombre de jours doit être compris entre 1 et 366.');
+
             return self::INVALID;
         }
         $from = CarbonImmutable::today();
@@ -35,7 +36,8 @@ final class SyncRehearsalRhythms extends Command
                     }
                 });
         }
-        $this->info($count.' répétition(s) planifiée(s), sans modification des séances existantes.');
+        $this->info($count.' répétition(s) planifiée(s). Les anciennes séances automatiques sans rythme ont été réconciliées.');
+
         return self::SUCCESS;
     }
 }

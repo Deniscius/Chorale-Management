@@ -186,7 +186,7 @@ final class Rhythms extends Component
     {
         $this->authorizeManage();
         $count = $planner->generate(CarbonImmutable::today(), CarbonImmutable::today()->addDays(45));
-        $this->dispatch('toast', type: 'success', message: $count.' séance(s) ajoutée(s), aucune séance existante modifiée.');
+        $this->dispatch('toast', type: 'success', message: $count.' séance(s) ajoutée(s). Les anciennes séances automatiques sans rythme ont été vérifiées et le planning est synchronisé.');
     }
 
     public function render()

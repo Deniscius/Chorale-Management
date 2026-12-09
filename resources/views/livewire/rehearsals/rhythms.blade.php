@@ -67,9 +67,9 @@
     <section class="rounded-xl border bg-white p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold">Rythmes configurés</h2><span class="text-xs text-slate-500">Prochaines séances en premier</span>
-            <button type="button" wire:click="generate" wire:confirm="Générer les séances des 45 prochains jours ? Les répétitions existantes seront conservées." class="btn btn-primary">Programmer les 45 prochains jours</button>
+            <button type="button" wire:click="generate" wire:confirm="Synchroniser les 45 prochains jours ? Les anciennes séances automatiques sans rythme seront annulées si elles ne correspondent plus aux jours et horaires configurés. Les séances personnalisées et les données d’historique seront conservées." class="btn btn-primary">Synchroniser les 45 prochains jours</button>
         </div>
-        <p class="text-xs text-slate-600">Le rythme prend effet à la date « Applicable à partir du », uniquement pour le jour choisi. Si vous modifiez ou remplacez un rythme avec une date future, l’ancien reste valable jusqu’à la veille et le nouveau prend le relais sans trou dans le planning. Les séances personnalisées, celles ayant des présences, des œuvres ou des rappels conservent leurs données. Aucune répétition passée n’est supprimée.</p>
+        <p class="text-xs text-slate-600">Le rythme prend effet à la date « Applicable à partir du », uniquement pour le jour choisi. Si vous modifiez ou remplacez un rythme avec une date future, l’ancien reste valable jusqu’à la veille. La synchronisation annule les anciennes séances automatiques hors rythme, même si un rappel a déjà été envoyé, et conserve l’historique de ces rappels. Les séances personnalisées, avec présences, œuvres ou cahier restent à vérifier individuellement. Aucune répétition passée n’est supprimée.</p>
         <div class="overflow-x-auto">
             <table class="table w-full text-left text-sm">
                 <thead><tr class="border-b"><th class="p-2">Chorale</th><th class="p-2">Jour</th><th class="p-2">Horaire</th><th class="p-2">Période</th><th class="p-2">Prochaine séance</th><th class="p-2">État</th><th class="p-2"></th></tr></thead>
@@ -86,7 +86,7 @@
                                 <div class="flex flex-wrap items-center gap-3">
                                     <button type="button" wire:click="edit({{ $rhythm->id }})" class="text-choir-700 font-semibold">Modifier</button>
                                     <button type="button" wire:click="repairNotebook({{ $rhythm->id }})"
-                                        wire:confirm="Vérifier et aligner les séances futures de ce rythme dans les carnets ? Seules les séances automatiquement créées et jamais modifiées, sans présence, œuvre ou rappel, seront corrigées ou annulées. Toutes les autres seront conservées."
+                                        wire:confirm="Vérifier les anciennes séances automatiques de cette chorale et aligner ce rythme ? Les dates devenues obsolètes seront annulées ; les séances personnalisées, les présences, les œuvres, les cahiers et l’historique des rappels seront conservés."
                                         class="font-semibold text-sky-700">Réparer les carnets</button>
                                     <button type="button" wire:click="remove({{ $rhythm->id }})"
                                         wire:confirm="Supprimer ce rythme et annuler ses séances automatiques futures ? Les répétitions passées et les séances personnalisées ou avec historique seront conservées."

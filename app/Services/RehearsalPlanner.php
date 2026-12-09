@@ -4,8 +4,9 @@ namespace App\Services;
 
 use App\Enums\EventStatus;
 use App\Enums\RehearsalType;
-use App\Models\Rehearsal;
+use App\Models\Choir;
 use App\Models\NotificationDispatch;
+use App\Models\Rehearsal;
 use App\Models\RehearsalRhythm;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +16,8 @@ final class RehearsalPlanner
     /**
      * Plan regular rehearsals from an explicit weekly schedule.
      *
-     * Existing sessions are never edited: this protects attendance records,
-     * overrides, cancellations, and already delivered reminders.
+     * Current sessions keep their attendance, overrides and cancellations.
+     * Detached automatic sessions are reconciled before generating new dates.
      */
     public function generate(CarbonImmutable $from, CarbonImmutable $until, ?int $choirId = null, ?int $rhythmId = null): int
     {
@@ -31,6 +32,12 @@ final class RehearsalPlanner
             ->whereDate('effective_from', '<=', $until->toDateString())
             ->where(fn ($q) => $q->whereNull('effective_until')->orWhereDate('effective_until', '>=', $from->toDateString()))
             ->orderBy('id')->get();
+
+        $choirIds = $rhythmId !== null ? $rhythms->pluck('choir_id')->unique()
+            : Choir::query()->when($choirId !== null, fn ($q) => $q->whereKey($choirId))->pluck('id');
+        foreach ($choirIds as $id) {
+            app(RehearsalRhythmSynchronizer::class)->reconcileOrphans((int) $id);
+        }
 
         foreach ($rhythms as $rhythm) {
             $start = $from->max(CarbonImmutable::instance($rhythm->effective_from));
@@ -86,6 +93,7 @@ final class RehearsalPlanner
                             'venue' => $rhythm->venue,
                             'notes' => RehearsalRhythmSynchronizer::GENERATED_NOTE,
                         ]);
+
                         return;
                     }
                     Rehearsal::create([

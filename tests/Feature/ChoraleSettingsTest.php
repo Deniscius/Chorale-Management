@@ -74,6 +74,24 @@ class ChoraleSettingsTest extends TestCase
         $this->assertSame('https://chorale.test', $identity->website());
     }
 
+    public function test_administrator_can_edit_and_clear_the_footer_without_rendering_html(): void
+    {
+        $user = User::factory()->role(UserRole::Admin)->create();
+        $this->actingAs($user);
+        Livewire::test(Chorale::class)->set('name', 'Chorale locale')
+            ->set('footer', 'Paroisse de Bassadji <script>alert(1)</script>')
+            ->call('save')->assertHasNoErrors();
+
+        $this->get('/dashboard')->assertOk()
+            ->assertSee('Paroisse de Bassadji &lt;script&gt;alert(1)&lt;/script&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
+        $this->assertSame('Paroisse de Bassadji <script>alert(1)</script>', app(ChoraleIdentity::class)->footer());
+
+        Livewire::test(Chorale::class)->set('footer', '')->call('save')->assertHasNoErrors();
+        $this->assertSame('', app(ChoraleIdentity::class)->footer());
+        $this->get('/dashboard')->assertOk()->assertDontSee('Paroisse de Bassadji');
+    }
+
     public function test_le_logo_est_stocke_sur_le_disque_prive_et_versionne(): void
     {
         Storage::fake('local');

@@ -59,7 +59,7 @@
 
             <footer class="mx-auto w-full max-w-[1600px] px-4 pb-6 text-xs text-slate-600 sm:px-6 lg:px-8">
                 <div class="border-t border-slate-200 pt-4">
-                    &copy; {{ date('Y') }} {{ $chorale->name() }} — Espace de gestion interne.
+                    &copy; {{ now()->year }} {{ $chorale->name() }}@if($chorale->footer() !== '') — <span class="whitespace-pre-line break-words">{{ $chorale->footer() }}</span>@endif
                 </div>
             </footer>
         </div>

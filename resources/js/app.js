@@ -1,3 +1,7 @@
+import { choiceField } from './choice-field';
+const registerChoices = () => window.Alpine.data('choiceField', choiceField);
+document.addEventListener('alpine:init', registerChoices, { once: true });
+if (window.Alpine) registerChoices();
 import './bootstrap';
 import { accessibilityHelp } from './accessibility';
 const registerAccessibility = () => window.Alpine.data('accessibilityHelp', accessibilityHelp);
@@ -22,6 +26,9 @@ document.addEventListener('alpine:init', registerModal, { once: true });
 if (window.Alpine) registerModal();
 
 document.addEventListener('livewire:init', () => {
+    window.Livewire.hook('morphed', ({ el }) => {
+        el.querySelectorAll('[data-choice-native]').forEach(select => select.dispatchEvent(new Event('choice-sync')));
+    });
     window.Livewire.hook('request', ({ fail }) => {
         fail(({ status, preventDefault }) => {
             if (status === 402) {

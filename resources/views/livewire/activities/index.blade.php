@@ -8,7 +8,7 @@
                     <input id="activities-report-from" type="date" name="from" value="{{ now()->startOfYear()->format('Y-m-d') }}" class="form-input hidden xl:block">
                     <label class="sr-only" for="activities-report-to">Fin du rapport</label>
                     <input id="activities-report-to" type="date" name="to" value="{{ now()->format('Y-m-d') }}" class="form-input hidden xl:block">
-                    <select name="orientation" aria-label="Orientation du rapport" class="form-select hidden lg:block"><option value="landscape">Paysage</option><option value="portrait">Portrait</option></select>
+                    <x-choice name="orientation" aria-label="Orientation du rapport" class="form-select hidden lg:block"><option value="landscape">Paysage</option><option value="portrait">Portrait</option></x-choice>
                     <button type="submit" class="btn btn-soft"><x-icon name="archive" class="h-4 w-4" />Rapport</button>
                 </form>
             @endif
@@ -46,35 +46,35 @@
 
             <div>
                 <label for="type" class="sr-only">Type</label>
-                <select id="type" wire:model.live="type"
+                <x-choice id="type" wire:model.live="type"
                     class="form-select">
                     <option value="">Tous les types</option>
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="status" class="sr-only">Statut</label>
-                <select id="status" wire:model.live="status"
+                <x-choice id="status" wire:model.live="status"
                     class="form-select">
                     <option value="">Tous les statuts</option>
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="period" class="sr-only">Période</label>
-                <select id="period" wire:model.live="period"
+                <x-choice id="period" wire:model.live="period"
                     class="form-select">
                     <option value="">Toutes les périodes</option>
                     <option value="avenir">À venir</option>
                     <option value="encours">En cours</option>
                     <option value="passees">Passées</option>
-                </select>
+                </x-choice>
             </div>
         </div>
 

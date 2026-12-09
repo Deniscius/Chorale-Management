@@ -10,24 +10,24 @@
 
             <div>
                 <x-input-label for="works-form-type" value="Type d'œuvre" />
-                <select id="works-form-type" aria-describedby="works-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
+                <x-choice id="works-form-type" aria-describedby="works-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
                     class="form-select mt-1">
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="works-form-type-error" :messages="$errors->get('type')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="works-form-season_id" value="Temps liturgique" />
-                <select id="works-form-season_id" aria-describedby="works-form-season_id-error" aria-invalid="{{ $errors->has('season_id') ? 'true' : 'false' }}" wire:model="season_id"
+                <x-choice id="works-form-season_id" aria-describedby="works-form-season_id-error" aria-invalid="{{ $errors->has('season_id') ? 'true' : 'false' }}" wire:model="season_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->seasons as $season)
                         <option value="{{ $season->id }}">{{ $season->name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="works-form-season_id-error" :messages="$errors->get('season_id')" class="mt-1" />
             </div>
         </div>
@@ -87,12 +87,12 @@
 
             <div>
                 <x-input-label for="works-form-difficulty" value="Niveau de difficulté" />
-                <select id="works-form-difficulty" aria-describedby="works-form-difficulty-error" aria-invalid="{{ $errors->has('difficulty') ? 'true' : 'false' }}" wire:model="difficulty"
+                <x-choice id="works-form-difficulty" aria-describedby="works-form-difficulty-error" aria-invalid="{{ $errors->has('difficulty') ? 'true' : 'false' }}" wire:model="difficulty"
                     class="form-select mt-1">
                     @foreach ($this->difficultyOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="works-form-difficulty-error" :messages="$errors->get('difficulty')" class="mt-1" />
             </div>
 

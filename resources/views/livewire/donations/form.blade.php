@@ -5,12 +5,12 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <x-input-label for="donations-form-donation_type" value="Type de contribution" />
-                <select id="donations-form-donation_type" aria-describedby="donations-form-donation_type-error" aria-invalid="{{ $errors->has('donation_type') ? 'true' : 'false' }}" wire:model.live="donation_type"
+                <x-choice id="donations-form-donation_type" aria-describedby="donations-form-donation_type-error" aria-invalid="{{ $errors->has('donation_type') ? 'true' : 'false' }}" wire:model.live="donation_type"
                     class="form-select mt-1">
                     @foreach ($this->donationTypeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="donations-form-donation_type-error" :messages="$errors->get('donation_type')" class="mt-1" />
                 @if ($this->donationTypeDescription)
                     <p class="mt-1 text-xs text-slate-500">{{ $this->donationTypeDescription }}</p>
@@ -19,12 +19,12 @@
 
             <div>
                 <x-input-label for="donations-form-donor_type" value="Type de donateur" />
-                <select id="donations-form-donor_type" aria-describedby="donations-form-donor_type-error" aria-invalid="{{ $errors->has('donor_type') ? 'true' : 'false' }}" wire:model.live="donor_type"
+                <x-choice id="donations-form-donor_type" aria-describedby="donations-form-donor_type-error" aria-invalid="{{ $errors->has('donor_type') ? 'true' : 'false' }}" wire:model.live="donor_type"
                     class="form-select mt-1">
                     @foreach ($this->donorTypeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="donations-form-donor_type-error" :messages="$errors->get('donor_type')" class="mt-1" />
             </div>
         </div>
@@ -41,13 +41,13 @@
                 <x-input-label for="donations-form-member_id" value="Choriste concerné" />
                 <x-input id="donations-form-memberSearch" name="memberSearch" label="Rechercher un choriste" wire:model.live.debounce.300ms="memberSearch" placeholder="Nom ou prénom" />
                 <p class="mb-1 text-xs text-slate-500">30 premiers résultats ; affinez la recherche si nécessaire.</p>
-                <select id="donations-form-member_id" aria-describedby="donations-form-member_id-error" aria-invalid="{{ $errors->has('member_id') ? 'true' : 'false' }}" wire:model.live="member_id" @disabled($donor_type === \App\Enums\DonorType::Anonyme->value)
+                <x-choice id="donations-form-member_id" aria-describedby="donations-form-member_id-error" aria-invalid="{{ $errors->has('member_id') ? 'true' : 'false' }}" wire:model.live="member_id" :disabled="$donor_type === \App\Enums\DonorType::Anonyme->value"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->members as $member)
                         <option value="{{ $member->id }}">{{ $member->full_name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="donations-form-member_id-error" :messages="$errors->get('member_id')" class="mt-1" />
             </div>
         </div>
@@ -81,11 +81,11 @@
 
         <div>
             <x-input-label for="donations-form-payment_method" value="Mode de règlement" />
-            <select id="donations-form-payment_method" aria-describedby="donations-form-payment_method-error" aria-invalid="{{ $errors->has('payment_method') ? 'true' : 'false' }}" wire:model="payment_method" class="form-select mt-1">
+            <x-choice id="donations-form-payment_method" aria-describedby="donations-form-payment_method-error" aria-invalid="{{ $errors->has('payment_method') ? 'true' : 'false' }}" wire:model="payment_method" class="form-select mt-1">
                 @foreach (\App\Enums\PaymentMethod::options() as $value => $label)
                     <option value="{{ $value }}">{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-choice>
             <x-input-error id="donations-form-payment_method-error" :messages="$errors->get('payment_method')" class="mt-1" />
         </div>
         <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">

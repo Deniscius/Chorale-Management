@@ -9,10 +9,10 @@
         <div class="grid gap-4 sm:grid-cols-3">
             <div>
                 <label for="unit-reference" class="form-label">Quel matériel ?</label>
-                <select id="unit-reference" wire:model.live="instrumentId" class="form-select mt-1">
+                <x-choice id="unit-reference" wire:model.live="instrumentId" class="form-select mt-1">
                     <option value="">Tous les types de matériel</option>
                     @foreach($references as $item)<option value="{{ $item->id }}">{{ $item->name }}</option>@endforeach
-                </select>
+                </x-choice>
             </div>
             <div>
                 <label for="unit-search" class="form-label">Rechercher un nom ou un code</label>
@@ -65,9 +65,9 @@
             <div class="flex flex-wrap items-end gap-3">
                 <div>
                     <label for="label-start" class="form-label">Première case libre de la feuille</label>
-                    <select id="label-start" name="start" wire:model="start" class="form-select mt-1" aria-describedby="label-start-help">
+                    <x-choice id="label-start" name="start" wire:model="start" class="form-select mt-1" aria-describedby="label-start-help">
                         @for($i=1;$i<=24;$i++)<option value="{{ $i }}">{{ $i === 1 ? '1 — feuille neuve' : $i }}</option>@endfor
-                    </select>
+                    </x-choice>
                 </div>
                 <button type="submit" wire:loading.attr="disabled" wire:target="selected,selectPage,clearSelection,instrumentId,search,retired" class="btn btn-primary max-w-full whitespace-normal" @disabled(count($selected) === 0 || count($selected) > 240)>Voir {{ count($selected) }} étiquette(s) avant impression</button>
             </div>

@@ -61,13 +61,13 @@
 
             <div>
                 <label for="category" class="sr-only">Catégorie</label>
-                <select id="category" wire:model.live="category"
+                <x-choice id="category" wire:model.live="category"
                     class="form-select">
                     <option value="">Toutes les catégories</option>
                     @foreach ($this->categories as $cat)
                         <option value="{{ $cat }}">{{ $cat }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
         </div>
 

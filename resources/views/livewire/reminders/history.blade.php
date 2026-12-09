@@ -30,22 +30,22 @@
 
             <div>
                 <label for="channel" class="sr-only">Canal</label>
-                <select id="channel" wire:model.live="channel" class="form-select">
+                <x-choice id="channel" wire:model.live="channel" class="form-select">
                     <option value="">Tous les canaux</option>
                     @foreach ($this->channelOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="status" class="sr-only">Statut</label>
-                <select id="status" wire:model.live="status" class="form-select">
+                <x-choice id="status" wire:model.live="status" class="form-select">
                     <option value="">Tous les statuts</option>
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
         </div>
 

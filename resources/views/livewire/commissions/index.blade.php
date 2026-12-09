@@ -11,8 +11,8 @@
     <div class="work-surface p-4">
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div><label for="commission-search" class="text-sm font-medium">Rechercher</label><input id="commission-search" type="search" wire:model.live.debounce.300ms="search" maxlength="120" class="form-input mt-1 w-full" placeholder="Nom ou mission…"></div>
-            <div><label for="commission-status" class="text-sm font-medium">Statut</label><select id="commission-status" wire:model.live="status" class="form-select mt-1"><option value="">Tous les statuts</option>@foreach(\App\Models\ChoirCommission::statuses() as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</select></div>
-            <div><label for="commission-kind" class="text-sm font-medium">Type</label><select id="commission-kind" wire:model.live="kindFilter" class="form-select mt-1"><option value="">Tous les types</option><option value="permanent">Permanentes</option><option value="ad_hoc">Ad hoc · temporaires</option></select></div>
+            <div><label for="commission-status" class="text-sm font-medium">Statut</label><x-choice id="commission-status" wire:model.live="status" class="form-select mt-1"><option value="">Tous les statuts</option>@foreach(\App\Models\ChoirCommission::statuses() as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</x-choice></div>
+            <div><label for="commission-kind" class="text-sm font-medium">Type</label><x-choice id="commission-kind" wire:model.live="kindFilter" class="form-select mt-1"><option value="">Tous les types</option><option value="permanent">Permanentes</option><option value="ad_hoc">Ad hoc · temporaires</option></x-choice></div>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="mine" class="rounded border-slate-300">Mes commissions</label>
         </div>
     </div>
@@ -46,7 +46,7 @@
                 <x-validation-summary />
                 <div><x-input-label for="commission-name" value="Nom de la commission"/><x-text-input id="commission-name" wire:model="name" class="mt-1 w-full" maxlength="120" required autofocus/><x-input-error :messages="$errors->get('name')"/></div>
                 <div><x-input-label for="commission-mission" value="Mission et résultat attendu"/><textarea id="commission-mission" wire:model="mission" rows="3" maxlength="3000" required class="form-textarea mt-1" placeholder="Ex. Préparer le concert de Noël et coordonner les répétitions."></textarea><x-input-error :messages="$errors->get('mission')"/></div>
-                <div><x-input-label for="commission-form-kind" value="Type de commission"/><select id="commission-form-kind" wire:model.live="kind" class="form-select mt-1"><option value="permanent">Permanente · mission continue</option><option value="ad_hoc">Ad hoc · mission temporaire</option></select></div>
+                <div><x-input-label for="commission-form-kind" value="Type de commission"/><x-choice id="commission-form-kind" wire:model.live="kind" class="form-select mt-1"><option value="permanent">Permanente · mission continue</option><option value="ad_hoc">Ad hoc · mission temporaire</option></x-choice></div>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div><x-input-label for="commission-start" value="Début de mission"/><x-text-input id="commission-start" type="date" wire:model="starts_on" class="mt-1 w-full" required/><x-input-error :messages="$errors->get('starts_on')"/></div>
                     <div><x-input-label for="commission-end" :value="$kind === 'ad_hoc' ? 'Fin de mission (obligatoire)' : 'Fin de mission (facultative)'"/><x-text-input id="commission-end" type="date" wire:model="ends_on" class="mt-1 w-full" :required="$kind === 'ad_hoc'"/><x-input-error :messages="$errors->get('ends_on')"/></div>

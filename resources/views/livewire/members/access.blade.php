@@ -15,11 +15,11 @@
         </div>
         <div>
             <x-input-label for="members-access-role" value="Rôle attribué" />
-            <select id="members-access-role" wire:model="role" class="form-select mt-1" aria-describedby="members-access-role-error">
+            <x-choice id="members-access-role" wire:model="role" class="form-select mt-1" aria-describedby="members-access-role-error">
                 @foreach ($this->roleOptions as $value => $label)
                     <option value="{{ $value }}">{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-choice>
             <x-input-error id="members-access-role-error" :messages="$errors->get('role')" class="mt-1" />
         </div>
         @if ($activationLink)

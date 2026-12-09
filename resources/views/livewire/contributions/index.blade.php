@@ -30,7 +30,7 @@
     @endif
     <x-filter-bar class="mt-6">
         <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-            <div><label for="contribution-type-filter" class="sr-only">Type de cotisation</label><select id="contribution-type-filter" wire:model.live="typeCode" class="form-select"><option value="">Tous les types</option>@foreach(app(\App\Services\FinancialCatalog::class)->options('contribution', includeArchived: true) as $code => $label)<option value="{{ $code }}">{{ $label }}</option>@endforeach</select></div>
+            <div><label for="contribution-type-filter" class="sr-only">Type de cotisation</label><x-choice id="contribution-type-filter" wire:model.live="typeCode" class="form-select"><option value="">Tous les types</option>@foreach(app(\App\Services\FinancialCatalog::class)->options('contribution', includeArchived: true) as $code => $label)<option value="{{ $code }}">{{ $label }}</option>@endforeach</x-choice></div>
             <div>
                 <label for="search" class="sr-only">Rechercher</label>
                 <div class="relative">
@@ -45,35 +45,35 @@
 
             <div>
                 <label for="year" class="sr-only">Exercice</label>
-                <select id="year" wire:model.live="year"
+                <x-choice id="year" wire:model.live="year"
                     class="form-select">
                     <option value="">Tous les exercices</option>
                     @foreach ($this->years as $y)
                         <option value="{{ $y }}">{{ $y }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="month" class="sr-only">Mois</label>
-                <select id="month" wire:model.live="month"
+                <x-choice id="month" wire:model.live="month"
                     class="form-select">
                     <option value="">Tous les mois</option>
                     @foreach (range(1, 12) as $m)
                         <option value="{{ $m }}">{{ \App\Support\Months::label($m) }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="status" class="sr-only">Statut</label>
-                <select id="status" wire:model.live="status"
+                <x-choice id="status" wire:model.live="status"
                     class="form-select">
                     <option value="">Tous les statuts</option>
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
         </div>
 

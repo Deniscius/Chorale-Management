@@ -10,12 +10,12 @@
 
             <div>
                 <x-input-label for="seasons-form-color" value="Couleur liturgique" />
-                <select id="seasons-form-color" aria-describedby="seasons-form-color-error" aria-invalid="{{ $errors->has('color') ? 'true' : 'false' }}" wire:model="color"
+                <x-choice id="seasons-form-color" aria-describedby="seasons-form-color-error" aria-invalid="{{ $errors->has('color') ? 'true' : 'false' }}" wire:model="color"
                     class="form-select mt-1">
                     @foreach ($colors as $color)
                         <option value="{{ $color }}">{{ ucfirst($color) }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="seasons-form-color-error" :messages="$errors->get('color')" class="mt-1" />
                 <span class="mt-2 inline-flex items-center gap-2 text-xs text-slate-500">
                     <span class="h-3 w-3 rounded-full bg-{{ $color }}-500"></span>

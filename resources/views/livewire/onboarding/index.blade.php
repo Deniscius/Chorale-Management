@@ -38,12 +38,12 @@
             <input id="onboarding-search" type="search" wire:model.live.debounce.350ms="search" class="form-input mt-1 w-full" placeholder="Prénom ou nom…">
         </div>
         <div><label for="onboarding-status" class="form-label">Étape d'intégration</label>
-            <select id="onboarding-status" wire:model.live="statusFilter" class="form-select mt-1 w-full">
+            <x-choice id="onboarding-status" wire:model.live="statusFilter" class="form-select mt-1 w-full">
                 <option value="">Toutes les étapes</option>
                 <option value="a_accueillir">À accueillir</option>
                 <option value="en_accompagnement">En accompagnement</option>
                 <option value="integre">Intégré</option>
-            </select>
+            </x-choice>
         </div>
     </div>
     <div class="work-surface overflow-x-auto">
@@ -73,11 +73,11 @@
             <form wire:submit="save" class="space-y-4">
                 <h2 class="font-semibold">Mettre à jour l'accompagnement</h2>
                 <div><label for="onboarding-step" class="form-label">Étape d'intégration</label>
-                    <select id="onboarding-step" wire:model="status" class="form-select mt-1">
+                    <x-choice id="onboarding-step" wire:model="status" class="form-select mt-1">
                         <option value="a_accueillir">À accueillir</option>
                         <option value="en_accompagnement">En accompagnement</option>
                         <option value="integre">Intégré</option>
-                    </select><x-input-error :messages="$errors->get('status')"/></div>
+                    </x-choice><x-input-error :messages="$errors->get('status')"/></div>
                 <div><label for="onboarding-contact" class="form-label">Date du dernier contact</label>
                     <input id="onboarding-contact" type="date" wire:model="contactedOn" class="form-input mt-1">
                     <x-input-error :messages="$errors->get('contactedOn')"/></div>

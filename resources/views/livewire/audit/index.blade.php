@@ -21,18 +21,18 @@
             </div>
             <div>
                 <label for="audit-actor" class="form-label">Utilisateur</label>
-                <select id="audit-actor" wire:model.live="actorId" class="form-select mt-1">
+                <x-choice id="audit-actor" wire:model.live="actorId" class="form-select mt-1">
                     <option value="">Tous les utilisateurs</option>
                     @foreach($this->users as $user)<option value="{{ $user->id }}">{{ $user->name }}</option>@endforeach
-                </select>
+                </x-choice>
             </div>
             <div>
                 <label for="audit-action" class="form-label">Action</label>
-                <select id="audit-action" wire:model.live="action" class="form-select mt-1">
+                <x-choice id="audit-action" wire:model.live="action" class="form-select mt-1">
                     <option value="">Toutes les actions</option>
                     <option value="login">Connexion</option><option value="logout">Déconnexion</option>
                     <option value="created">Création</option><option value="updated">Modification</option><option value="deleted">Suppression</option>
-                </select>
+                </x-choice>
             </div>
             <div class="flex items-end">
                 <button type="button" wire:click="resetFilters" class="btn btn-secondary w-full">Effacer les filtres</button>

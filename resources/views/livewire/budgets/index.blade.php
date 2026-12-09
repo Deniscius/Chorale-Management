@@ -40,24 +40,24 @@
 
             <div>
                 <label for="year" class="sr-only">Exercice</label>
-                <select id="year" wire:model.live="year"
+                <x-choice id="year" wire:model.live="year"
                     class="form-select">
                     <option value="">Tous les exercices</option>
                     @foreach ($this->years as $y)
                         <option value="{{ $y }}">{{ $y }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="category" class="sr-only">Poste</label>
-                <select id="category" wire:model.live="category"
+                <x-choice id="category" wire:model.live="category"
                     class="form-select">
                     <option value="">Tous les postes</option>
                     @foreach ($this->categoryOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
         </div>
 

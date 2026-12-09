@@ -28,12 +28,12 @@
 
                 <div>
                     <x-input-label for="instruments-form-category" value="Catégorie" />
-                    <select id="instruments-form-category" aria-describedby="instruments-form-category-error" aria-invalid="{{ $errors->has('category') ? 'true' : 'false' }}" wire:model="category"
+                    <x-choice id="instruments-form-category" aria-describedby="instruments-form-category-error" aria-invalid="{{ $errors->has('category') ? 'true' : 'false' }}" wire:model="category"
                         class="form-select mt-1">
                         @foreach ($this->categoryOptions as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
                         @endforeach
-                    </select>
+                    </x-choice>
                     <x-input-error id="instruments-form-category-error" :messages="$errors->get('category')" class="mt-1" />
                 </div>
             </div>
@@ -54,12 +54,12 @@
 
                 <div>
                     <x-input-label for="instruments-form-condition" value="État" />
-                    <select id="instruments-form-condition" aria-describedby="instruments-form-condition-error" aria-invalid="{{ $errors->has('condition') ? 'true' : 'false' }}" wire:model="condition"
+                    <x-choice id="instruments-form-condition" aria-describedby="instruments-form-condition-error" aria-invalid="{{ $errors->has('condition') ? 'true' : 'false' }}" wire:model="condition"
                         class="form-select mt-1">
                         @foreach ($this->conditionOptions as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
                         @endforeach
-                    </select>
+                    </x-choice>
                     <x-input-error id="instruments-form-condition-error" :messages="$errors->get('condition')" class="mt-1" />
                 </div>
             </div>
@@ -76,13 +76,13 @@
 
                 <div>
                     <x-input-label for="instruments-form-custodian_id" value="Responsable" />
-                    <select id="instruments-form-custodian_id" aria-describedby="instruments-form-custodian_id-error" aria-invalid="{{ $errors->has('custodian_id') ? 'true' : 'false' }}" wire:model="custodian_id"
+                    <x-choice id="instruments-form-custodian_id" aria-describedby="instruments-form-custodian_id-error" aria-invalid="{{ $errors->has('custodian_id') ? 'true' : 'false' }}" wire:model="custodian_id"
                         class="form-select mt-1">
                         <option value="">—</option>
                         @foreach ($this->custodians as $member)
                             <option value="{{ $member->id }}">{{ $member->full_name }}</option>
                         @endforeach
-                    </select>
+                    </x-choice>
                     <x-input-error id="instruments-form-custodian_id-error" :messages="$errors->get('custodian_id')" class="mt-1" />
                 </div>
             </div>

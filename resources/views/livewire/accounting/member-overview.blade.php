@@ -13,8 +13,8 @@
     <x-filter-bar class="mt-5">
         <div class="grid gap-3 md:grid-cols-4">
             <div><label for="overview-search" class="form-label">Rechercher</label><input id="overview-search" type="search" wire:model.live.debounce.300ms="search" class="form-input" placeholder="Nom, e-mail ou téléphone"></div>
-            <div><label for="overview-voice" class="form-label">Pupitre</label><select id="overview-voice" wire:model.live="voice" class="form-select"><option value="">Toute la chorale</option>@foreach($this->voiceOptions as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></div>
-            <div><label for="overview-member" class="form-label">Choriste</label><select id="overview-member" wire:model.live="memberId" class="form-select"><option value="">Tous les choristes</option>@foreach($this->members as $option)<option value="{{ $option->id }}">{{ $option->full_name }}</option>@endforeach</select></div>
+            <div><label for="overview-voice" class="form-label">Pupitre</label><x-choice id="overview-voice" wire:model.live="voice" class="form-select"><option value="">Toute la chorale</option>@foreach($this->voiceOptions as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</x-choice></div>
+            <div><label for="overview-member" class="form-label">Choriste</label><x-choice id="overview-member" wire:model.live="memberId" class="form-select"><option value="">Tous les choristes</option>@foreach($this->members as $option)<option value="{{ $option->id }}">{{ $option->full_name }}</option>@endforeach</x-choice></div>
             <div class="flex items-end"><button type="button" wire:click="resetFilters" class="btn btn-secondary w-full">Réinitialiser</button></div>
         </div>
     </x-filter-bar>

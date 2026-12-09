@@ -10,13 +10,13 @@
 
             <div>
                 <x-input-label for="instruments-ensemble-form-conductor_id" value="Chef d'ensemble" />
-                <select id="instruments-ensemble-form-conductor_id" aria-describedby="instruments-ensemble-form-conductor_id-error" aria-invalid="{{ $errors->has('conductor_id') ? 'true' : 'false' }}" wire:model="conductor_id"
+                <x-choice id="instruments-ensemble-form-conductor_id" aria-describedby="instruments-ensemble-form-conductor_id-error" aria-invalid="{{ $errors->has('conductor_id') ? 'true' : 'false' }}" wire:model="conductor_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->conductors as $member)
                         <option value="{{ $member->id }}">{{ $member->full_name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="instruments-ensemble-form-conductor_id-error" :messages="$errors->get('conductor_id')" class="mt-1" />
             </div>
         </div>

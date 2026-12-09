@@ -61,36 +61,36 @@
         <div class="grid gap-4 sm:grid-cols-3">
             <div>
                 <x-input-label for="members-form-voice" value="Voix" />
-                <select id="members-form-voice" aria-describedby="members-form-voice-error" aria-invalid="{{ $errors->has('voice') ? 'true' : 'false' }}" wire:model="voice"
+                <x-choice id="members-form-voice" aria-describedby="members-form-voice-error" aria-invalid="{{ $errors->has('voice') ? 'true' : 'false' }}" wire:model="voice"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->voiceOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="members-form-voice-error" :messages="$errors->get('voice')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="members-form-part" value="Pupitre" />
-                <select id="members-form-part" aria-describedby="members-form-part-error" aria-invalid="{{ $errors->has('part') ? 'true' : 'false' }}" wire:model="part"
+                <x-choice id="members-form-part" aria-describedby="members-form-part-error" aria-invalid="{{ $errors->has('part') ? 'true' : 'false' }}" wire:model="part"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach (['S1', 'S2', 'A1', 'A2', 'T', 'B'] as $part)
                         <option value="{{ $part }}">{{ $part }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="members-form-part-error" :messages="$errors->get('part')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="members-form-status" value="Statut" />
-                <select id="members-form-status" aria-describedby="members-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
+                <x-choice id="members-form-status" aria-describedby="members-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
                     class="form-select mt-1">
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="members-form-status-error" :messages="$errors->get('status')" class="mt-1" />
             </div>
         </div>
@@ -102,13 +102,13 @@
                     <div id="members-form-choir_id" class="form-input mt-1 bg-slate-50 text-slate-700" aria-describedby="members-form-choir_id-help">{{ $this->choirs->first()->name }}</div>
                     <p id="members-form-choir_id-help" class="mt-1 text-xs text-slate-500">La chorale de cet espace est sélectionnée automatiquement.</p>
                 @else
-                    <select id="members-form-choir_id" aria-describedby="members-form-choir_id-error" aria-invalid="{{ $errors->has('choir_id') ? 'true' : 'false' }}" wire:model="choir_id"
+                    <x-choice id="members-form-choir_id" aria-describedby="members-form-choir_id-error" aria-invalid="{{ $errors->has('choir_id') ? 'true' : 'false' }}" wire:model="choir_id"
                         class="form-select mt-1">
                         <option value="">—</option>
                         @foreach ($this->choirs as $choir)
                             <option value="{{ $choir->id }}">{{ $choir->name }}</option>
                         @endforeach
-                    </select>
+                    </x-choice>
                 @endif
                 <x-input-error id="members-form-choir_id-error" :messages="$errors->get('choir_id')" class="mt-1" />
             </div>

@@ -6,7 +6,7 @@
         @endif
         <div>
             <x-input-label for="contributions-form-type" value="Type de cotisation" />
-            <select id="contributions-form-type" wire:model.live="type_code" class="form-select mt-1">@foreach($this->typeOptions as $code => $label)<option value="{{ $code }}">{{ $label }}</option>@endforeach</select>
+            <x-choice id="contributions-form-type" wire:model.live="type_code" class="form-select mt-1">@foreach($this->typeOptions as $code => $label)<option value="{{ $code }}">{{ $label }}</option>@endforeach</x-choice>
             <x-input-error :messages="$errors->get('type_code')" />
         </div>
         <p class="text-sm text-slate-500">Un encaissement prépare une recette en brouillon. Le trésorier la valide dans les opérations.</p>
@@ -15,13 +15,13 @@
                 <x-input-label for="contributions-form-member_id" value="Choriste" />
                 <x-input id="contributions-form-memberSearch" name="memberSearch" label="Rechercher un choriste" wire:model.live.debounce.300ms="memberSearch" placeholder="Nom ou prénom" />
                 <p class="mb-1 text-xs text-slate-500">30 premiers résultats ; affinez la recherche si nécessaire.</p>
-                <select id="contributions-form-member_id" aria-describedby="contributions-form-member_id-error" aria-invalid="{{ $errors->has('member_id') ? 'true' : 'false' }}" wire:model="member_id"
+                <x-choice id="contributions-form-member_id" aria-describedby="contributions-form-member_id-error" aria-invalid="{{ $errors->has('member_id') ? 'true' : 'false' }}" wire:model="member_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->members as $member)
                         <option value="{{ $member->id }}">{{ $member->full_name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="contributions-form-member_id-error" :messages="$errors->get('member_id')" class="mt-1" />
             </div>
 
@@ -33,12 +33,12 @@
 
             <div>
                 <x-input-label for="contributions-form-month" value="Mois" />
-                <select id="contributions-form-month" aria-describedby="contributions-form-month-error" aria-invalid="{{ $errors->has('month') ? 'true' : 'false' }}" wire:model="month"
+                <x-choice id="contributions-form-month" aria-describedby="contributions-form-month-error" aria-invalid="{{ $errors->has('month') ? 'true' : 'false' }}" wire:model="month"
                     class="form-select mt-1">
                     @foreach (range(1, 12) as $m)
                         <option value="{{ $m }}">{{ \App\Support\Months::label($m) }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="contributions-form-month-error" :messages="$errors->get('month')" class="mt-1" />
             </div>
         </div>
@@ -66,12 +66,12 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <x-input-label for="contributions-form-status" value="Statut" />
-                <select id="contributions-form-status" aria-describedby="contributions-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
+                <x-choice id="contributions-form-status" aria-describedby="contributions-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
                     class="form-select mt-1">
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="contributions-form-status-error" :messages="$errors->get('status')" class="mt-1" />
             </div>
 
@@ -84,11 +84,11 @@
 
         <div>
             <x-input-label for="contributions-form-payment_method" value="Mode de règlement" />
-            <select id="contributions-form-payment_method" aria-describedby="contributions-form-payment_method-error" aria-invalid="{{ $errors->has('payment_method') ? 'true' : 'false' }}" wire:model="payment_method" class="form-select mt-1">
+            <x-choice id="contributions-form-payment_method" aria-describedby="contributions-form-payment_method-error" aria-invalid="{{ $errors->has('payment_method') ? 'true' : 'false' }}" wire:model="payment_method" class="form-select mt-1">
                 @foreach (\App\Enums\PaymentMethod::options() as $value => $label)
                     <option value="{{ $value }}">{{ $label }}</option>
                 @endforeach
-            </select>
+            </x-choice>
             <x-input-error id="contributions-form-payment_method-error" :messages="$errors->get('payment_method')" class="mt-1" />
         </div>
         <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">

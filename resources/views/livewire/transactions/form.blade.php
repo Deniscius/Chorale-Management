@@ -4,12 +4,12 @@
         <div class="grid gap-4 sm:grid-cols-4">
             <div>
                 <x-input-label for="transactions-form-type" value="Nature" />
-                <select id="transactions-form-type" aria-describedby="transactions-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
+                <x-choice id="transactions-form-type" aria-describedby="transactions-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
                     class="form-select mt-1">
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="transactions-form-type-error" :messages="$errors->get('type')" class="mt-1" />
             </div>
 
@@ -27,12 +27,12 @@
 
             <div>
                 <x-input-label for="transactions-form-status" value="Statut" />
-                <select id="transactions-form-status" aria-describedby="transactions-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
+                <x-choice id="transactions-form-status" aria-describedby="transactions-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
                     class="form-select mt-1">
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="transactions-form-status-error" :messages="$errors->get('status')" class="mt-1" />
             </div>
         </div>
@@ -46,26 +46,26 @@
         <div class="grid gap-4 sm:grid-cols-4">
             <div>
                 <x-input-label for="transactions-form-account_id" value="Compte d’opération" />
-                <select id="transactions-form-account_id" aria-describedby="transactions-form-account_id-error" aria-invalid="{{ $errors->has('account_id') ? 'true' : 'false' }}" wire:model="account_id"
+                <x-choice id="transactions-form-account_id" aria-describedby="transactions-form-account_id-error" aria-invalid="{{ $errors->has('account_id') ? 'true' : 'false' }}" wire:model="account_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->accounts as $account)
                         <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <a href="{{ route('accounting.accounts') }}" wire:navigate class="text-sm underline">Créer ou modifier les comptes</a>
                 <x-input-error id="transactions-form-account_id-error" :messages="$errors->get('account_id')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="transactions-form-budget_id" value="Ligne budgétaire" />
-                <select id="transactions-form-budget_id" aria-describedby="transactions-form-budget_id-error" aria-invalid="{{ $errors->has('budget_id') ? 'true' : 'false' }}" wire:model="budget_id"
+                <x-choice id="transactions-form-budget_id" aria-describedby="transactions-form-budget_id-error" aria-invalid="{{ $errors->has('budget_id') ? 'true' : 'false' }}" wire:model="budget_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->budgets as $budget)
                         <option value="{{ $budget->id }}">{{ $budget->year }} — {{ $budget->category }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="transactions-form-budget_id-error" :messages="$errors->get('budget_id')" class="mt-1" />
             </div>
 
@@ -83,12 +83,12 @@
 
             <div>
                 <x-input-label for="transactions-form-payment_method" value="Mode de paiement" />
-                <select id="transactions-form-payment_method" aria-describedby="transactions-form-payment_method-error" aria-invalid="{{ $errors->has('payment_method') ? 'true' : 'false' }}" wire:model="payment_method"
+                <x-choice id="transactions-form-payment_method" aria-describedby="transactions-form-payment_method-error" aria-invalid="{{ $errors->has('payment_method') ? 'true' : 'false' }}" wire:model="payment_method"
                     class="form-select mt-1">
                     @foreach ($this->paymentMethodOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="transactions-form-payment_method-error" :messages="$errors->get('payment_method')" class="mt-1" />
             </div>
         </div>
@@ -98,35 +98,35 @@
                 <x-input-label for="transactions-form-member_id" value="Choriste / tiers" />
                 <x-input id="transactions-form-memberSearch" name="memberSearch" label="Rechercher un choriste" wire:model.live.debounce.300ms="memberSearch" placeholder="Nom ou prénom" />
                 <p class="mb-1 text-xs text-slate-500">30 premiers résultats ; affinez la recherche si nécessaire.</p>
-                <select id="transactions-form-member_id" aria-describedby="transactions-form-member_id-error" aria-invalid="{{ $errors->has('member_id') ? 'true' : 'false' }}" wire:model="member_id"
+                <x-choice id="transactions-form-member_id" aria-describedby="transactions-form-member_id-error" aria-invalid="{{ $errors->has('member_id') ? 'true' : 'false' }}" wire:model="member_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->members as $member)
                         <option value="{{ $member->id }}">{{ $member->full_name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="transactions-form-member_id-error" :messages="$errors->get('member_id')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="transactions-form-activity_id" value="Activité liée" />
-                <select id="transactions-form-activity_id" aria-describedby="transactions-form-activity_id-error" aria-invalid="{{ $errors->has('activity_id') ? 'true' : 'false' }}" wire:model="activity_id"
+                <x-choice id="transactions-form-activity_id" aria-describedby="transactions-form-activity_id-error" aria-invalid="{{ $errors->has('activity_id') ? 'true' : 'false' }}" wire:model="activity_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->activities as $activity)
                         <option value="{{ $activity->id }}">{{ $activity->title }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="transactions-form-activity_id-error" :messages="$errors->get('activity_id')" class="mt-1" />
             </div>
             <div>
                 <x-input-label for="transactions-form-performance_id" value="Célébration / messe liée" />
-                <select id="transactions-form-performance_id" aria-describedby="transactions-form-performance_id-error" wire:model="performance_id" class="form-select mt-1">
+                <x-choice id="transactions-form-performance_id" aria-describedby="transactions-form-performance_id-error" wire:model="performance_id" class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->performances as $performance)
                         <option value="{{ $performance->id }}">{{ $performance->scheduled_at->format('d/m/Y') }} — {{ $performance->title }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="transactions-form-performance_id-error" :messages="$errors->get('performance_id')" class="mt-1" />
                 <p class="mt-1 text-xs text-slate-500">Associez ici les fonds réellement engagés pour l’événement.</p>
             </div>

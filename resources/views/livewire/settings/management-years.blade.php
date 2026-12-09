@@ -9,10 +9,10 @@
         <h2 class="font-semibold">{{ $editingId ? 'Modifier une année' : 'Créer une année' }}</h2>
         <div class="grid gap-4 md:grid-cols-2">
             <label class="block text-sm">Type
-                <select wire:model.live="type" class="mt-1 w-full rounded-lg border-slate-300">
+                <x-choice wire:model.live="type" class="mt-1 w-full rounded-lg border-slate-300">
                     <option value="pastorale">Pastorale</option>
                     <option value="civile">Civile</option>
-                </select>
+                </x-choice>
             </label>
             <label class="block text-sm">Libellé
                 <input wire:model.live="label" class="mt-1 w-full rounded-lg border-slate-300" placeholder="2026-2027 ou 2027" required />

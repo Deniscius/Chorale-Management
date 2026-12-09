@@ -45,36 +45,36 @@
         <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div class="lg:col-span-2">
                 <x-input-label for="activities-participants-memberId" value="Choriste" />
-                <select id="activities-participants-memberId" aria-describedby="activities-participants-memberId-error" aria-invalid="{{ $errors->has('memberId') ? 'true' : 'false' }}" wire:model="memberId"
+                <x-choice id="activities-participants-memberId" aria-describedby="activities-participants-memberId-error" aria-invalid="{{ $errors->has('memberId') ? 'true' : 'false' }}" wire:model="memberId"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->availableMembers as $member)
                         <option value="{{ $member->id }}">{{ $member->full_name }}{{ $member->status === \App\Enums\MemberStatus::Externe ? ' · Intervenant extérieur' : '' }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="activities-participants-memberId-error" :messages="$errors->get('memberId')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="activities-participants-role" value="Rôle" />
-                <select id="activities-participants-role" aria-describedby="activities-participants-role-error" aria-invalid="{{ $errors->has('role') ? 'true' : 'false' }}" wire:model="role"
+                <x-choice id="activities-participants-role" aria-describedby="activities-participants-role-error" aria-invalid="{{ $errors->has('role') ? 'true' : 'false' }}" wire:model="role"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->roleOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="activities-participants-role-error" :messages="$errors->get('role')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="activities-participants-status" value="Statut" />
-                <select id="activities-participants-status" aria-describedby="activities-participants-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
+                <x-choice id="activities-participants-status" aria-describedby="activities-participants-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
                     class="form-select mt-1">
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="activities-participants-status-error" :messages="$errors->get('status')" class="mt-1" />
             </div>
 
@@ -131,12 +131,12 @@
                                 {{ $participant->pivot->role ? (\App\Enums\ActivityRole::tryFrom($participant->pivot->role)?->label() ?? $participant->pivot->role) : '—' }}
                             </td>
                             <td class="px-4 py-3">
-                                <select wire:change="updateStatus({{ $participant->id }}, $event.target.value)"
+                                <x-choice wire:change="updateStatus({{ $participant->id }}, $event.target.value)"
                                     class="rounded-lg border-slate-300 py-1 text-xs shadow-sm focus:border-slate-500 focus:ring-slate-500">
                                     @foreach ($this->statusOptions as $value => $label)
                                         <option value="{{ $value }}" @selected($participant->pivot->status === $value)>{{ $label }}</option>
                                     @endforeach
-                                </select>
+                                </x-choice>
                             </td>
                             <td class="px-4 py-3">
                                 <input type="number" step="0.5" min="0" value="{{ $participant->pivot->hours }}"

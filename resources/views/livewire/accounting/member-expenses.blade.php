@@ -8,8 +8,8 @@
     <p class="mb-4 text-sm text-slate-600">Enregistrez la dépense avancée par un choriste, puis la décision du bureau et les remboursements réellement effectués. Chaque paiement crée une seule dépense dans le journal ; l’avance reste présentée séparément.</p>
     <x-filter-bar>
         <div class="grid gap-4 md:grid-cols-2">
-            <div><label for="expense-filter-activity" class="form-label">Activité</label><select id="expense-filter-activity" wire:model.live="activityId" class="form-select"><option value="">Toutes les activités</option>@foreach($this->activities as $activity)<option value="{{ $activity->id }}">{{ $activity->title }}</option>@endforeach</select></div>
-            <div><label for="expense-filter-status" class="form-label">Décision</label><select id="expense-filter-status" wire:model.live="statusFilter" class="form-select"><option value="">Toutes les décisions</option>@foreach($statuses as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></div>
+            <div><label for="expense-filter-activity" class="form-label">Activité</label><x-choice id="expense-filter-activity" wire:model.live="activityId" class="form-select"><option value="">Toutes les activités</option>@foreach($this->activities as $activity)<option value="{{ $activity->id }}">{{ $activity->title }}</option>@endforeach</x-choice></div>
+            <div><label for="expense-filter-status" class="form-label">Décision</label><x-choice id="expense-filter-status" wire:model.live="statusFilter" class="form-select"><option value="">Toutes les décisions</option>@foreach($statuses as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</x-choice></div>
         </div>
     </x-filter-bar>
     <div class="mt-4">
@@ -34,8 +34,8 @@
             <form wire:submit="save" class="space-y-4">
                 <x-validation-summary />
                 <div class="grid gap-4 md:grid-cols-2">
-                    <div><x-input id="expense-member-search" name="memberSearch" label="Rechercher un choriste" wire:model.live.debounce.300ms="memberSearch" /><label for="expense-member" class="form-label">Choriste ayant payé</label><select id="expense-member" wire:model="member_id" class="form-select" required><option value="">Choisir…</option>@foreach($this->members as $member)<option value="{{ $member->id }}">{{ $member->full_name }}</option>@endforeach</select></div>
-                    <div><label for="expense-activity" class="form-label">Activité liée</label><select id="expense-activity" wire:model="activity_id" class="form-select"><option value="">Hors activité</option>@foreach($this->activities as $activity)<option value="{{ $activity->id }}">{{ $activity->title }}</option>@endforeach</select></div>
+                    <div><x-input id="expense-member-search" name="memberSearch" label="Rechercher un choriste" wire:model.live.debounce.300ms="memberSearch" /><label for="expense-member" class="form-label">Choriste ayant payé</label><x-choice id="expense-member" wire:model="member_id" class="form-select" required><option value="">Choisir…</option>@foreach($this->members as $member)<option value="{{ $member->id }}">{{ $member->full_name }}</option>@endforeach</x-choice></div>
+                    <div><label for="expense-activity" class="form-label">Activité liée</label><x-choice id="expense-activity" wire:model="activity_id" class="form-select"><option value="">Hors activité</option>@foreach($this->activities as $activity)<option value="{{ $activity->id }}">{{ $activity->title }}</option>@endforeach</x-choice></div>
                     <x-input id="expense-date" name="incurred_on" label="Date de la dépense" type="date" wire:model="incurred_on" required />
                     <x-input id="expense-amount" name="amount" label="Montant avancé (FCFA)" type="number" step="0.01" min="0.01" wire:model="amount" required />
                     <x-input id="expense-description" name="description" label="Objet de la dépense" wire:model="description" required />
@@ -59,7 +59,7 @@
             @if($selected->repaidAmount() === 0.0)
                 <form wire:submit="decide" class="space-y-3 border-t pt-4">
                     <h3 class="font-semibold">Décision du bureau</h3>
-                    <label for="expense-decision" class="form-label">Décision</label><select id="expense-decision" wire:model="decision" class="form-select"><option value="approved">Approuver le remboursement</option><option value="rejected">Refuser le remboursement</option></select>
+                    <label for="expense-decision" class="form-label">Décision</label><x-choice id="expense-decision" wire:model="decision" class="form-select"><option value="approved">Approuver le remboursement</option><option value="rejected">Refuser le remboursement</option></x-choice>
                     <x-input id="expense-decision-note" name="decision_note" label="Motif / référence de la décision du bureau" wire:model="decision_note" required />
                     <button type="submit" wire:loading.attr="disabled" class="btn btn-secondary">Enregistrer la décision</button>
                 </form>
@@ -71,8 +71,8 @@
                     <div class="grid gap-4 md:grid-cols-2">
                         <x-input id="repayment-amount" name="amount" label="Montant remboursé (FCFA)" type="number" step="0.01" min="0.01" wire:model="paymentAmount" required />
                         <x-input id="repayment-date" name="transaction_date" label="Date du paiement" type="date" wire:model="paymentDate" required />
-                        <div><label for="repayment-account" class="form-label">Compte d’opération</label><select id="repayment-account" wire:model="account_id" class="form-select" required><option value="">Choisir…</option>@foreach($this->accounts as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>@endforeach</select><a href="{{ route('accounting.accounts') }}" wire:navigate class="text-sm underline">Gérer les comptes</a></div>
-                        <div><label for="repayment-method" class="form-label">Mode de paiement</label><select id="repayment-method" wire:model="payment_method" class="form-select">@foreach($paymentMethods as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></div>
+                        <div><label for="repayment-account" class="form-label">Compte d’opération</label><x-choice id="repayment-account" wire:model="account_id" class="form-select" required><option value="">Choisir…</option>@foreach($this->accounts as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>@endforeach</x-choice><a href="{{ route('accounting.accounts') }}" wire:navigate class="text-sm underline">Gérer les comptes</a></div>
+                        <div><label for="repayment-method" class="form-label">Mode de paiement</label><x-choice id="repayment-method" wire:model="payment_method" class="form-select">@foreach($paymentMethods as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</x-choice></div>
                     </div>
                     <x-input id="repayment-notes" name="notes" label="Référence du paiement / notes" wire:model="paymentNotes" />
                     <p class="text-sm text-slate-600">Cette saisie enregistre un paiement déjà réalisé. Elle ne déclenche aucun transfert bancaire.</p>

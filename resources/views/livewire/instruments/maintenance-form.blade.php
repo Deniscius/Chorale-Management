@@ -4,24 +4,24 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <x-input-label for="instruments-maintenance-form-instrument_id" value="Instrument" />
-                <select id="instruments-maintenance-form-instrument_id" aria-describedby="instruments-maintenance-form-instrument_id-error" aria-invalid="{{ $errors->has('instrument_id') ? 'true' : 'false' }}" wire:model="instrument_id"
+                <x-choice id="instruments-maintenance-form-instrument_id" aria-describedby="instruments-maintenance-form-instrument_id-error" aria-invalid="{{ $errors->has('instrument_id') ? 'true' : 'false' }}" wire:model="instrument_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->instruments as $instrument)
                         <option value="{{ $instrument->id }}">{{ $instrument->name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="instruments-maintenance-form-instrument_id-error" :messages="$errors->get('instrument_id')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="instruments-maintenance-form-type" value="Type d'intervention" />
-                <select id="instruments-maintenance-form-type" aria-describedby="instruments-maintenance-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
+                <x-choice id="instruments-maintenance-form-type" aria-describedby="instruments-maintenance-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
                     class="form-select mt-1">
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="instruments-maintenance-form-type-error" :messages="$errors->get('type')" class="mt-1" />
             </div>
         </div>
@@ -49,12 +49,12 @@
 
             <div>
                 <x-input-label for="instruments-maintenance-form-status" value="Statut" />
-                <select id="instruments-maintenance-form-status" aria-describedby="instruments-maintenance-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
+                <x-choice id="instruments-maintenance-form-status" aria-describedby="instruments-maintenance-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
                     class="form-select mt-1">
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="instruments-maintenance-form-status-error" :messages="$errors->get('status')" class="mt-1" />
             </div>
         </div>

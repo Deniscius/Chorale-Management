@@ -9,7 +9,7 @@
     <x-filter-bar class="mb-4">
         <div class="grid gap-4 md:grid-cols-2">
             <x-input id="account-search" name="search" label="Rechercher un compte" wire:model.live.debounce.300ms="search" />
-            <div><label for="account-state" class="form-label">État du compte</label><select id="account-state" wire:model.live="state" class="form-select"><option value="">Tous les comptes</option><option value="active">Actifs</option><option value="inactive">Désactivés</option></select></div>
+            <div><label for="account-state" class="form-label">État du compte</label><x-choice id="account-state" wire:model.live="state" class="form-select"><option value="">Tous les comptes</option><option value="active">Actifs</option><option value="inactive">Désactivés</option></x-choice></div>
         </div>
     </x-filter-bar>
     <x-data-table :headers="[['label'=>'Code'], ['label'=>'Nom'], ['label'=>'Type'], ['label'=>'Écritures'], ['label'=>'État'], ['label'=>'Actions']]" empty-title="Aucun compte" empty-message="Créez votre premier compte d’opération.">
@@ -29,7 +29,7 @@
                 <div class="grid gap-4 md:grid-cols-3">
                     <x-input id="account-code" name="code" label="Code" wire:model="code" required />
                     <x-input id="account-name" name="name" label="Nom du compte" wire:model="name" required />
-                    <div><label for="account-type" class="form-label">Type</label><select id="account-type" wire:model="type" class="form-select">@foreach($types as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></div>
+                    <div><label for="account-type" class="form-label">Type</label><x-choice id="account-type" wire:model="type" class="form-select">@foreach($types as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</x-choice></div>
                 </div>
                 <x-input id="account-description" name="description" label="Description" wire:model="description" />
                 <label class="flex items-center gap-2"><input type="checkbox" wire:model="is_active"> Compte actif</label>

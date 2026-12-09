@@ -34,7 +34,7 @@
     </div>
 
     <x-filter-bar class="mt-5"><div class="grid gap-3 sm:grid-cols-3">
-        <div><label class="form-label" for="incident-status">Statut</label><select id="incident-status" wire:model.live="status" class="form-select"><option value="">Tous</option><option value="pending">À traiter</option><option value="waived">Dispensés</option><option value="cancelled">Annulés après correction</option></select></div>
+        <div><label class="form-label" for="incident-status">Statut</label><x-choice id="incident-status" wire:model.live="status" class="form-select"><option value="">Tous</option><option value="pending">À traiter</option><option value="waived">Dispensés</option><option value="cancelled">Annulés après correction</option></x-choice></div>
         <div><label class="form-label" for="incident-from">Du</label><input id="incident-from" type="date" wire:model.live="from" class="form-input"></div>
         <div><label class="form-label" for="incident-to">Au</label><input id="incident-to" type="date" wire:model.live="to" class="form-input"></div>
     </div></x-filter-bar>

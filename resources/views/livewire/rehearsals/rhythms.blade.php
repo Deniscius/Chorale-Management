@@ -12,29 +12,29 @@
         <h2 class="font-semibold">{{ $editingId ? 'Modifier le rythme' : 'Nouveau rythme hebdomadaire' }}</h2>
         @if(!$editingId && $replacementRhythms->isNotEmpty())
             <label class="block text-sm">Rythme à remplacer
-                <select wire:model="replaces_id" class="form-select mt-1" required>
+                <x-choice wire:model="replaces_id" class="form-select mt-1" required>
                     <option value="">Choisissez le rythme à remplacer</option>
                     @foreach($replacementRhythms as $existing)
                         <option value="{{ $existing->id }}">{{ [1=>'Lundi',2=>'Mardi',3=>'Mercredi',4=>'Jeudi',5=>'Vendredi',6=>'Samedi',7=>'Dimanche'][$existing->weekday] }} à {{ substr($existing->starts_at, 0, 5) }} — depuis le {{ $existing->effective_from->format('d/m/Y') }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 @error('replaces_id')<span class="text-red-600">{{ $message }}</span>@enderror
                 <span class="mt-1 block text-xs text-slate-500">Choisissez l’ancien rythme pour le remplacer à la date d’application. Ses séances futures seront recalculées.</span>
             </label>
         @endif
         <div class="grid gap-4 sm:grid-cols-3">
             <label class="block text-sm">Chorale
-                <select wire:model.live="choir_id" class="form-select mt-1" required>
+                <x-choice wire:model.live="choir_id" class="form-select mt-1" required>
                     @foreach($choirs as $choir)<option value="{{ $choir->id }}">{{ $choir->name }}</option>@endforeach
-                </select>
+                </x-choice>
                 @error('choir_id')<span class="text-red-600">{{ $message }}</span>@enderror
             </label>
             <label class="block text-sm">Jour de la semaine
-                <select wire:model="weekday" class="form-select mt-1">
+                <x-choice wire:model="weekday" class="form-select mt-1">
                     @foreach([1=>'Lundi',2=>'Mardi',3=>'Mercredi',4=>'Jeudi',5=>'Vendredi',6=>'Samedi',7=>'Dimanche'] as $day=>$name)
                         <option value="{{ $day }}">{{ $name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 @error('weekday')<span class="text-red-600">{{ $message }}</span>@enderror
             </label>
             <label class="block text-sm">Lieu habituel

@@ -4,12 +4,12 @@
         <div class="grid gap-4 sm:grid-cols-4">
             <div>
                 <x-input-label for="correspondences-form-type" value="Nature" />
-                <select id="correspondences-form-type" aria-describedby="correspondences-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
+                <x-choice id="correspondences-form-type" aria-describedby="correspondences-form-type-error" aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}" wire:model="type"
                     class="form-select mt-1">
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="correspondences-form-type-error" :messages="$errors->get('type')" class="mt-1" />
             </div>
 
@@ -53,12 +53,12 @@
 
             <div>
                 <x-input-label for="correspondences-form-recipient_member_id" value="Membre destinataire" />
-                <select id="correspondences-form-recipient_member_id" aria-describedby="correspondences-form-recipient_member_id-error" aria-invalid="{{ $errors->has('recipient_member_id') ? 'true' : 'false' }}" wire:model.live="recipient_member_id" class="form-select mt-1">
+                <x-choice id="correspondences-form-recipient_member_id" aria-describedby="correspondences-form-recipient_member_id-error" aria-invalid="{{ $errors->has('recipient_member_id') ? 'true' : 'false' }}" wire:model.live="recipient_member_id" class="form-select mt-1">
                     <option value="">Toute la chorale</option>
                     @foreach ($this->assignees as $member)
                         <option value="{{ $member->id }}">{{ $member->full_name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <p class="mt-1 text-xs text-slate-500">Un courrier destiné à un membre apparaît uniquement dans son carnet.</p>
                 <x-input-error id="correspondences-form-recipient_member_id-error" :messages="$errors->get('recipient_member_id')" class="mt-1" />
             </div>
@@ -80,47 +80,47 @@
         <div class="grid gap-4 sm:grid-cols-4">
             <div>
                 <x-input-label for="correspondences-form-channel" value="Canal" />
-                <select id="correspondences-form-channel" aria-describedby="correspondences-form-channel-error" aria-invalid="{{ $errors->has('channel') ? 'true' : 'false' }}" wire:model="channel"
+                <x-choice id="correspondences-form-channel" aria-describedby="correspondences-form-channel-error" aria-invalid="{{ $errors->has('channel') ? 'true' : 'false' }}" wire:model="channel"
                     class="form-select mt-1">
                     @foreach ($this->channelOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="correspondences-form-channel-error" :messages="$errors->get('channel')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="correspondences-form-confidentiality" value="Confidentialité" />
-                <select id="correspondences-form-confidentiality" aria-describedby="correspondences-form-confidentiality-error" aria-invalid="{{ $errors->has('confidentiality') ? 'true' : 'false' }}" wire:model="confidentiality"
+                <x-choice id="correspondences-form-confidentiality" aria-describedby="correspondences-form-confidentiality-error" aria-invalid="{{ $errors->has('confidentiality') ? 'true' : 'false' }}" wire:model="confidentiality"
                     class="form-select mt-1">
                     @foreach ($this->confidentialityOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="correspondences-form-confidentiality-error" :messages="$errors->get('confidentiality')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="correspondences-form-service_id" value="Service destinataire" />
-                <select id="correspondences-form-service_id" aria-describedby="correspondences-form-service_id-error" aria-invalid="{{ $errors->has('service_id') ? 'true' : 'false' }}" wire:model="service_id"
+                <x-choice id="correspondences-form-service_id" aria-describedby="correspondences-form-service_id-error" aria-invalid="{{ $errors->has('service_id') ? 'true' : 'false' }}" wire:model="service_id"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->services as $service)
                         <option value="{{ $service->id }}">{{ $service->name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="correspondences-form-service_id-error" :messages="$errors->get('service_id')" class="mt-1" />
             </div>
 
             <div>
                 <x-input-label for="correspondences-form-assigned_to" value="Chargé du suivi" />
-                <select id="correspondences-form-assigned_to" aria-describedby="correspondences-form-assigned_to-error" aria-invalid="{{ $errors->has('assigned_to') ? 'true' : 'false' }}" wire:model="assigned_to"
+                <x-choice id="correspondences-form-assigned_to" aria-describedby="correspondences-form-assigned_to-error" aria-invalid="{{ $errors->has('assigned_to') ? 'true' : 'false' }}" wire:model="assigned_to"
                     class="form-select mt-1">
                     <option value="">—</option>
                     @foreach ($this->assignees as $member)
                         <option value="{{ $member->id }}">{{ $member->full_name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="correspondences-form-assigned_to-error" :messages="$errors->get('assigned_to')" class="mt-1" />
             </div>
         </div>
@@ -128,12 +128,12 @@
         <div class="grid gap-4 sm:grid-cols-3">
             <div>
                 <x-input-label for="correspondences-form-status" value="Statut" />
-                <select id="correspondences-form-status" aria-describedby="correspondences-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
+                <x-choice id="correspondences-form-status" aria-describedby="correspondences-form-status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" wire:model="status"
                     class="form-select mt-1">
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
                 <x-input-error id="correspondences-form-status-error" :messages="$errors->get('status')" class="mt-1" />
             </div>
 

@@ -48,43 +48,43 @@
 
             <div>
                 <label for="type" class="form-label">Type</label>
-                <select id="type" wire:model.live="type"
+                <x-choice id="type" wire:model.live="type"
                     class="form-select">
                     <option value="">Tous les types</option>
                     @foreach ($this->typeOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div>
                 <label for="seasonId" class="form-label">Temps liturgique</label>
-                <select id="seasonId" wire:model.live="seasonId"
+                <x-choice id="seasonId" wire:model.live="seasonId"
                     class="form-select">
                     <option value="">Tous les temps</option>
                     @foreach ($this->seasons as $season)
                         <option value="{{ $season->id }}">{{ $season->name }}</option>
                     @endforeach
-                </select>
+                </x-choice>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="difficulty" class="form-label">Difficulté</label>
-                    <select id="difficulty" wire:model.live="difficulty" class="form-select">
+                    <x-choice id="difficulty" wire:model.live="difficulty" class="form-select">
                         <option value="">Niveau</option>
                         @foreach ($this->difficultyOptions as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
                         @endforeach
-                    </select>
+                    </x-choice>
                 </div>
                 <div>
                     <label for="repertoire" class="form-label">Au répertoire</label>
-                    <select id="repertoire" wire:model.live="repertoire" class="form-select">
+                    <x-choice id="repertoire" wire:model.live="repertoire" class="form-select">
                         <option value="">Répertoire</option>
                         <option value="oui">Oui</option>
                         <option value="non">Non</option>
-                    </select>
+                    </x-choice>
                 </div>
             </div>
         </div>

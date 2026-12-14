@@ -11,11 +11,12 @@ use App\Models\Choir;
 use App\Models\ChoirCommission;
 use App\Rules\ReadableText;
 use App\Services\ActivityParticipationFee;
+use App\Tenancy\TenantContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -163,7 +164,9 @@ class Form extends Component
             'choir_commission_id' => (int) $this->choir_commission_id,
             'choir_id' => $this->choir_id !== null && $this->choir_id !== '' ? (int) $this->choir_id : null,
             'budget_allocated' => $this->budget_allocated !== null && $this->budget_allocated !== '' ? (float) $this->budget_allocated : 0,
-            'budget_spent' => $this->budget_spent !== null && $this->budget_spent !== '' ? (float) $this->budget_spent : 0,
+            'budget_spent' => $this->activity?->review_data !== null
+                ? $this->activity->budget_spent
+                : ($this->budget_spent !== null && $this->budget_spent !== '' ? (float) $this->budget_spent : 0),
             'status' => $this->status,
             'report' => $this->report,
             'is_public' => $this->is_public,
@@ -191,7 +194,7 @@ class Form extends Component
             throw $exception;
         } catch (\Throwable $exception) {
             Log::error('Activity participation fee transaction failed.', [
-                'tenant_id' => app(\App\Tenancy\TenantContext::class)->id(),
+                'tenant_id' => app(TenantContext::class)->id(),
                 'activity_id' => $this->activity?->id,
                 'exception' => $exception::class,
                 'message' => $exception->getMessage(),

@@ -7,9 +7,9 @@ use App\Models\ChoirCommission;
 use App\Models\Instrument;
 use App\Models\LetterheadTemplate;
 use App\Models\Member;
-use App\Models\VoiceResource;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\VoiceResource;
 use App\Services\TenantRegistration;
 use App\Services\VoiceSpaceAccess;
 use App\Tenancy\TenantContext;
@@ -53,6 +53,7 @@ final class IdorProtectionTest extends TestCase
         $this->actingAs($adminA)->get(route('voice-space.audio', $resource))->assertNotFound();
         $this->actingAs($adminA)->get(route('settings.letterheads.file', ['template' => $template, 'kind' => 'original']))->assertNotFound();
         $this->actingAs($adminA)->get(route('reports.commission', $commission))->assertNotFound();
+        $this->actingAs($adminA)->get(route('commissions.activities', $commission))->assertNotFound();
 
         $this->assertSame($tenantA->id, $adminA->tenant_id);
     }

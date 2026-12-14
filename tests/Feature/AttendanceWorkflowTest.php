@@ -304,7 +304,7 @@ class AttendanceWorkflowTest extends TestCase
     public function test_older_activities_remain_selectable_for_reporting(): void
     {
         $secretary = User::factory()->role(UserRole::Secretaire)->create();
-        $old = Activity::factory()->create(['title' => 'Ancienne activité', 'starts_at' => now()->subYears(2)]);
+        $old = Activity::factory()->create(['title' => 'Ancienne activité', 'starts_at' => now()->subYears(2), 'status' => 'terminee']);
         Activity::factory()->count(100)->create(['starts_at' => now()]);
 
         Livewire::actingAs($secretary)->test(Sheet::class)

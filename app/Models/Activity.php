@@ -33,6 +33,7 @@ class Activity extends Model
         'budget_spent',
         'status',
         'report',
+        'review_data',
         'is_public',
         'participation_fee_enabled',
         'participation_fee_amount',
@@ -45,6 +46,7 @@ class Activity extends Model
     protected function casts(): array
     {
         return [
+            'review_data' => 'array',
             'type' => ActivityType::class,
             'status' => ActivityStatus::class,
             'starts_at' => 'datetime',

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Commission;
 use App\Models\Concerns\HasPublicId;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +20,11 @@ class ChoirCommission extends Model
     protected function casts(): array
     {
         return ['starts_on' => 'date', 'ends_on' => 'date', 'archived_at' => 'datetime'];
+    }
+
+    public function reportDrafts(): HasMany
+    {
+        return $this->hasMany(CommissionReportDraft::class);
     }
 
     public function leader()
@@ -87,7 +93,7 @@ class ChoirCommission extends Model
     public function isChoirMasterCommission(): bool
     {
         return $this->module_key === 'liturgique'
-            && $this->archive_commission !== \App\Enums\Commission::SuivieFormation->value;
+            && $this->archive_commission !== Commission::SuivieFormation->value;
     }
 
     public function featureLinks(): array

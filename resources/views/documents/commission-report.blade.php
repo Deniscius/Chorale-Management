@@ -3,16 +3,21 @@
 @include('documents.partials.paper-style')
 
 .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:3mm;margin:5mm 0}.summary div{border:1px solid #dedad6;padding:3mm}.summary strong{display:block;margin-top:1mm}.review{margin-top:6mm;overflow-wrap:anywhere}.review h4{margin:0 0 2mm}.prose{white-space:pre-line}.amount{text-align:right;white-space:nowrap}
+
+.report-custom-section{margin-top:6mm;overflow-wrap:anywhere}.report-custom-section h3{break-after:avoid}.section-writing-lines{margin-top:2mm}.writing-line{border-bottom:1px dotted #736b73;min-height:8mm;break-inside:avoid}
+.report-writing-page{display:flex;flex-direction:column;break-before:page;height:297mm}.report-writing-content{display:flex;flex-direction:column;flex:1;min-height:0;padding:5mm 14mm 8mm}.report-writing-content h2{font-family:Georgia,serif;font-size:17px;font-weight:400;margin:0 0 3mm}.report-writing-content p{font-size:10px;margin:0 0 4mm;color:#625b56}.writing-page-lines{flex:1;min-height:0;display:flex;flex-direction:column}.writing-page-lines .writing-line{flex:1;min-height:0}
+@media print{.report-new-page{break-before:page}.report-writing-page{height:calc(297mm - 3mm - {{ ($footer ?? null) ? $footerHeightMm + 8 : 8 }}mm - .5mm);break-inside:avoid}.report-writing-page>.fallback{flex-shrink:0}}
 </style></head><body>
 <div class="toolbar"><button onclick="window.print()">Imprimer / enregistrer en PDF</button><a href="{{ route('commissions.activities', $commission) }}">Compléter les activités et le bilan</a><a href="{{ route('reports.index') }}">Centre de rapports</a></div>
 <main class="page"><table class="report-layout" role="presentation"><thead><tr><td><x-document-letterhead :header="$header" :width-mm="$headerWidthMm" :identity="$identity" /></td></tr></thead><tbody><tr><td><div class="body">
 <section class="title"><h2>Rapport de commission</h2><p>{{ $commission->name }} · {{ $commission->mission }}</p><p>Activités réalisées du {{ $from->format('d/m/Y') }} au {{ $to->format('d/m/Y') }}</p></section>
 <section class="meta"><div><strong>Responsable</strong>{{ $commission->leader?->name ?? 'Non désigné' }}</div><div><strong>Associé</strong>{{ $commission->associate?->name ?? 'Non désigné' }}</div><div><strong>Mission</strong>Depuis le {{ $commission->starts_on->format('d/m/Y') }}{{ $commission->ends_on ? ' jusqu’au '.$commission->ends_on->format('d/m/Y') : '' }}</div><div><strong>Module</strong>{{ $commission::moduleLabels()[$commission->module_key] ?? 'Mission interne' }}</div></section>
-<section class="section"><h3>Synthèse des {{ $activities->count() }} activité(s) réalisée(s)</h3>
-<p>Les montants déclarés ci-dessous proviennent des bilans de la commission. Ils ne sont pas ajoutés aux écritures comptables.</p>
+<section class="section"><h3>Synthèse des activités du carnet ({{ $activities->count() }})</h3>
+<p>La synthèse chiffrée provient des fiches d’activités du carnet ; les rubriques libres la complètent. Ils ne sont pas ajoutés aux écritures comptables.</p>
 <div class="summary"><div>Budget prévu<strong>{{ number_format($summary['budget'] / 100, 2, ',', ' ') }} FCFA</strong></div><div>Dépenses déclarées<strong>{{ number_format($summary['expenses'] / 100, 2, ',', ' ') }} FCFA</strong></div><div>Recettes déclarées<strong>{{ number_format($summary['receipts'] / 100, 2, ',', ' ') }} FCFA</strong></div><div>Solde déclaré (recettes − dépenses)<strong>{{ number_format(($summary['receipts'] - $summary['expenses']) / 100, 2, ',', ' ') }} FCFA</strong></div></div>
 <p><strong>Comptabilité validée liée à ces activités :</strong> recettes {{ number_format($summary['accounted_receipts'] / 100, 2, ',', ' ') }} FCFA ; dépenses {{ number_format($summary['accounted_expenses'] / 100, 2, ',', ' ') }} FCFA. Ces montants constituent une comparaison distincte, sans double comptage.</p>
 </section>
+@include('documents.partials.commission-report-sections')
 <section class="section"><h3>Activités, résultats et coûts détaillés</h3>
 @forelse($activities as $activity)
 <article class="review"><h4>{{ $loop->iteration }}. {{ $activity->title }}</h4><p class="muted">{{ $activity->starts_at->format('d/m/Y') }} · {{ $activity->type->label() }} · {{ $activity->venue ?: 'Lieu non renseigné' }}</p>
@@ -24,8 +29,10 @@
 <div class="table-scroll"><table><thead><tr><th>Nature</th><th>Objet</th><th>Justificatif · référence</th><th>Montant FCFA</th></tr></thead><tbody>@foreach($activity->review_data['items'] as $item)<tr><td>{{ $item['kind'] === 'expense' ? 'Dépense' : 'Recette' }}</td><td>{{ $item['label'] }}</td><td>{{ $item['reference'] ?: '—' }}</td><td class="amount">{{ number_format((float) $item['amount'], 2, ',', ' ') }}</td></tr>@endforeach</tbody></table></div>
 @elseif((float) $activity->budget_spent > 0)<p class="muted">Montant global antérieur : détail des dépenses à compléter.</p>@endif
 </article>
-@empty<p>Aucune activité réalisée renseignée pour cette période. Complétez le carnet d’activités avant de présenter un bilan.</p>@endforelse
+@empty<p>Aucune fiche d’activité détaillée sur cette période.</p>@endforelse
 </section>
 <section class="section"><h3>Membres de la commission ({{ $commission->members->count() }})</h3><div class="table-scroll"><table><thead><tr><th>N°</th><th>Choriste</th><th>Pupitre</th><th>Contact</th><th>Statut</th></tr></thead><tbody>@forelse($commission->members as $member)<tr><td>{{ $loop->iteration }}</td><td>{{ $member->full_name }}</td><td>{{ $member->voice?->label() ?? '—' }}</td><td>{{ $member->email ?: $member->phone ?: '—' }}</td><td>{{ $member->status->label() }}</td></tr>@empty<tr><td colspan="5">Aucun membre affecté.</td></tr>@endforelse</tbody></table></div></section>
 <footer class="footer"><span>Document généré le {{ now()->format('d/m/Y à H:i') }}</span><span class="signature">Visa du responsable / associé</span></footer>
-</div></td></tr></tbody></table><x-document-footer :footer="$footer" :width-mm="$footerWidthMm" /></main></body></html>
+</div></td></tr></tbody></table><x-document-footer :footer="$footer" :width-mm="$footerWidthMm" /></main>
+@include('documents.partials.commission-writing-pages')
+</body></html>

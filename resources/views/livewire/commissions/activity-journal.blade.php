@@ -1,21 +1,27 @@
-<div class="space-y-6" @close-form.window="$wire.set('showForm', false)">
+<div class="space-y-6" x-data="{ rubricsDirty: false }"
+    @report-rubrics-loaded.window="rubricsDirty = false" @report-rubrics-saved.window="rubricsDirty = false"
+    @beforeunload.window="if (rubricsDirty) { $event.preventDefault(); $event.returnValue = ''; }"
+    @close-form.window="$wire.set('showForm', false)">
     <x-validation-summary />
     <x-page-header :title="'Activités réalisées · '.$commission->name" icon="chart" subtitle="Renseignez les activités effectivement réalisées, leur bilan et leurs coûts avant de générer le rapport.">
         <x-slot name="actions"><button type="button" wire:click="create" class="btn btn-primary">Ajouter une activité réalisée</button><a href="{{ route('reports.index') }}" class="btn btn-secondary">Centre de rapports</a></x-slot>
     </x-page-header>
     <section class="work-surface p-5">
         <h2 class="font-semibold">Période du bilan</h2>
-        <form wire:submit="applyFilters" class="mt-3 flex flex-wrap items-end gap-3">
+        <form @submit.capture="if (rubricsDirty && !confirm('Des rubriques ne sont pas enregistrées. Changer de période et abandonner ces modifications ?')) { $event.preventDefault(); $event.stopImmediatePropagation(); }" wire:submit="applyFilters" class="mt-3 flex flex-wrap items-end gap-3">
             <div><label for="journal-from" class="form-label">Du</label><input id="journal-from" type="date" wire:model="from" required class="form-input"></div>
             <div><label for="journal-to" class="form-label">Au</label><input id="journal-to" type="date" wire:model="to" required class="form-input"></div>
             <button class="btn btn-secondary" type="submit">Afficher la période</button>
-            <a class="btn btn-primary" target="_blank" rel="noopener" href="{{ route('reports.commission', [$commission, 'from' => $appliedFrom, 'to' => $appliedTo]) }}">Générer le rapport de cette période</a>
+            <a @click="if (rubricsDirty) { $event.preventDefault(); $refs.rubricsSave.focus(); }" :aria-disabled="rubricsDirty ? 'true' : null" class="btn btn-primary" target="_blank" rel="noopener" href="{{ route('reports.commission', [$commission, 'from' => $appliedFrom, 'to' => $appliedTo]) }}">Générer le rapport de cette période</a>
         </form>
+        <p x-cloak x-show="rubricsDirty" class="mt-3 text-sm text-amber-800">Enregistrez les rubriques avant de générer le rapport.</p>
+        @if($journalNotice)<p role="status" class="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{{ $journalNotice }}</p>@endif
         @if($unfinished->isNotEmpty())
             <div class="mt-5 border-t pt-4"><label for="review-existing" class="form-label">Une activité figure déjà dans l’agenda ? Complétez-la sans créer de doublon.</label><div class="flex flex-wrap items-end gap-3"><div class="min-w-0 flex-1"><x-choice id="review-existing" wire:model="existingId" class="form-select"><option value="">Choisir une activité à clôturer…</option>@foreach($unfinished as $event)<option value="{{ $event->id }}">{{ $event->starts_at->format('d/m/Y') }} · {{ $event->title }}</option>@endforeach</x-choice></div><button type="button" wire:click="useExisting" class="btn btn-secondary">Renseigner son bilan</button></div><x-input-error :messages="$errors->get('existingId')" /></div>
         @endif
         <p class="form-help mt-3">Les dépenses et recettes saisies ici constituent le bilan déclaré par la commission. Elles ne créent aucune écriture comptable. Les montants validés par la comptabilité apparaissent séparément dans le rapport.</p>
     </section>
+    @include('livewire.commissions.report-sections')
     <div class="space-y-4">
         @forelse($activities as $activity)
             <article wire:key="review-{{ $activity->id }}" class="work-surface p-5">

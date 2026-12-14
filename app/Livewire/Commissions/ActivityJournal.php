@@ -5,12 +5,15 @@ namespace App\Livewire\Commissions;
 use App\Enums\ActivityType;
 use App\Models\Activity;
 use App\Models\ChoirCommission;
+use App\Models\CommissionReportDraft;
 use App\Rules\ReadableText;
 use App\Services\ActivityReview;
 use App\Services\CommissionReportAccess;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -57,12 +60,29 @@ final class ActivityJournal extends Component
 
     public array $items = [];
 
+    public array $reportSections = [];
+
+    public string $writingPages = '0';
+
+    public string $writingTitle = 'Notes complémentaires';
+
+    public string $journalNotice = '';
+
+    #[Locked]
+    public ?int $reportVersion = null;
+
     public function mount(ChoirCommission $commission): void
     {
         app(CommissionReportAccess::class)->authorize(auth()->user(), $commission);
         $this->commissionId = $commission->id;
         $this->from = $this->appliedFrom = today()->startOfYear()->toDateString();
         $this->to = $this->appliedTo = today()->toDateString();
+        $latest = $commission->reportDrafts()->latest('updated_at')->latest('id')->first();
+        if ($latest) {
+            $this->from = $this->appliedFrom = $latest->period_start->toDateString();
+            $this->to = $this->appliedTo = $latest->period_end->toDateString();
+        }
+        $this->loadReportDraft();
     }
 
     private function commission(): ChoirCommission
@@ -79,6 +99,8 @@ final class ActivityJournal extends Component
         $this->validate(['from' => ['required', 'date_format:Y-m-d'], 'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from']]);
         $this->appliedFrom = $this->from;
         $this->appliedTo = $this->to;
+        $this->journalNotice = '';
+        $this->loadReportDraft();
         $this->resetPage();
     }
 
@@ -172,12 +194,94 @@ final class ActivityJournal extends Component
             $activity->save();
         }, 3);
         if ($this->performedOn < $this->appliedFrom || $this->performedOn > $this->appliedTo) {
-            $this->from = $this->appliedFrom = substr($this->performedOn, 0, 4).'-01-01';
-            $this->to = $this->appliedTo = $this->performedOn;
+            $this->journalNotice = 'L’activité a été enregistrée en dehors de la période affichée. Ajustez les dates pour la retrouver ; vos rubriques actuelles sont conservées.';
         }
         $this->showForm = false;
         $this->resetPage();
         $this->dispatch('toast', type: 'success', message: 'Activité réalisée et bilan enregistrés dans le carnet de la commission.');
+    }
+
+    private function loadReportDraft(): void
+    {
+        $draft = $this->commission()->reportDrafts()->whereDate('period_start', $this->appliedFrom)->whereDate('period_end', $this->appliedTo)->first();
+        $this->reportSections = $draft?->sections ?? [];
+        $this->writingPages = (string) ($draft?->writing_pages ?? 0);
+        $this->writingTitle = $draft?->writing_title ?? 'Notes complémentaires';
+        $this->reportVersion = $draft?->version;
+        $this->resetValidation();
+        $this->dispatch('report-rubrics-loaded');
+    }
+
+    public function addReportSection(): void
+    {
+        $this->commission();
+        abort_if(count($this->reportSections) >= 20, 422);
+        $this->reportSections[] = ['id' => (string) Str::uuid(), 'title' => '', 'content' => '', 'start_new_page' => false, 'ruled_lines' => 0];
+    }
+
+    public function removeReportSection(int $index): void
+    {
+        $this->commission();
+        unset($this->reportSections[$index]);
+        $this->reportSections = array_values($this->reportSections);
+    }
+
+    public function moveReportSection(int $index, int $direction): void
+    {
+        $this->commission();
+        abort_unless(in_array($direction, [-1, 1], true), 422);
+        $next = $index + $direction;
+        if (isset($this->reportSections[$index], $this->reportSections[$next])) {
+            [$this->reportSections[$index], $this->reportSections[$next]] = [$this->reportSections[$next], $this->reportSections[$index]];
+        }
+    }
+
+    public function saveReportSections(): void
+    {
+        $this->commission();
+        $this->validate([
+            'reportSections' => ['array', 'list', 'max:20'],
+            'reportSections.*' => ['array:id,title,content,start_new_page,ruled_lines'],
+            'reportSections.*.id' => ['required', 'uuid', 'distinct'],
+            'reportSections.*.title' => ['required', 'string', 'max:120'],
+            'reportSections.*.content' => ['nullable', 'string', 'max:12000'],
+            'reportSections.*.start_new_page' => ['required', 'boolean'],
+            'reportSections.*.ruled_lines' => ['required', 'integer', 'min:0', 'max:12'],
+            'writingPages' => ['required', 'integer', 'min:0', 'max:5'],
+            'writingTitle' => ['required', 'string', 'max:120'],
+        ], [], ['reportSections.*.title' => 'titre de rubrique', 'reportSections.*.content' => 'texte de rubrique', 'writingPages' => 'nombre de pages pointillées', 'writingTitle' => 'titre des pages pointillées']);
+        $invalidSections = false;
+        foreach ($this->reportSections as $index => $section) {
+            if (blank($section['content'] ?? null) && (int) $section['ruled_lines'] === 0) {
+                $invalidSections = true;
+                $this->addError("reportSections.{$index}.content", 'Saisissez un texte ou prévoyez des lignes pointillées à compléter à la main.');
+            }
+        }
+        if ($invalidSections) {
+            return;
+        }
+        $sections = array_map(fn ($section) => ['id' => $section['id'], 'title' => trim($section['title']),
+            'content' => trim($section['content'] ?? ''), 'start_new_page' => (bool) $section['start_new_page'], 'ruled_lines' => (int) $section['ruled_lines']], $this->reportSections);
+        $draft = DB::transaction(function () use ($sections): CommissionReportDraft {
+            $commission = ChoirCommission::lockForUpdate()->findOrFail($this->commissionId);
+            app(CommissionReportAccess::class)->authorize(auth()->user(), $commission);
+            $draft = $commission->reportDrafts()->whereDate('period_start', $this->appliedFrom)->whereDate('period_end', $this->appliedTo)->lockForUpdate()->first();
+            if ($draft?->version !== $this->reportVersion) {
+                throw ValidationException::withMessages(['reportSections' => 'Ce rapport a été modifié par un autre responsable. Conservez votre texte et rechargez la page avant de le fusionner.']);
+            }
+            $draft ??= new CommissionReportDraft(['choir_commission_id' => $commission->id, 'period_start' => $this->appliedFrom, 'period_end' => $this->appliedTo]);
+            $draft->fill(['sections' => $sections, 'writing_pages' => (int) $this->writingPages, 'writing_title' => trim($this->writingTitle),
+                'version' => ($draft->version ?? 0) + 1, 'updated_by' => auth()->id()]);
+            $draft->save();
+
+            return $draft;
+        }, 3);
+        $this->reportSections = $draft->sections;
+        $this->reportVersion = $draft->version;
+        $this->writingTitle = $draft->writing_title;
+        $this->writingPages = (string) $draft->writing_pages;
+        $this->dispatch('report-rubrics-saved');
+        $this->dispatch('toast', type: 'success', message: 'Rubriques et pages complémentaires enregistrées pour cette période.');
     }
 
     public function render()

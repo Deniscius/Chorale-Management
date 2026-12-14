@@ -100,9 +100,12 @@
             </div>
 
             <div>
-                <x-input-label for="activities-form-budget_spent" value="Budget engagé (FCFA)" />
-                <x-text-input id="activities-form-budget_spent" type="number" step="0.01" min="0" name="budget_spent" aria-describedby="activities-form-budget_spent-error" aria-invalid="{{ $errors->has('budget_spent') ? 'true' : 'false' }}" wire:model="budget_spent"
+                <x-input-label for="activities-form-budget_spent" value="Dépenses déclarées (FCFA)" />
+                <x-text-input id="activities-form-budget_spent" type="number" step="0.01" min="0" name="budget_spent" aria-describedby="activities-form-budget_spent-error" aria-invalid="{{ $errors->has('budget_spent') ? 'true' : 'false' }}" wire:model="budget_spent" :disabled="$activity?->review_data !== null"
                     class="mt-1 block w-full" />
+                @if($activity?->review_data !== null)<p class="form-help">Total calculé depuis le carnet d’activités de la commission.
+                    @if($activity->commission && app(\App\Services\CommissionReportAccess::class)->allows(auth()->user(), $activity->commission))<a href="{{ route('commissions.activities', $activity->commission) }}" class="underline">Consulter les coûts détaillés</a>@endif
+                </p>@endif
                 <x-input-error id="activities-form-budget_spent-error" :messages="$errors->get('budget_spent')" class="mt-1" />
             </div>
         </div>

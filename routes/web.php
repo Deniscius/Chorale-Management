@@ -40,6 +40,7 @@ use App\Livewire\Attendance\FinancialReport as AttendanceFinancialReport;
 use App\Livewire\Attendance\Sheet as AttendanceSheet;
 use App\Livewire\Audit\Index;
 use App\Livewire\Budgets\Index as BudgetsIndex;
+use App\Livewire\Commissions\ActivityJournal;
 use App\Livewire\Communications\Compose as CommunicationsCompose;
 use App\Livewire\Contributions\CounterResets;
 use App\Livewire\Contributions\Index as ContributionsIndex;
@@ -111,6 +112,8 @@ Route::middleware(['auth', 'chorale.session'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/messages', CommunicationsCompose::class)->middleware('can:manage-communications')->name('communications.compose');
     Route::get('/rapports', ReportsCenterController::class)->name('reports.index');
+    Route::get('/commissions/{commission}/activites-realisees', ActivityJournal::class)
+        ->middleware('can:manage-commission-review,commission')->name('commissions.activities');
     Route::get('/rapports/commissions/{commission}', CommissionReportController::class)->name('reports.commission');
     Route::get('/mon-carnet', PersonalNotebookController::class)->name('personal-notebook.show');
 

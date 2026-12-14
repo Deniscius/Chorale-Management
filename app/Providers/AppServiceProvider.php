@@ -40,6 +40,7 @@ use App\Services\Ai\OpenRouterClient;
 use App\Services\ChoraleAssistant;
 use App\Services\ChoraleIdentity;
 use App\Services\CommissionAccess;
+use App\Services\CommissionReportAccess;
 use App\Services\FinancialCatalog;
 use App\Services\MailConfiguration;
 use App\Services\ManagementYearContext;
@@ -173,6 +174,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-module', fn (User $user, string $module) => $user->canManageModule($module));
 
         Gate::define('manage-onboarding', fn (User $user) => in_array($user->role, [UserRole::Admin, UserRole::Directeur, UserRole::CommissionSuivieFormation], true));
+
+        Gate::define('manage-commission-review', fn (User $user, ChoirCommission $commission) => app(CommissionReportAccess::class)->allows($user, $commission));
 
         Gate::define('manage-commissions', fn (User $user) => in_array($user->role, [UserRole::Admin, UserRole::Directeur], true));
 

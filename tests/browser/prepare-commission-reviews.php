@@ -1,6 +1,7 @@
 <?php
 
 // Adds fictional review data to the local browser fixture, never to a persistent service.
+use App\Models\ChoirCommission;
 use App\Models\User;
 use App\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
@@ -28,11 +29,17 @@ if (! app()->environment('testing') || config('database.default') !== 'sqlite' |
 Mail::fake();
 Notification::fake();
 $admin = User::withoutGlobalScopes()->where('username', 'review-admin')->firstOrFail();
-$commission = app(TenantContext::class)->run($admin->tenant_id, function () use ($admin) {
-    return ChoirCommission::firstOrCreate(['name_key' => 'bilan-validation'], [
+$credentials = json_decode(file_get_contents($directory.'/credentials.json'), true, flags: JSON_THROW_ON_ERROR);
+$commission = app(TenantContext::class)->run($admin->tenant_id, function () use ($credentials) {
+    $leader = User::firstOrCreate(['username' => 'review-commission-leader'], ['name' => 'Responsable de commission de validation',
+        'email' => 'commission-review@example.test', 'password' => $credentials['password'], 'role' => 'choriste', 'is_active' => true]);
+    $commission = ChoirCommission::firstOrCreate(['name_key' => 'bilan-validation'], [
         'name' => 'Commission de validation des bilans', 'kind' => 'permanent', 'mission' => 'Documenter les activités réalisées',
-        'starts_on' => today()->subYear(), 'module_key' => 'instruments', 'leader_id' => $admin->id,
+        'starts_on' => today()->subYear(), 'module_key' => 'instruments', 'leader_id' => $leader->id,
     ]);
+    $commission->update(['leader_id' => $leader->id]);
+
+    return $commission;
 });
-file_put_contents($directory.'/commission-review.json', json_encode(['commission' => $commission->getRouteKey()], JSON_THROW_ON_ERROR));
+file_put_contents($directory.'/commission-review.json', json_encode(['commission' => $commission->getRouteKey(), 'owner' => 'review-commission-leader'], JSON_THROW_ON_ERROR));
 echo "Local commission journal fixture ready. No mail sent.\n";

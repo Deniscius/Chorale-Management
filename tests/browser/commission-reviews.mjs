@@ -39,5 +39,14 @@ try{
   await report.getByRole('heading',{name:title,exact:false}).waitFor();await report.getByText('FACT-100',{exact:true}).first().waitFor();
   await report.pdf({path:`test-results/commission-reviews/report-${width}.pdf`,preferCSSPageSize:true,printBackground:true});await report.close();
  }
+ const ownerContext=await browser.newContext({locale:'fr-FR'});const owner=await ownerContext.newPage();owner.on('pageerror',e=>errors.push(e.message));
+ await owner.goto(origin+'/login');await owner.locator('#login').fill(fixture.owner);await owner.locator('#password').fill(credentials.password);
+ await Promise.all([owner.waitForURL('**/c/**'),owner.getByRole('button',{name:'Se connecter',exact:true}).click()]);
+ await owner.goto(`${origin}/commissions/${fixture.commission}/activites-realisees`);
+ await owner.getByRole('button',{name:'Ajouter une activité réalisée',exact:true}).click();
+ const ownerTitle=`Bilan du responsable délégué ${Date.now()}`;
+ await owner.locator('#review-title').fill(ownerTitle);await owner.locator('#review-outcomes').fill('Action réalisée par la commission et bilan validé par son responsable.');
+ await owner.getByRole('button',{name:'Enregistrer le bilan',exact:true}).click();
+ await owner.getByRole('heading',{name:ownerTitle,exact:true}).waitFor();await ownerContext.close();
  assert.deepEqual(errors,[]);console.log('Commission journal: save, costs, receipts, report/PDF and accessibility passed on desktop and mobile.');
 }finally{await browser.close();}

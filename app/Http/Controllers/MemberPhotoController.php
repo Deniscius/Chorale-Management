@@ -36,6 +36,12 @@ final class MemberPhotoController extends Controller
         abort_unless((int) $member->tenant_id === (int) $request->user()->tenant_id, 404);
         Gate::authorize('view-member-dossier', $member);
 
+        // Lists only show light pictures; older heavy ones fall back to the initials.
+        if ($request->boolean('miniature')) {
+            abort_unless($member->photo_path, 404);
+            $files->contents($member->photo_path, 400 * 1024);
+        }
+
         return $this->photoResponse($member, $files);
     }
 

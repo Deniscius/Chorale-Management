@@ -51,13 +51,10 @@ final class ManagementYearContext
             Session::forget($this->key());
         }
 
-        // Prefer 2026-2027 only when explicitly configured by the tenant.
-        $this->selection = $available->first(fn (ManagementYear $year) =>
-            $year->type === 'pastorale' && $year->label === '2026-2027'
-        ) ?? $available->first(fn (ManagementYear $year) =>
-            $year->starts_on->startOfDay()->lte(today())
-            && $year->ends_on->endOfDay()->gte(today())
-        );
+        // By default, the year in progress; the pastoral one comes first when both exist.
+        $current = $available->filter(fn (ManagementYear $year) => $year->starts_on->startOfDay()->lte(today())
+            && $year->ends_on->endOfDay()->gte(today()));
+        $this->selection = $current->firstWhere('type', 'pastorale') ?? $current->first();
 
         return $this->selection;
     }

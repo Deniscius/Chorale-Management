@@ -14,7 +14,7 @@
             <div class="min-w-0 flex-1">
                 <form method="POST" action="{{ route('profile.photo.store') }}" enctype="multipart/form-data" class="space-y-3">
                     @csrf
-                    <div><x-input-label for="identity-photo" value="Choisir une photo" /><input id="identity-photo" name="photo" type="file" required accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="mt-1 block w-full max-w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-2 text-sm" /><x-input-error :messages="$errors->get('photo')" class="mt-1" /></div>
+                    <div><x-input-label for="identity-photo" value="Choisir une photo" /><input id="identity-photo" name="photo" type="file" data-shrink="640" required accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="mt-1 block w-full max-w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-2 text-sm" /><x-input-error :messages="$errors->get('photo')" class="mt-1" /></div>
                     <p class="text-xs text-slate-600">JPG, PNG ou WebP — 5 Mo maximum.</p>
                     <button type="submit" class="btn btn-primary max-w-full whitespace-normal"><x-icon name="upload" class="h-4 w-4 shrink-0" />{{ $user->member->photo_path ? 'Remplacer ma photo' : 'Importer ma photo' }}</button>
                 </form>

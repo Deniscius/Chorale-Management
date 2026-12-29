@@ -39,7 +39,7 @@ try {
         await writeFile(`${directory}/audit.json`, JSON.stringify({ results, failures, errors, remote }, null, 2));
     }
     await capture('/login', 'login-desktop', true);
-    assert.ok((await page.locator('body').evaluate(e => getComputedStyle(e).fontFamily)).includes('Source Sans 3'));
+    assert.ok((await page.locator('body').evaluate(e => getComputedStyle(e).fontFamily)).includes('Figtree'));
     await page.locator('#login').fill(credentials.administrator);
     await page.locator('#password').fill(credentials.password);
     await Promise.all([page.waitForURL('**/c/**'), page.getByRole('button', { name: 'Se connecter', exact: true }).click()]);
@@ -53,16 +53,22 @@ try {
         if (index % 10 === 9) console.log(`${index + 1} module routes verified on desktop and mobile`);
     }
     await page.goto(origin + '/membres');
+    await page.getByRole('button', { name: 'Autres actions', exact: true }).click();
     await page.getByRole('button', { name: 'Nouvel intervenant extérieur', exact: true }).click();
     await page.getByRole('heading', { name: 'Nouvel intervenant extérieur', exact: true }).waitFor();
+    await page.locator('#members-form-first_name').fill('Intervenant');
+    await page.locator('#members-form-last_name').fill('Extérieur');
+    await page.getByRole('button', { name: 'Continuer', exact: true }).click();
     await page.locator('#members-form-status').waitFor({ state: 'visible' });
     await page.screenshot({ path: `${directory}/external-member-form-mobile.png` });
     assert.equal(await page.locator('#members-form-status').inputValue(), 'externe');
     await page.getByRole('button', { name: 'Fermer la fenêtre', exact: true }).click();
+    await page.getByRole('button', { name: 'Abandonner les modifications', exact: true }).click();
     await page.goto(origin + '/cotisations');
     const edit = page.getByRole('button', { name: 'Modifier', exact: true }).first();
     await edit.click();
     await page.getByRole('heading', { name: 'Modifier la cotisation', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Continuer', exact: true }).click();
     await page.locator('#contributions-form-due_amount').waitFor({ state: 'visible' });
     await page.screenshot({ path: `${directory}/contribution-form-mobile.png` });
     await page.getByRole('button', { name: 'Fermer la fenêtre', exact: true }).click();

@@ -68,7 +68,7 @@
                 </x-choice>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 lg:contents">
                 <div>
                     <label for="difficulty" class="form-label">Difficulté</label>
                     <x-choice id="difficulty" wire:model.live="difficulty" class="form-select">
@@ -108,14 +108,14 @@
             ['label' => 'Temps liturgique'],
             ['label' => 'Niveau'],
             ['label' => 'Supports'],
-            ['label' => 'Actions', 'align' => 'text-right'],
+            ...($this->canManage() ? [['label' => 'Actions', 'align' => 'text-right']] : []),
         ]" empty-title="Aucune œuvre trouvée"
             empty-message="Modifiez vos filtres ou enregistrez une première œuvre au catalogue."
             empty-icon="book">
             @forelse ($this->works as $work)
                 <tr wire:key="work-{{ $work->id }}" class="transition hover:bg-slate-50">
                     <td class="px-4 py-3">
-                        <p class="text-sm font-semibold text-slate-900">{{ $work->title }}</p>
+                        <a href="{{ route('works.show', $work) }}" wire:navigate class="text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-choir-700">{{ $work->title }}</a>
                         <p class="mt-0.5 text-xs text-slate-500">
                             @if ($work->key_signature) {{ $work->key_signature }} @endif
                             @if ($work->mode) · {{ $work->mode }} @endif
@@ -148,29 +148,13 @@
                     </td>
                     <td class="whitespace-nowrap px-4 py-3">
                         <span class="text-xs font-medium text-slate-600">{{ $work->difficulty->label() }}</span>
-                        <span class="ml-1 text-xs text-amber-500">{{ $work->difficulty->stars() }}</span>
+                        <span class="ml-1 text-xs text-choir-700">{{ $work->difficulty->stars() }}</span>
                     </td>
                     <td class="whitespace-nowrap px-4 py-3">
-                        <div class="flex items-center gap-1.5">
-                            @if ($work->is_repertoire)
-                                <span title="Au répertoire"
-                                    class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-purple-100 text-purple-600">
-                                    <x-icon name="music" class="h-3.5 w-3.5" />
-                                </span>
-                            @endif
-                            @if ($work->hasPartition())
-                                <span title="Partition disponible"
-                                    class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                                    <x-icon name="folder" class="h-3.5 w-3.5" />
-                                </span>
-                            @endif
-                            @if (! $work->is_repertoire && ! $work->hasPartition())
-                                <span class="text-xs text-slate-400">—</span>
-                            @endif
-                        </div>
+                        <span class="text-sm text-slate-600">{{ implode(' · ', array_filter([$work->is_repertoire ? 'Au répertoire' : null, $work->hasPartition() ? 'Partition' : null])) ?: '—' }}</span>
                     </td>
+                    @if ($this->canManage())
                     <td class="whitespace-nowrap px-4 py-3 text-right">
-                        @if ($this->canManage())
                             <div class="flex items-center justify-end gap-1">
                                 <button type="button" wire:click="toggleRepertoire({{ $work->id }})"
                                     class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-purple-600"
@@ -180,8 +164,8 @@
                                 <x-row-actions edit="edit" :id="$work->id" remove="delete"
                                     :confirm="'Supprimer l\'œuvre « '.$work->title.' » ?'" />
                             </div>
-                        @endif
                     </td>
+                    @endif
                 </tr>
             @endforeach
         </x-data-table>

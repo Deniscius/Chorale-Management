@@ -2,7 +2,7 @@
 
 Les rythmes se configurent dans **Répétitions → Rythmes habituels**. La période d’application détermine les jours programmés ; un remplacement avec une date future conserve l’ancien rythme jusqu’à la veille.
 
-**Synchroniser les 45 prochains jours** crée les séances manquantes et vérifie les anciennes séances automatiques qui ont perdu leur rythme après sa suppression. Une séance intacte correspondant à un créneau actuel est rattachée à ce rythme. Une séance intacte devenue hors rythme est annulée, même si un rappel a été envoyé : les rappels déjà envoyés restent dans l’historique et les envois en attente vérifient le statut de la séance avant livraison.
+**Synchroniser les 45 prochains jours** crée les séances manquantes et vérifie les anciennes séances automatiques qui ont perdu leur rythme après sa suppression. Une séance intacte correspondant à un créneau actuel est rattachée à ce rythme. Une séance intacte devenue hors rythme est annulée, même si un rappel a été envoyé : les rappels déjà envoyés restent dans l’historique et les envois en attente vérifient le statut de la séance avant livraison. Les choristes déjà prévenus de cette séance reçoivent son annulation.
 
 Les répétitions passées, les séances spéciales, les modifications individuelles, les présences, les œuvres et les cahiers sont conservés. Les exceptions protégées restent à vérifier individuellement. Les annulations sont consultables avec le filtre de statut des répétitions.
 

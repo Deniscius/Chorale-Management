@@ -1,39 +1,91 @@
+@inject('chorale', 'App\Services\ChoraleIdentity')
+@php
+    $me = auth()->user();
+    $member = $personalNotebook['member'];
+    $firstName = $member?->first_name ?: \Illuminate\Support\Str::before(trim($me->name), ' ');
+    $next = $member ? $personalNotebook['timeline']->first() : null;
+    $canSing = $me->can('view-module', \App\Enums\UserRole::MODULE_LITURGIQUE);
+    // Accounts without a member file still see what the choir is preparing.
+    if (! $next && ! $member) {
+        $next = $prochainesRepetitions->take(1)->map(fn ($item) => ['title' => 'Répétition de la chorale', 'at' => $item->date->copy()->setTimeFromTimeString($item->starts_at ?: '00:00'), 'venue' => $item->venue])
+            ->concat($prochainesCelebrations->take(1)->map(fn ($item) => ['title' => $item->title, 'at' => $item->scheduled_at, 'venue' => $item->venue]))
+            ->concat($activitesRecentes->take(1)->map(fn ($item) => ['title' => $item->title, 'at' => $item->starts_at, 'venue' => $item->venue]))
+            ->sortBy('at')->first();
+    }
+@endphp
 <x-app-layout>
-    <x-page-header title="Tableau de bord" icon="home"
-        subtitle="Vue d'ensemble de l'activité de la chorale et de ses commissions.">
-        <x-slot name="actions">
-            <span class="text-sm text-slate-500">{{ now()->translatedFormat('l j F Y') }}</span>
-        </x-slot>
-    </x-page-header>
+    <x-slot name="title">Accueil</x-slot>
+    <div class="home-top">
+        <header class="home-welcome">
+            <div class="min-w-0">
+                <p class="text-sm text-slate-600">{{ \Illuminate\Support\Str::ucfirst(now()->translatedFormat('l j F Y')) }}</p>
+                <h1 class="page-title">Bonjour {{ $firstName }}</h1>
+            </div>
+        </header>
+        @if($cover = $chorale->coverUrl())
+            <img src="{{ $cover }}" alt="{{ $chorale->name() }}" class="home-cover">
+        @endif
+        <section class="next-event" aria-labelledby="next-event-title">
+            @if($next)
+                <p class="next-date" aria-hidden="true"><b>{{ $next['at']->day }}</b>{{ $next['at']->translatedFormat('M') }}</p>
+            @endif
+            <div class="next-text min-w-0">
+                @if($next)
+                    <p class="text-sm">{{ $member ? 'Votre prochain rendez-vous' : 'Prochain rendez-vous de la chorale' }}@if($next['at']->isToday()) · aujourd’hui @elseif($next['at']->isTomorrow()) · demain @endif</p>
+                    <h2 id="next-event-title">{{ $next['title'] }}</h2>
+                    <p class="mt-1 text-base">{{ \Illuminate\Support\Str::ucfirst($next['at']->translatedFormat('l j F')) }}@if($next['at']->format('H:i') !== '00:00') à {{ $next['at']->format('H:i') }}@endif</p>
+                    @if($next['venue'])<p class="text-base">{{ $next['venue'] }}</p>@endif
+                @else
+                    <h2 id="next-event-title">Aucun rendez-vous prévu</h2>
+                    <p class="mt-1 text-base">Les prochaines répétitions et célébrations s’afficheront ici.</p>
+                @endif
+            </div>
+            @if($member)
+                <a href="{{ route('personal-notebook.show') }}" wire:navigate class="btn btn-next">Ouvrir mon carnet</a>
+            @endif
+        </section>
+    </div>
+
+    <div class="home-columns">
+        @if($tasks->isNotEmpty())
+            <section aria-labelledby="home-tasks">
+                <h2 id="home-tasks" class="home-title">À faire</h2>
+                <ul class="home-list">
+                    @foreach($tasks as $task)
+                        <li><a href="{{ $task['url'] }}" wire:navigate><span>{{ $task['label'] }}</span><x-icon name="chevron-right" class="h-5 w-5 shrink-0" /></a></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+        @if($member && $personalNotebook['outstanding'] > 0)
+            <section aria-labelledby="home-dues">
+                <h2 id="home-dues" class="home-title">Ma cotisation</h2>
+                <ul class="home-list"><li><a href="{{ route('personal-notebook.show') }}" wire:navigate><span><strong>{{ number_format($personalNotebook['outstanding'], 0, ',', ' ') }} FCFA</strong> à régulariser</span><x-icon name="chevron-right" class="h-5 w-5 shrink-0" /></a></li></ul>
+            </section>
+        @endif
+        @if($canSing && $chantsAPreparer->isNotEmpty())
+            <section aria-labelledby="home-songs">
+                <h2 id="home-songs" class="home-title">Chants à préparer</h2>
+                <ul class="home-list">
+                    @foreach($chantsAPreparer as $song)
+                        <li><a href="{{ route('works.show', $song) }}" wire:navigate><span class="min-w-0"><strong class="block">{{ $song->title }}</strong>@if($song->composer)<span class="text-sm text-slate-600">{{ $song->composer }}</span>@endif</span><x-icon name="chevron-right" class="h-5 w-5 shrink-0" /></a></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+        @if($birthdays->isNotEmpty())
+            <section aria-labelledby="home-birthdays">
+                <h2 id="home-birthdays" class="home-title">Anniversaires de la semaine</h2>
+                <ul class="home-list">
+                    @foreach($birthdays as $person)
+                        <li><div><span class="flex min-w-0 items-center gap-3"><x-member-avatar :member="$person" /><span>{{ $person->full_name }}</span></span><span class="shrink-0 text-sm text-slate-600">{{ $person->birth_date->isBirthday() ? 'Aujourd’hui' : $person->birth_date->translatedFormat('j F') }}</span></div></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+    </div>
 
     <x-welcome-actions />
-
-    @if($personalNotebook['member'])
-        <section class="work-surface mb-6 overflow-hidden">
-            <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <p class="text-sm font-semibold text-choir-700">Mon carnet personnel</p>
-                    <h2 class="mt-1 text-lg font-bold text-slate-900">
-                        {{ $personalNotebook['timeline']->count() }} rendez-vous à venir
-                    </h2>
-                    <p class="mt-1 text-sm text-slate-600">
-                        @if($personalNotebook['timeline']->first())
-                            Prochain : {{ $personalNotebook['timeline']->first()['title'] }},
-                            {{ $personalNotebook['timeline']->first()['at']->diffForHumans() }}.
-                        @else
-                            Aucun rendez-vous prévu dans les prochains jours.
-                        @endif
-                        @if($personalNotebook['outstanding'] > 0)
-                            · {{ number_format($personalNotebook['outstanding'], 0, ',', ' ') }} FCFA à régulariser.
-                        @endif
-                    </p>
-                </div>
-                <a href="{{ route('personal-notebook.show') }}" wire:navigate class="btn btn-primary shrink-0">
-                    <x-icon name="calendar" class="h-4 w-4" /> Ouvrir mon carnet
-                </a>
-            </div>
-        </section>
-    @endif
 
     <details class="work-surface p-4">
         <summary class="help-control cursor-pointer rounded-lg px-2 py-3 text-lg font-semibold text-slate-900">Voir les détails de la chorale</summary>

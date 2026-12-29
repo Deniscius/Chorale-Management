@@ -36,7 +36,8 @@ final class EstablishTenant
             if ($request->user()) {
                 $tenant = Tenant::findOrFail($context->requireId());
                 $request->attributes->set('tenant', $tenant);
-                if ($request->user()->member && $request->user()->member->status !== MemberStatus::Actif) {
+                // A removed member keeps a link to their record, which no longer resolves.
+                if ($request->user()->member_id !== null && $request->user()->member?->status !== MemberStatus::Actif) {
                     auth()->logout();
                     $request->session()->invalidate();
                     $request->session()->regenerateToken();

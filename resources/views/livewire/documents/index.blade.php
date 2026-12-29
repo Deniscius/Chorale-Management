@@ -32,7 +32,7 @@
                 aria-selected="{{ $active ? 'true' : 'false' }}"
                 @class([
                     'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition',
-                    'border-slate-900 bg-slate-900 text-white' => $active,
+                    'border-choir-800 bg-choir-800 text-white' => $active,
                     'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900' => ! $active,
                 ])>
                 {{ $option->label() }}

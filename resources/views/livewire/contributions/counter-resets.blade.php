@@ -49,11 +49,11 @@
             @error('reason') <span class="text-red-600">{{ $message }}</span> @enderror
             @error('period') <span class="text-red-600">{{ $message }}</span> @enderror
         </label>
-        <button type="submit" wire:confirm="Confirmez-vous cette décision concernant les arriérés du choriste ?" class="rounded-lg bg-choir-700 px-4 py-2 text-sm font-semibold text-white">Confirmer la décision</button>
+        <button type="submit" wire:confirm="Confirmez-vous cette décision concernant les arriérés du choriste ?" class="btn btn-primary">Confirmer la décision</button>
     </form>
     <div class="overflow-x-auto rounded-xl border bg-white">
         <h2 class="px-4 py-3 font-semibold">Historique des nouveaux départs</h2>
-        <table class="table w-full text-left text-sm">
+        <table {{ \App\Support\CardTable::attributes(['Choriste', 'Date de départ', 'Motif', 'Autorisé par']) }} class="table table-cards w-full text-left text-sm">
             <thead class="bg-slate-50"><tr><th class="p-3">Choriste</th><th class="p-3">Date de départ</th><th class="p-3">Motif</th><th class="p-3">Autorisé par</th></tr></thead>
             <tbody>
                 @forelse($history as $item)

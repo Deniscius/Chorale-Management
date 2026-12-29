@@ -37,6 +37,7 @@ class Work extends Model
         'required_voices',
         'instrumentation',
         'is_repertoire',
+        'score_document_id',
         'pdf_path',
         'midi_path',
         'lyrics_path',
@@ -67,6 +68,12 @@ class Work extends Model
         return $this->belongsTo(LiturgicalSeason::class);
     }
 
+    /** The score kept in the private archives, with its own access rules. */
+    public function score(): BelongsTo
+    {
+        return $this->belongsTo(Document::class, 'score_document_id');
+    }
+
     public function performances(): BelongsToMany
     {
         return $this->belongsToMany(Performance::class)
@@ -85,6 +92,6 @@ class Work extends Model
 
     public function hasPartition(): bool
     {
-        return filled($this->pdf_path);
+        return $this->score_document_id !== null || filled($this->pdf_path);
     }
 }

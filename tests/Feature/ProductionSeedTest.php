@@ -13,6 +13,7 @@ use App\Models\Transaction;
 use App\Services\InstrumentIdentity;
 use App\Services\TenantRegistration;
 use App\Tenancy\TenantContext;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ProductionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -101,5 +102,15 @@ class ProductionSeedTest extends TestCase
         $this->assertSame($auditCount + 1, DB::table('audit_events')->count());
         $this->artisan('db:seed', ['--class' => ProductionSeeder::class, '--force' => true])->assertSuccessful();
         $this->assertSame($auditCount + 1, DB::table('audit_events')->count());
+    }
+
+    public function test_demo_data_fills_the_initial_space_when_tenancy_is_enabled(): void
+    {
+        config(['tenancy.enabled' => true]);
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame([1], DB::table('members')->distinct()->pluck('tenant_id')->map(fn ($id) => (int) $id)->all());
+        $this->assertTrue(Tenant::findOrFail(1)->hasAccess());
+        $this->assertNull(app(TenantContext::class)->id());
     }
 }

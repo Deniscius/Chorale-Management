@@ -47,6 +47,9 @@ class Chorale extends Component
     #[Validate('nullable|image|mimes:png,jpg,jpeg,webp|max:2048')]
     public $logo = null;
 
+    #[Validate('nullable|image|mimes:png,jpg,jpeg,webp|max:3072')]
+    public $cover = null;
+
     public function mount(ChoraleIdentity $identity): void
     {
         $this->authorizeManage();
@@ -75,7 +78,10 @@ class Chorale extends Component
             ChoraleIdentity::KEY_ADDRESS => $this->address,
             ChoraleIdentity::KEY_WEBSITE => $this->website,
         ], $this->logo);
-        $this->reset('logo');
+        if ($this->cover) {
+            app(ChoraleBranding::class)->saveCover($this->cover);
+        }
+        $this->reset('logo', 'cover');
 
         // Le logo et les informations viennent de changer : on réinitialise la
         // mémoire de requête pour que la coque affiche les nouvelles valeurs
@@ -97,6 +103,21 @@ class Chorale extends Component
         $identity->forget();
 
         $this->dispatch('toast', type: 'success', message: 'Logo supprimé.');
+    }
+
+    public function removeCover(ChoraleIdentity $identity): void
+    {
+        $this->authorizeManage();
+
+        app(ChoraleBranding::class)->removeCover();
+        $identity->forget();
+
+        $this->dispatch('toast', type: 'success', message: 'Photo du chœur supprimée.');
+    }
+
+    public function cancelCoverUpload(): void
+    {
+        $this->reset('cover');
     }
 
     /**

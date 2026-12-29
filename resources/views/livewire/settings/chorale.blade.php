@@ -52,9 +52,33 @@
             </div>
         </x-card>
 
+        <x-card title="Photo du chœur" subtitle="Affichée en haut de l’accueil, après connexion seulement. JPG, PNG ou WEBP — 3 Mo maximum." class="lg:col-span-1">
+            <div class="flex aspect-[2/1] items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-slate-50">
+                @if ($cover)
+                    <img src="{{ $cover->temporaryUrl() }}" alt="Aperçu de la photo du chœur" class="h-full w-full object-cover" />
+                @elseif ($coverUrl = app(\App\Services\ChoraleIdentity::class)->coverUrl())
+                    <img src="{{ $coverUrl }}" alt="Photo du chœur" class="h-full w-full object-cover" />
+                @else
+                    <x-icon name="image" class="h-10 w-10 text-slate-400" />
+                @endif
+            </div>
+            <label for="cover" class="btn btn-secondary mt-4 w-full cursor-pointer justify-center"><x-icon name="upload" class="h-4 w-4" />Choisir une photo
+                <input id="cover" type="file" wire:model="cover" data-shrink="1400" class="sr-only" accept="image/png,image/jpeg,image/webp" />
+            </label>
+            <p wire:loading wire:target="cover" class="mt-2 text-sm text-slate-500">Téléversement…</p>
+            <p class="mt-2 text-sm text-slate-600">Vérifiez que les personnes visibles, et les parents des mineurs, sont d’accord.</p>
+            <x-input-error :messages="$errors->get('cover')" class="mt-2" />
+            @if ($cover)
+                <button type="button" wire:click="cancelCoverUpload" class="btn btn-soft btn-sm mt-2">Annuler la sélection</button>
+                <p class="mt-2 text-sm text-slate-600">Choisissez « Enregistrer » pour la publier.</p>
+            @elseif (app(\App\Services\ChoraleIdentity::class)->coverUrl())
+                <x-confirm-action call="removeCover" title="Supprimer la photo du chœur" message="L’accueil affichera seulement le nom et le logo de la chorale." label="Supprimer la photo" icon="trash" trigger-class="btn btn-ghost btn-sm mt-2 text-red-700" button-class="btn bg-red-600 text-white hover:bg-red-700" />
+            @endif
+        </x-card>
+
         {{-- Informations --}}
         <x-card title="Coordonnées" subtitle="Ces informations apparaissent sur la page de connexion et dans la coque."
-            class="lg:col-span-2">
+            class="lg:col-span-2 lg:row-span-2">
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <x-input-label for="name" value="Nom de la chorale" />

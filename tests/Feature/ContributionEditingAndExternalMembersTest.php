@@ -48,7 +48,7 @@ final class ContributionEditingAndExternalMembersTest extends TestCase
     {
         $user = User::factory()->role(UserRole::Admin)->create();
         $member = Member::factory()->create(['status' => 'externe']);
-        $activity = Activity::factory()->create(['participation_fee_enabled' => true, 'participation_fee_amount' => 1000]);
+        $activity = Activity::factory()->create(['status' => 'planifiee', 'participation_fee_enabled' => true, 'participation_fee_amount' => 1000]);
         Livewire::actingAs($user)->test(Participants::class, ['activity' => $activity])
             ->assertSee($member->full_name)->set('selectedMemberIds', [(string) $member->id])->call('addSelected')->assertHasNoErrors();
         $this->assertDatabaseHas('activity_participants', ['activity_id' => $activity->id, 'member_id' => $member->id]);

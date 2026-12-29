@@ -98,7 +98,7 @@ final class ContributionSchedule
                                 );
                                 if ($entry->wasRecentlyCreated) {
                                     $created++;
-                                } elseif ($exemption && (float) $entry->paid_amount === 0 && (
+                                } elseif ($exemption && (float) $entry->paid_amount <= 0 && (
                                     $entry->exemption_id !== $exemption->id
                                     || (float) $entry->due_amount !== 0.0
                                     || $entry->status !== ContributionStatus::Exoneree

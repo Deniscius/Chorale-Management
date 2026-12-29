@@ -14,6 +14,7 @@ use App\Models\Performance;
 use App\Models\Rehearsal;
 use App\Models\Transaction;
 use App\Models\Work;
+use App\Services\HomeFeed;
 use App\Services\PersonalNotebook;
 use App\Tenancy\TenantContext;
 use Illuminate\Contracts\View\View;
@@ -36,7 +37,7 @@ class DashboardController extends Controller
         sort($modules);
 
         $overview = Cache::flexible(
-            app(TenantContext::class)->key('dashboard.overview.v3.'.hash('sha256', implode('|', $modules))),
+            app(TenantContext::class)->key('dashboard.overview.v4.'.hash('sha256', implode('|', $modules))),
             [30, 120],
             fn (): array => app(TenantContext::class)->run($tenantId, fn () => $this->overview($modules)),
         );
@@ -44,6 +45,10 @@ class DashboardController extends Controller
         // Ces données sont propres au compte connecté et ne doivent jamais
         // rejoindre le cache partagé du tableau de bord de la chorale.
         $overview['personalNotebook'] = app(PersonalNotebook::class)->for(auth()->user()->member, 4);
+
+        $feed = app(HomeFeed::class);
+        $overview['tasks'] = $feed->tasks(auth()->user(), (int) $overview['kpis']['courriers']);
+        $overview['birthdays'] = $feed->birthdays(auth()->user());
 
         return view('dashboard', $overview);
     }
@@ -94,6 +99,15 @@ class DashboardController extends Controller
                 ->orderBy('scheduled_at')
                 ->limit(5)
                 ->get() : collect(),
+            // Songs of the coming weeks, ready to learn.
+            'chantsAPreparer' => $liturgical ? Work::query()
+                ->select(['id', 'tenant_id', 'title', 'composer', 'key_signature'])
+                ->where(fn ($query) => $query
+                    ->whereHas('rehearsals', fn ($events) => $events->whereIn('status', $upcoming)
+                        ->whereBetween('date', [$now->toDateString(), $now->copy()->addDays(45)->toDateString()]))
+                    ->orWhereHas('performances', fn ($events) => $events->whereIn('status', $upcoming)
+                        ->whereBetween('scheduled_at', [$now, $now->copy()->addDays(45)])))
+                ->orderBy('title')->limit(5)->get() : collect(),
             'derniersCourriers' => $mail ? Correspondence::with('service:id,tenant_id,name')
                 ->select(['id', 'tenant_id', 'service_id', 'reference', 'subject', 'sender_name', 'correspondence_date', 'status'])
                 ->latest('correspondence_date')

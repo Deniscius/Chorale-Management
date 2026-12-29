@@ -51,7 +51,7 @@
             <div class="mt-1 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
                 <input id="documents-form-file" type="file" aria-describedby="documents-form-file-error" aria-invalid="{{ $errors->has('file') ? 'true' : 'false' }}" wire:model="file"
                     accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp"
-                    class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-slate-700" />
+                    class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-choir-800 file:px-3 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-slate-700" />
 
                 <p class="mt-2 text-xs text-slate-500">
                     PDF, Word, Excel, PowerPoint, texte ou image — 10 Mo maximum.

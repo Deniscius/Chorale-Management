@@ -39,7 +39,7 @@ final class DashboardController extends Controller
         $filters = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'status' => ['nullable', Rule::in(['trial', 'free', 'paid', 'expired', 'suspended'])]]);
         $query = Tenant::whereIn('id', $this->customerSpaces()->select('tenants.id'));
         if (filled($filters['q'] ?? null)) {
-            $query->where('name', 'like', '%'.$filters['q'].'%');
+            $query->whereLike('name', '%'.$filters['q'].'%');
         }
         switch ($filters['status'] ?? '') {
             case 'suspended': $query->whereNotNull('suspended_at');

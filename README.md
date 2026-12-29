@@ -1,16 +1,21 @@
-> Base Neon avec application sur Render : [audit et procédure de migration sans perte](docs/MIGRATION-NEON.md). Aucune bascule automatique.
-
-> Migration PostgreSQL, démarrage sur une base neuve et règles comptables : [guide détaillé](docs/POSTGRESQL.md).
-
 # Gestion Chorale
 
-Application interne de gestion pour une chorale paroissiale. Elle centralise les
-choristes, le répertoire liturgique, les répétitions et célébrations, l'inventaire
-des instruments, le courrier, les activités et la comptabilité — avec un contrôle
-d'accès par rôle (RBAC) et une interface entièrement en français.
+> **Documentation** : [toute la documentation](docs/README.md) ·
+> [guide d'utilisation](docs/GUIDE-UTILISATEUR.md) ·
+> [mettre une version en ligne](docs/MISE-EN-LIGNE.md)
 
-> Application privée : l'inscription publique est désactivée. Les comptes sont
-> créés par un administrateur depuis le module **Utilisateurs**.
+Plateforme de gestion pour chorales paroissiales. Chaque chorale dispose d'un
+espace isolé qui centralise ses choristes, son répertoire liturgique, ses
+répétitions et célébrations, ses présences, ses instruments, son courrier, ses
+activités et sa comptabilité — avec un contrôle d'accès par rôle (RBAC) et une
+interface entièrement en français.
+
+> Un responsable crée l'espace de sa chorale sur `/creer-un-espace` (si
+> `TENANT_REGISTRATION_ENABLED=true`) : essai de 72 heures, puis abonnement
+> mensuel. Les comptes sont ensuite créés par l'administrateur de la chorale, ou
+> demandés depuis l'adresse de la chorale (`/c/{slug}/inscription`).
+> Voir [les espaces clients](docs/TENANCY.md), [l'abonnement](docs/ABONNEMENT-MENSUEL.md)
+> et [le portail propriétaire](docs/PLATFORM.md).
 
 ---
 
@@ -35,11 +40,12 @@ d'accès par rôle (RBAC) et une interface entièrement en français.
 | Élément | Version / choix |
 | --- | --- |
 | Framework | Laravel 12 |
-| Langage | PHP 8.2 |
+| Langage | PHP 8.2 ou plus (8.4 dans l'image de production) |
 | Composants d'interface | Livewire 4 (pages entières et formulaires) |
 | Styles | Tailwind CSS 3 (design system centralisé) |
 | Authentification | Laravel Breeze (sessions) |
-| Base de données | PostgreSQL par défaut, SQLite pour les tests rapides |
+| Base de données | PostgreSQL (Neon en production), SQLite pour les tests rapides |
+| Hébergement | Render, image Docker (`Dockerfile`, `render.yaml`) |
 | File d'attente / cache / sessions | `database` (aucun service externe requis) |
 
 Aucune dépendance JavaScript lourde : Alpine.js est fourni par Livewire pour les
@@ -51,13 +57,15 @@ interactions de la coque (menus, notifications, fenêtres modales).
 
 | Module | Écrans | Contenu |
 | --- | --- | --- |
-| **Choristes** | `/membres` | Fiches choristes, voix, statuts, rattachement à une chorale, comptes associés |
-| **Commission liturgique** | `/oeuvres`, `/repetitions`, `/celebrations`, `/temps-liturgiques`, `/rappels` | Répertoire, programme des répétitions (compte rendu assisté), célébrations et concerts, années liturgiques, journal des rappels |
-| **Commission des instruments** | `/instruments`, `/instruments/mouvements`, `/instruments/maintenance`, `/instruments/ensembles` | Inventaire, prêts et mouvements, maintenance, ensembles instrumentaux |
-| **Secrétariat** | `/courriers`, `/activites` | Courrier entrant/sortant, suivi de traitement, activités et participants |
-| **Comptabilité** | `/transactions`, `/budgets`, `/cotisations`, `/dons` | Recettes et dépenses, budgets annuels, cotisations des choristes, dons |
-| **Administration** | `/utilisateurs` | Comptes d'accès et rôles (réservé à l'administrateur) |
-| **Pilotage** | `/dashboard` | Indicateurs consolidés et échéances à venir |
+| **Choristes** | `/membres`, `/choristes/accueil-et-suivi` | Fiches choristes, voix, statuts, rattachement à une chorale, comptes associés, accueil et suivi |
+| **Commissions** | `/commissions`, `/documents` | Équipes, responsables et délégations, archives documentaires, bilans d'activités |
+| **Commission liturgique** | `/oeuvres`, `/repetitions`, `/celebrations`, `/temps-liturgiques`, `/mon-pupitre`, `/rappels` | Répertoire, programme et rythmes des répétitions (compte rendu assisté), espace par pupitre, célébrations et concerts, années liturgiques, journal des rappels |
+| **Commission des instruments** | `/instruments`, `/instruments/mouvements`, `/instruments/maintenance`, `/instruments/ensembles`, `/instruments/articles` | Inventaire, étiquettes, prêts et mouvements, maintenance, ensembles instrumentaux |
+| **Secrétariat** | `/courriers`, `/activites`, `/secretariat/presences`, `/messages` | Courrier entrant/sortant, suivi de traitement, activités et participants, fiches de présence, messages groupés |
+| **Comptabilité** | `/transactions`, `/budgets`, `/cotisations`, `/dons`, `/comptabilite/*` | Recettes et dépenses, budgets annuels, cotisations des choristes, dons, comptes d'opération, avances des choristes, synthèse |
+| **Administration** | `/utilisateurs`, `/parametres/*`, `/administration/journal` | Comptes d'accès et rôles, identité de la chorale, en-têtes, années, types de contribution, journal (réservé à l'administrateur) |
+| **Pilotage** | `/dashboard`, `/rapports`, `/mon-carnet` | Indicateurs consolidés, centre de rapports, carnet personnel |
+| **Plateforme** | `/plateforme` | Portail du propriétaire, séparé des chorales et protégé par double authentification |
 
 Chaque écran de liste propose la recherche, des filtres, la pagination en français
 et les actions adaptées aux droits de l'utilisateur.
@@ -90,14 +98,20 @@ Le contrôle d'accès repose sur trois mécanismes complémentaires :
 | Rôle | Choristes | Liturgique | Instruments | Courriers | Activités | Comptabilité | Utilisateurs |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Administrateur | É | É | É | É | É | É | É |
-| Directeur de la chorale | É | É | É | É | É | É | — |
+| Présidente ou responsable de la chorale | É | É | É | É | É | É | — |
 | Commission liturgique | L | É | L | — | L | — | — |
 | Commission des instruments | L | — | É | — | L | — | — |
 | Commission Vie culturelle | L | — | — | L | É | — | — |
-| Commission Suivi et Formation | L | É | — | — | L | — | — |
+| Commission Suivi et Formation | L | — | — | — | L | — | — |
 | Trésorier | L | — | — | L | L | É | — |
 | Secrétaire | É | L | — | É | L | — | — |
 | Choriste | L | L | — | — | L | — | — |
+
+Cette matrice décrit les droits du rôle seul. L'affectation à une commission active
+ajoute la lecture du module associé, et sa responsabilité ou son association y
+ajoute l'écriture : voir [profils et accès](docs/PROFILS-ET-ACCES.md) et
+[délégations](docs/STOCKAGE-ET-DELEGATIONS.md). Les présences suivent leurs propres
+règles (`view-attendance`, `manage-attendance`, `finalize-attendance`).
 
 Les droits d'écriture sont toujours inclus dans les droits de lecture : un rôle ne
 peut jamais modifier un module qu'il ne peut pas consulter (vérifié par un test).
@@ -110,7 +124,7 @@ peut jamais modifier un module qu'il ne peut pas consulter (vérifié par un tes
 
 - PHP **8.2+** avec les extensions `pdo_pgsql` (ou `pdo_sqlite`), `mbstring`, `openssl`
 - Composer 2
-- Node.js **18+** et npm
+- Node.js **22** et npm (version utilisée pour l'image de production)
 
 ### Mise en route
 
@@ -138,13 +152,15 @@ L'application est disponible sur <http://127.0.0.1:8000>.
 
 ### Données de démonstration
 
-Le seeder crée deux chorales, une soixantaine de choristes, un répertoire
+Le seeder remplit l'espace initial, dont l'accès est gratuit : deux chorales, une soixantaine de choristes, un répertoire
 liturgique, des répétitions, des instruments, du courrier, des activités et un
 exercice comptable complet.
 
 ```bash
-php artisan migrate:fresh --seed   # réinitialisation complète
+php artisan migrate:fresh --seed   # efface TOUTE la base, puis la remplit
 ```
+
+Les données de démonstration sont refusées quand `APP_ENV=production`.
 
 ---
 
@@ -155,7 +171,7 @@ Mot de passe commun : **`password`**
 | Adresse | Rôle |
 | --- | --- |
 | `admin@chorale.ci` | Administrateur |
-| `directeur@chorale.ci` | Directeur de la chorale |
+| `directeur@chorale.ci` | Présidente ou responsable de la chorale |
 | `liturgique@chorale.ci` | Commission liturgique |
 | `instruments@chorale.ci` | Commission des instruments |
 | `tresorerie@chorale.ci` | Trésorier |
@@ -180,7 +196,10 @@ app/
 │   └── Concerns/            InteractsWithModule (helpers d'autorisation)
 ├── Models/                  Modèles Eloquent
 ├── Providers/               Gates, garde-fous Eloquent
-└── Support/                 Utilitaires (formatage monétaire, etc.)
+├── Observers/               Journal des modifications
+├── Services/                Règles métier (cotisations, rappels, accès…)
+├── Support/                 Utilitaires (formatage monétaire, etc.)
+└── Tenancy/                 Isolation des chorales
 
 resources/
 ├── css/app.css              Design system (classes composants)
@@ -191,8 +210,12 @@ resources/
 
 tests/
 ├── Concerns/                Outils d'analyse (compteur de requêtes SQL)
-└── Feature/
-    └── Analysis/            Audit automatisé (performance, intégrité, RBAC)
+├── Feature/                 Règles métier et écrans
+│   └── Analysis/            Audit automatisé (performance, intégrité, RBAC)
+├── Unit/                    Configuration et services isolés
+├── browser/                 Parcours dans un vrai navigateur (Playwright, axe)
+├── deployment/              Contrôles de l'outil de migration
+└── js/                      Modules JavaScript
 ```
 
 ---
@@ -293,7 +316,7 @@ DB_BUSY_TIMEOUT=5000      # attente au lieu d'une erreur « database is locked �
 DB_SYNCHRONOUS=normal     # bon compromis durabilité / performance
 ```
 
-Pour un déploiement multi-utilisateurs, préférer MySQL ou PostgreSQL.
+Pour un déploiement multi-utilisateurs, utiliser PostgreSQL.
 
 ### 9. Mesurer avant d'optimiser
 
@@ -310,7 +333,9 @@ php artisan test --filter=QueryBudgetTest
 
 Chaque matin, le planificateur envoie aux choristes **actifs** un rappel pour la
 répétition ayant lieu dans *N* jours : date, horaire, lieu et programme
-d'œuvres. Le message part par e-mail et, si le canal est activé, par SMS.
+d'œuvres. Le message part dans l'application, par e-mail et, si le canal est activé,
+par SMS. Si la répétition est ensuite annulée, les personnes déjà prévenues
+reçoivent l'annulation ; si elle est rétablie, elles en sont aussi informées.
 
 ```bash
 php artisan chorale:send-reminders                 # envoi réel
@@ -318,6 +343,11 @@ php artisan chorale:send-reminders --dry-run       # simulation, rien n'est envo
 php artisan chorale:send-reminders --rehearsal=12  # cibler une répétition
 php artisan schedule:list                          # vérifier la planification
 ```
+
+Sans planificateur sur l'hébergement (Render gratuit), le workflow GitHub
+`reminders.yml` appelle `/internal/reminders/run`, qui synchronise les abonnements,
+les cotisations et les répétitions avant d'envoyer les rappels. Il passe trois fois
+par jour, vers 8 h, 12 h et 17 h.
 
 **Garanties**
 
@@ -369,7 +399,16 @@ l'enregistre.
 ```bash
 php artisan test                       # suite complète
 php artisan test --filter=Analysis     # audit applicatif uniquement
+npm run test:ui                        # modules JavaScript
 ```
+
+Les parcours navigateur (`npm run test:accessibility`, `test:material`,
+`test:profiles`, `test:documents`, `test:mobile`, `test:design`, `test:reports`)
+utilisent un jeu de données local : voir
+[leur préparation](docs/ACCESSIBILITE.md#tests-reproductibles-dans-un-environnement-local-isolé).
+
+GitHub relance les tests sur SQLite et PostgreSQL, les parcours navigateur et
+l'image de production à chaque demande de fusion.
 
 ### Couverture de l'audit (`tests/Feature/Analysis/`)
 
@@ -398,6 +437,10 @@ les requêtes, identifier les motifs répétés et détecter les signatures N+1.
 ---
 
 ## Déploiement en production
+
+Le site actuel est hébergé sur Render : suivre
+[Mettre une version en ligne](docs/MISE-EN-LIGNE.md). Les étapes ci-dessous
+concernent un serveur classique.
 
 ### 1. Configuration
 
@@ -508,7 +551,3 @@ php artisan queue:work --tries=3 --timeout=90
 ## Licence
 
 Projet interne. Tous droits réservés à la chorale.
-
-Les corrections de l’audit et les étapes de déploiement sont décrites dans [docs/AUDIT-CORRECTIONS.md](docs/AUDIT-CORRECTIONS.md).
-
-- [Visibilité des documents importés](docs/VISIBILITE-DOCUMENTS.md)

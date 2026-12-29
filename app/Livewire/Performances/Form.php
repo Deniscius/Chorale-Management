@@ -42,10 +42,10 @@ class Form extends Component
     #[Validate]
     public string $status = 'planifiee';
 
-    #[Validate('nullable|numeric|min:0')]
+    #[Validate('nullable|numeric|min:0|max:999999999999')]
     public ?string $budget = null;
 
-    #[Validate('nullable|numeric|min:0')]
+    #[Validate('nullable|numeric|min:0|max:999999999999')]
     public ?string $revenue = null;
 
     /**

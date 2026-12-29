@@ -33,13 +33,13 @@
         </label>
         <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" wire:model="is_active"> Disponible à la sélection</label>
         <div class="flex gap-3">
-            <button class="rounded-lg bg-choir-700 px-4 py-2 text-sm font-semibold text-white">Enregistrer</button>
+            <button class="btn btn-primary">Enregistrer</button>
             @if($editingId)<button type="button" wire:click="resetForm" class="rounded-lg border px-4 py-2 text-sm">Annuler</button>@endif
         </div>
     </form>
 
     <div class="overflow-x-auto rounded-xl border bg-white">
-        <table class="table w-full text-left text-sm">
+        <table {{ \App\Support\CardTable::attributes(['Année', 'Type', 'Période', 'Thème', 'État', '']) }} class="table table-cards w-full text-left text-sm">
             <thead class="bg-slate-50"><tr><th class="p-3">Année</th><th class="p-3">Type</th><th class="p-3">Période</th><th class="p-3">Thème</th><th class="p-3">État</th><th class="p-3"></th></tr></thead>
             <tbody>
                 @foreach($years as $year)

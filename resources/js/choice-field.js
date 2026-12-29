@@ -33,12 +33,14 @@ export function choiceField() {
             this.label = native.getAttribute('aria-label') || [...native.labels].map(label => label.textContent.trim()).join(' ') || native.name || 'Choisir une option';
             this.description = native.getAttribute('aria-describedby') || '';
             this.invalid = native.getAttribute('aria-invalid') === 'true';
-            this.placeholder = native.getAttribute('data-placeholder') || 'Rechercher ou choisir…';
+            this.placeholder = native.getAttribute('data-placeholder') || this.emptyText || 'Rechercher ou choisir…';
             this.value = native.value;
             if (native.validity.valid) this.validationMessage = '';
             if (!this.open) this.query = this.selectedText;
             if (this.disabled || !this.enhanced) this.close();
         },
+        // « Tous les types » tells more than a generic prompt; a bare dash does not.
+        get emptyText() { return this.options.find(option => option.value === '' && /\p{L}/u.test(option.text))?.text || ''; },
         get selectedText() { return this.options.find(option => option.value === this.value && option.value !== '')?.text || ''; },
         get matches() {
             if (!this.enhanced || !this.open) return [];

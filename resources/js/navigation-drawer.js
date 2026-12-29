@@ -62,11 +62,15 @@ export function navigationDrawer(browser = window) {
             if (this.desktop || !this.sidebar || event.key !== 'Tab') return;
             const fields = [
                 ...this.$refs.navigation.querySelectorAll(
-                    'a[href], button:not([disabled]), [tabindex="0"]',
+                    'a[href], summary, button:not([disabled]), [tabindex="0"]',
                 ),
             ].filter(
                 (field) =>
-                    field.getClientRects().length && !field.closest('[inert]'),
+                    field.getClientRects().length &&
+                    !field.closest('[inert]') &&
+                    // Links of a folded group keep a box in Chromium but cannot take focus.
+                    (field.tagName === 'SUMMARY' ||
+                        !field.closest('details:not([open])')),
             );
             const first = fields[0],
                 last = fields.at(-1);

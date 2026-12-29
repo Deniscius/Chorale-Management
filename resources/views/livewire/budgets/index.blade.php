@@ -75,7 +75,7 @@
     <div class="mt-4">
         <x-data-table id="resultats" :headers="[
             ['label' => 'Exercice'],
-            ['label' => 'Poste'],
+            ['label' => 'Poste', 'primary' => true],
             ['label' => 'Alloué', 'align' => 'text-right'],
             ['label' => 'Engagé', 'align' => 'text-right'],
             ['label' => 'Réalisé', 'align' => 'text-right'],

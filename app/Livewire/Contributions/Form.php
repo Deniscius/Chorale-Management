@@ -40,10 +40,10 @@ class Form extends Component
     #[Validate]
     public string $month = '1';
 
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999999999999')]
     public ?string $due_amount = null;
 
-    #[Validate('nullable|numeric|min:0|lte:due_amount')]
+    #[Validate('nullable|numeric|min:0|max:999999999999|lte:due_amount')]
     public ?string $paid_amount = null;
 
     #[Validate('nullable|date')]

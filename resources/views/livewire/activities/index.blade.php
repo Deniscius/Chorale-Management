@@ -1,4 +1,5 @@
 <div>
+    <x-validation-summary />
     <x-page-header title="Activités de la chorale" icon="chart"
         :subtitle="'Répétitions, concerts, sorties et actions — '.$this->stats['total'].' activité(s) enregistrée(s).'">
         <x-slot name="actions">
@@ -92,7 +93,7 @@
     <div class="mt-4">
         <x-data-table id="resultats" :headers="[
             ['label' => 'Date'],
-            ['label' => 'Activité'],
+            ['label' => 'Activité', 'primary' => true],
             ['label' => 'Type'],
             ['label' => 'Lieu'],
             ['label' => 'Commission'],

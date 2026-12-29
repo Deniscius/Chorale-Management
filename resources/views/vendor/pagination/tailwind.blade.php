@@ -73,7 +73,7 @@
                     @foreach ($element as $page => $url)
                         @if ($page == $paginator->currentPage())
                             <span aria-current="page"
-                                class="flex h-8 min-w-8 items-center justify-center rounded-lg bg-slate-900 px-2 text-xs font-semibold text-white">
+                                class="flex h-8 min-w-8 items-center justify-center rounded-lg bg-choir-800 px-2 text-xs font-semibold text-white">
                                 {{ $page }}
                             </span>
                         @else

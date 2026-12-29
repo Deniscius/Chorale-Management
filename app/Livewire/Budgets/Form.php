@@ -30,13 +30,13 @@ class Form extends Component
     #[Validate('nullable|exists:choirs,id')]
     public ?string $choir_id = null;
 
-    #[Validate('nullable|numeric|min:0')]
+    #[Validate('nullable|numeric|min:0|max:999999999999')]
     public ?string $allocated_amount = null;
 
-    #[Validate('nullable|numeric|min:0')]
+    #[Validate('nullable|numeric|min:0|max:999999999999')]
     public ?string $committed_amount = null;
 
-    #[Validate('nullable|numeric|min:0')]
+    #[Validate('nullable|numeric|min:0|max:999999999999')]
     public ?string $opening_realized_amount = null;
 
     #[Validate('nullable|string|max:2000')]

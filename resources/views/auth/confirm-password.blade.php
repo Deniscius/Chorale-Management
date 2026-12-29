@@ -21,7 +21,7 @@
         </div>
 
         <div class="flex justify-end">
-            <x-primary-button class="bg-slate-900 hover:bg-slate-700 focus:bg-slate-700">
+            <x-primary-button>
                 Confirmer
             </x-primary-button>
         </div>

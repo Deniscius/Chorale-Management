@@ -230,7 +230,7 @@ final class MemberExpensesTest extends TestCase
     {
         $user = $this->treasurer();
         $activity = Activity::factory()->create([
-            'participation_fee_enabled' => true, 'participation_fee_amount' => 5000,
+            'status' => 'planifiee', 'participation_fee_enabled' => true, 'participation_fee_amount' => 5000,
         ]);
         $member = Member::factory()->active()->create();
         app(ActivityParticipationFee::class)->createFor($activity, [$member->id]);

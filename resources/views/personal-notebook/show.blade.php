@@ -9,7 +9,7 @@
     </x-page-header>
 
     @if(!$member)
-        <x-alert type="warning" title="Profil de choriste à compléter">
+        <x-alert tone="warning" title="Profil de choriste à compléter">
             Votre compte n’est pas encore rattaché à une fiche de choriste. Complétez vos informations personnelles pour activer votre carnet.
         </x-alert>
     @else
@@ -23,9 +23,9 @@
                     @endif
                 </div>
                 <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium text-amber-300">Carnet personnel de {{ $member->first_name }}</p>
+                    <p class="text-sm font-medium text-choir-100">Carnet personnel de {{ $member->first_name }}</p>
                     <h2 class="mt-1 text-2xl font-bold">{{ $member->full_name }}</h2>
-                    <p class="mt-2 text-sm text-slate-300">
+                    <p class="mt-2 text-sm text-choir-100">
                         {{ $member->voice?->label() ?? 'Pupitre non renseigné' }}
                         @if($member->part) · {{ $member->part }} @endif
                         @if($member->joined_on) · Choriste depuis le {{ $member->joined_on->format('d/m/Y') }} @endif
@@ -33,7 +33,7 @@
                 </div>
                 <div class="rounded-xl bg-white/10 px-5 py-3 text-center backdrop-blur">
                     <p class="text-3xl font-bold">{{ $timeline->count() }}</p>
-                    <p class="text-xs text-slate-300">rendez-vous dans les {{ $notebookDays }} prochains jours</p>
+                    <p class="text-xs text-choir-100">rendez-vous dans les {{ $notebookDays }} prochains jours</p>
                 </div>
             </div>
         </section>

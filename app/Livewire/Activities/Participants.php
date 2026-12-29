@@ -154,7 +154,11 @@ class Participants extends Component
     {
         $this->authorizeManage();
 
-        DB::transaction(fn () => $this->lockedActivity()->participants()->detach($memberId), 3);
+        DB::transaction(function () use ($memberId): void {
+            $activity = $this->lockedActivity();
+            $activity->participants()->detach($memberId);
+            app(ActivityParticipationFee::class)->reconcile($activity);
+        }, 3);
 
         $this->dispatch('toast', type: 'success', message: 'Participant retiré.');
     }

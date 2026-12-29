@@ -42,3 +42,20 @@ Les tests de régression attendent désormais les comportements corrigés, contr
 La recette visuelle doit couvrir bureau, petites largeurs et clavier virtuel sur appareils réels. La protection contre la perte de saisie couvre les boutons de fermeture, Échap et la fermeture de page ; une sauvegarde réussie referme sans confirmation supplémentaire.
 
 Une désactivation globale et une annulation de répétition bloquent aussi les jobs déjà en file. Les erreurs de transport dont le résultat est incertain passent « À vérifier » ; les refus explicites (SMS refusé ou HTTP 4xx) passent en échec et restent reprenables. Une erreur SQL après acceptation par le fournisseur ne déclenche pas de nouvel envoi automatique.
+
+## Audit fonctionnel du 29 décembre 2026
+
+Chaque règle ci-dessous est protégée par `tests/Feature/FunctionalAuditTest.php`.
+
+- **Cotisations** : une exonération couvre aussi les mois créés après coup ; un mois n'est exigible qu'une fois terminé, même en saisie manuelle ; le « nouveau départ » vaut partout (tableau de bord, carnet, rappels) ; toute échéance porte une période.
+- **Participations aux activités** : les montants impayés suivent l'activité (retrait d'un participant, annulation, nouveau montant ou nouvelle date). Un paiement, une exonération ou un montant ajusté à la main n'est jamais modifié.
+- **Accès** : suspendre ou retirer un choriste ferme son accès. Seul un administrateur peut le faire pour un responsable, et un administrateur actif doit toujours rester. Une fiche retirée se rétablit avec le filtre « Fiches retirées ».
+- **Rappels** : un seul message hebdomadaire de cotisation par choriste ; aucun rappel aux personnes suspendues ou retirées ; une répétition déplacée après son rappel est annoncée de nouveau.
+- **Répétitions** : `rehearsals.rhythm_date` garde la date d'origine, donc une séance déplacée n'est pas recréée. Supprimer une séance à venir du rythme l'annule. Une séance avec fiche de présence ne se supprime pas, et une fiche ne se finalise pas avant l'événement.
+- **Instruments** : un instrument encore prêté ne se supprime pas.
+- **Écrans** : une action refusée affiche une courte explication au lieu d'une page d'erreur.
+- **Annulation d'une répétition** : les choristes déjà prévenus, et eux seuls, reçoivent l'annulation par les mêmes canaux, puis un message de maintien si elle est rétablie. Tout est consigné dans le journal des rappels (`reminders.kind`). Une répétition déjà annoncée s'annule au lieu de disparaître.
+- **Courriers confidentiels** : leur objet n'apparaît dans aucun e-mail, aucune notification ni aucun rappel.
+- **Limites de tentatives** : propres à chaque visiteur derrière Render grâce à `CLIENT_IP_HEADER`.
+
+Ces trois règles sont protégées par `RehearsalCancellationNoticeTest`, `CorrespondenceEmailNotificationTest` et `DeploymentProxyTest`.

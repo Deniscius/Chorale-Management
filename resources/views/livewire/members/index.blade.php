@@ -28,7 +28,7 @@
     </div>
 
     {{-- Filtres --}}
-    <div class="work-surface mt-6 p-4">
+    <x-filter-bar class="mt-6">
         <div class="grid gap-3 md:grid-cols-4">
             <div class="md:col-span-2">
                 <label for="search" class="sr-only">Rechercher</label>
@@ -61,6 +61,9 @@
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
+                    @if ($this->canManage())
+                        <option value="{{ $this::REMOVED }}">Fiches retirées</option>
+                    @endif
                 </x-choice>
             </div>
         </div>
@@ -74,38 +77,33 @@
                 </button>
             </div>
         @endif
-    </div>
+    </x-filter-bar>
 
     {{-- Liste --}}
-    <div class="work-surface mt-4 overflow-hidden">
-        <div class="overflow-x-auto">
-            <table id="resultats" class="table min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
-                    <tr>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Choriste</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Voix / pupitre</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Rôle</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Contact</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Statut</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Adhésion</th>
-                        @if ($this->canManage())
-                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Actions</th>
-                        @endif
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
+    <div class="mt-4">
+        <x-data-table id="resultats" :headers="[
+            ['label' => 'Choriste'],
+            ['label' => 'Voix / pupitre'],
+            ['label' => 'Rôle'],
+            ['label' => 'Contact'],
+            ['label' => 'Statut'],
+            ['label' => 'Adhésion', 'class' => 'wide-only'],
+            ...($this->canManage() ? [['label' => 'Actions', 'align' => 'text-right']] : []),
+        ]">
                     @forelse ($this->members as $member)
                         <tr wire:key="member-{{ $member->id }}" class="transition hover:bg-slate-50">
                             <td class="whitespace-nowrap px-4 py-3">
                                 <div class="flex items-center gap-3">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
-                                        {{ $member->initials }}
-                                    </span>
+                                    <x-member-avatar :member="$member" />
                                     <div>
+                                        @if ($member->trashed())
+                                            <p class="text-sm font-semibold text-slate-900">{{ $member->full_name }}</p>
+                                        @else
                                         <a href="{{ route('members.show', $member) }}" wire:navigate
-                                            class="text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-blue-700 hover:decoration-blue-400">
+                                            class="text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-choir-700 hover:decoration-choir-400">
                                             {{ $member->full_name }}
                                         </a>
+                                        @endif
                                         @if ($member->choir)
                                             <p class="text-xs text-slate-500">{{ $member->choir->name }}</p>
                                         @endif
@@ -145,25 +143,28 @@
                             <td class="whitespace-nowrap px-4 py-3">
                                 <x-enum-badge :enum="$member->status" />
                             </td>
-                            <td class="whitespace-nowrap px-4 py-3 text-sm text-slate-600">
+                            <td class="wide-only whitespace-nowrap px-4 py-3 text-sm text-slate-600">
                                 {{ $member->joined_on?->format('d/m/Y') ?? '—' }}
                             </td>
                             @if ($this->canManage())
                                 <td class="whitespace-nowrap px-4 py-3 text-right">
                                     <div class="flex items-center justify-end gap-1">
+                                        @if ($member->trashed())
+                                            <button type="button" wire:click="restore({{ $member->id }})" class="btn btn-soft btn-sm">Rétablir la fiche</button>
+                                        @else
                                         @can('manage-users')
                                             <button type="button" wire:click="manageAccess({{ $member->id }})"
                                                 class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
                                                 title="{{ $member->hasAccount() ? "Modifier le rôle" : "Attribuer un rôle" }}">
-                                                <x-icon name="lock" class="h-4 w-4" />
+                                                <x-icon name="lock" class="h-4 w-4" /><span class="action-text">Accès</span>
                                             </button>
                                         @endcan
                                         <button type="button" wire:click="edit({{ $member->id }})"
                                             class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-                                            title="Modifier">
+                                            title="Modifier" aria-label="Modifier">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-                                            </svg>
+                                            </svg><span class="action-text">Modifier</span>
                                         </button>
                                         @if ($member->status->value === 'inactif')
                                             <x-confirm-action :call="'unban('.$member->id.')'" title="Réautoriser ce choriste" :message="'Réautoriser '.$member->full_name.' à accéder à la chorale ?'" label="Réautoriser" trigger-class="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50" />
@@ -171,8 +172,9 @@
                                             <x-confirm-action :call="'ban('.$member->id.')'" title="Bannir ce choriste" :message="'Le compte de '.$member->full_name.' ne pourra plus accéder à la chorale. Sa fiche et son historique restent conservés.'" label="Bannir" trigger-class="rounded-lg p-2 text-amber-700 transition hover:bg-amber-50" button-class="btn bg-amber-600 text-white hover:bg-amber-700" />
                                         @endif
                                         <x-confirm-action :call="'delete('.$member->id.')'" title="Supprimer le choriste"
-                                            :message="'Retirer '.$member->full_name.' de la liste des choristes ?'" label="Supprimer" icon="trash" icon-only
+                                            :message="'Retirer '.$member->full_name.' de la liste des choristes ? Son accès sera fermé, mais la fiche pourra être rétablie.'" label="Supprimer" icon="trash" icon-only
                                             trigger-class="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600" button-class="btn bg-red-600 text-white hover:bg-red-700" />
+                                        @endif
                                     </div>
                                 </td>
                             @endif
@@ -185,9 +187,7 @@
                             </td>
                         </tr>
                     @endforelse
-                </tbody>
-            </table>
-        </div>
+        </x-data-table>
     </div>
 
     <div class="mt-4">

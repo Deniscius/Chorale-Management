@@ -67,6 +67,11 @@ const waitForFocus = async (locator) => {
         element,
     );
 };
+// Links inside a folded group cannot take focus.
+const lastMenuItem = () =>
+    page
+        .locator('#sidebar summary, #sidebar details[open] a')
+        .last();
 const audit = async (name) => {
     await page.waitForLoadState('networkidle');
     // Audit the settled page, after Livewire's transient navigation indicator.
@@ -237,12 +242,9 @@ try {
                 true,
             );
             await page.keyboard.press('Shift+Tab');
-            await waitForFocus(page.locator('#sidebar a').last());
+            await waitForFocus(lastMenuItem());
             assert.equal(
-                await page
-                    .locator('#sidebar a')
-                    .last()
-                    .evaluate((el) => el === document.activeElement),
+                await lastMenuItem().evaluate((el) => el === document.activeElement),
                 true,
             );
             await page.keyboard.press('Tab');

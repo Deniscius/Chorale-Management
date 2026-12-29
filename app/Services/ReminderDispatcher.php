@@ -5,18 +5,25 @@ namespace App\Services;
 use App\Enums\EventStatus;
 use App\Enums\MemberStatus;
 use App\Enums\ReminderChannel;
+use App\Enums\ReminderKind;
 use App\Enums\ReminderStatus;
 use App\Jobs\SendReminder;
+use App\Mail\MailDeliveryRejected;
 use App\Mail\RehearsalReminder;
+use App\Mail\TenantAnnouncement;
 use App\Models\Member;
 use App\Models\Rehearsal;
 use App\Models\Reminder;
+use App\Models\Tenant;
+use App\Notifications\Channels\WebPushChannel;
+use App\Notifications\PlatformReminderNotification;
 use App\Notifications\RehearsalReminderNotification;
 use App\Services\Sms\DeliveryRejected;
 use App\Services\Sms\SmsSender;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -36,6 +43,11 @@ final class ReminderDispatcher
             $this->recoverStale();
         }
         $total = ['rehearsals' => 0, 'sent' => 0, 'queued' => 0, 'skipped' => 0, 'failed' => 0];
+        if (! $dryRun) {
+            foreach ($this->retryAnnouncements() as $key => $n) {
+                $total[$key] += $n;
+            }
+        }
         foreach ($this->rehearsalsToRemind() as $r) {
             $total['rehearsals']++;
             foreach ($this->dispatchForRehearsal($r, $dryRun) as $key => $n) {
@@ -91,10 +103,12 @@ final class ReminderDispatcher
     {
         $entry = DB::transaction(function () use ($r, $m, $channel, $recipient) {
             // firstOrCreate uses a savepoint on PostgreSQL when uniqueness races.
-            $entry = Reminder::firstOrCreate(['rehearsal_id' => $r->id, 'member_id' => $m->id, 'channel' => $channel->value], ['recipient' => $recipient, 'subject' => $this->subject($r), 'body' => $this->body($r, $channel), 'status' => ReminderStatus::EnAttente, 'lease_token' => (string) Str::uuid(), 'reserved_at' => now()]);
+            $entry = Reminder::firstOrCreate(['rehearsal_id' => $r->id, 'member_id' => $m->id, 'channel' => $channel->value, 'kind' => ReminderKind::Rappel->value], ['recipient' => $recipient, 'subject' => $this->subject($r), 'body' => $this->body($r, $channel), 'status' => ReminderStatus::EnAttente, 'lease_token' => (string) Str::uuid(), 'reserved_at' => now()]);
             $created = $entry->wasRecentlyCreated;
             $entry = Reminder::query()->lockForUpdate()->findOrFail($entry->id);
-            if (! $created && $entry->status !== ReminderStatus::Echec) {
+            // A session moved after its reminder deserves a new one with the right time.
+            $moved = $entry->status === ReminderStatus::Envoye && $entry->subject !== $this->subject($r);
+            if (! $created && $entry->status !== ReminderStatus::Echec && ! $moved) {
                 return null;
             }
             if (! $created) {
@@ -129,18 +143,10 @@ final class ReminderDispatcher
                 return null;
             }
             $entry->load(['member.user', 'rehearsal.works']);
-            $allowed = config('chorale.reminders.enabled') && $entry->rehearsal?->status !== EventStatus::Annulee && $entry->member?->status === MemberStatus::Actif && match ($entry->channel) {
-                ReminderChannel::Mail => config('mail.delivery_enabled') && $entry->member && $this->mailRecipient($entry->member) !== null,
-                ReminderChannel::Sms => $entry->member?->canReceiveSms(),
-                ReminderChannel::Application => $entry->member?->user !== null,
-            };
-            $recipient = match ($entry->channel) {
-                ReminderChannel::Mail => $entry->member ? $this->mailRecipient($entry->member) : null,
-                ReminderChannel::Sms => $entry->member?->phone,
-                ReminderChannel::Application => (string) ($entry->member?->user?->id ?? ''),
-            };
-            if (! $allowed || ! $entry->rehearsal || $recipient !== $entry->recipient) {
-                $entry->update(['status' => ReminderStatus::Ignore, 'error' => 'Destinataire ou préférences modifiés avant envoi.']);
+            $allowed = config('chorale.reminders.enabled') && ($entry->rehearsal?->status === EventStatus::Annulee) === ($entry->kind === ReminderKind::Annulation) && $entry->member?->status === MemberStatus::Actif;
+            $recipient = $entry->member ? $this->recipient($entry->member, $entry->channel) : null;
+            if (! $allowed || ! $entry->rehearsal || $recipient === null || $recipient !== $entry->recipient) {
+                $entry->update(['status' => ReminderStatus::Ignore, 'error' => 'Répétition, destinataire ou préférences modifiés avant envoi.']);
 
                 return null;
             }
@@ -152,7 +158,9 @@ final class ReminderDispatcher
             return 'skipped';
         }
         try {
-            if ($entry->channel === ReminderChannel::Mail) {
+            if ($entry->channel !== ReminderChannel::Sms && $entry->kind !== ReminderKind::Rappel) {
+                $this->sendAnnouncement($entry);
+            } elseif ($entry->channel === ReminderChannel::Mail) {
                 Mail::to($entry->recipient)->send(new RehearsalReminder($entry->rehearsal, $entry->member, $entry->body));
             } elseif ($entry->channel === ReminderChannel::Sms) {
                 if (! $this->sms->send($entry->recipient, $entry->body)) {
@@ -162,7 +170,9 @@ final class ReminderDispatcher
                 $entry->member->user->notify(new RehearsalReminderNotification($entry->rehearsal, $entry->member, $entry->body));
             }
         } catch (Throwable $e) {
-            $this->finish($id, $token, ['status' => $e instanceof DeliveryRejected ? 'echec' : 'incertain', 'sending_at' => null, 'error' => mb_substr($e->getMessage(), 0, 2000)]);
+            // An explicit refusal is certain: a cancellation can then be retried without risking a duplicate.
+            $refused = $e instanceof DeliveryRejected || ($entry->kind !== ReminderKind::Rappel && $e instanceof MailDeliveryRejected);
+            $this->finish($id, $token, ['status' => $refused ? 'echec' : 'incertain', 'sending_at' => null, 'error' => mb_substr($e->getMessage(), 0, 2000)]);
 
             return 'failed';
         }
@@ -212,6 +222,60 @@ final class ReminderDispatcher
         if ($decision === 'retry') {
             $this->schedule($entry);
         }
+    }
+
+    /** Current address of a member on a channel, or null when it cannot be used. */
+    public function recipient(Member $member, ReminderChannel $channel): ?string
+    {
+        return match ($channel) {
+            ReminderChannel::Mail => config('mail.delivery_enabled') ? $this->mailRecipient($member) : null,
+            ReminderChannel::Sms => $member->canReceiveSms() ? $member->phone : null,
+            ReminderChannel::Application => $member->user ? (string) $member->user->id : null,
+        };
+    }
+
+    /** Deliver journal entries that were reserved with a rehearsal change. */
+    public function send(array $ids): void
+    {
+        Reminder::query()->whereKey($ids)->orderBy('id')->get()->each(fn (Reminder $entry) => $this->schedule($entry));
+    }
+
+    /** Refused cancellation messages get two more chances while they are still useful. */
+    private function retryAnnouncements(): array
+    {
+        $result = ['sent' => 0, 'queued' => 0, 'skipped' => 0, 'failed' => 0];
+        $ids = Reminder::query()->where('kind', '!=', ReminderKind::Rappel->value)->where('status', ReminderStatus::Echec->value)
+            ->where('attempts', '<', 3)->whereHas('rehearsal', fn ($q) => $q->whereDate('date', '>=', today()))->orderBy('id')->pluck('id');
+        foreach ($ids as $id) {
+            $entry = DB::transaction(function () use ($id) {
+                $entry = Reminder::query()->lockForUpdate()->find($id);
+                if ($entry?->status !== ReminderStatus::Echec) {
+                    return null;
+                }
+                $entry->update(['status' => ReminderStatus::EnAttente, 'error' => null, 'lease_token' => (string) Str::uuid(), 'reserved_at' => now(), 'sending_at' => null]);
+
+                return $entry;
+            }, 3);
+            if ($entry) {
+                $result[$this->schedule($entry)]++;
+            }
+        }
+
+        return $result;
+    }
+
+    private function sendAnnouncement(Reminder $entry): void
+    {
+        $title = Str::before($entry->subject, ' : ');
+        if ($entry->channel === ReminderChannel::Mail) {
+            $tenant = Tenant::findOrFail($entry->tenant_id);
+            Mail::to($entry->recipient)->send(new TenantAnnouncement($entry->subject, $entry->body, $tenant->name,
+                route('tenant.entry', ['slug' => $tenant->slug]), 'Consulter le planning'));
+
+            return;
+        }
+        Notification::sendNow($entry->member->user->loadMissing('member'), new PlatformReminderNotification($title, $entry->body,
+            route('personal-notebook.show', absolute: false), 'rehearsal-change', 'rehearsal-'.$entry->rehearsal_id), ['database', WebPushChannel::class]);
     }
 
     private function mailRecipient(Member $member): ?string

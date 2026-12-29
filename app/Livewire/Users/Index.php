@@ -141,6 +141,7 @@ class Index extends Component
         }
 
         app(AccountWriter::class)->delete(User::findOrFail($userId));
+        $this->dispatch('toast', type: 'success', message: 'Compte supprimé.');
     }
 
     #[Computed]

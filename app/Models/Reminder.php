@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ReminderChannel;
+use App\Enums\ReminderKind;
 use App\Enums\ReminderStatus;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Journal d'un rappel envoyé à un choriste.
  *
  * Une ligne est créée avant l'envoi (statut « en_attente ») puis mise à jour
- * avec le résultat. La contrainte d'unicité (répétition, choriste, canal)
+ * avec le résultat. La contrainte d'unicité (répétition, choriste, canal, objet)
  * garantit qu'un rappel n'est jamais envoyé deux fois.
  */
 class Reminder extends Model
@@ -24,6 +25,7 @@ class Reminder extends Model
         'rehearsal_id',
         'member_id',
         'channel',
+        'kind',
         'recipient',
         'subject',
         'body',
@@ -33,10 +35,14 @@ class Reminder extends Model
         'lease_token', 'reserved_at', 'sending_at', 'attempts',
     ];
 
+    /** Matches the column default, so a new entry is complete before it is reloaded. */
+    protected $attributes = ['kind' => 'rappel'];
+
     protected function casts(): array
     {
         return [
             'channel' => ReminderChannel::class,
+            'kind' => ReminderKind::class,
             'status' => ReminderStatus::class,
             'sent_at' => 'datetime',
             'reserved_at' => 'datetime', 'sending_at' => 'datetime', 'attempts' => 'integer',

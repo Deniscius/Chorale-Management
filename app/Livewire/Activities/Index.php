@@ -8,10 +8,12 @@ use App\Enums\UserRole;
 use App\Livewire\Concerns\InteractsWithModule;
 use App\Models\Activity;
 use App\Models\Choir;
+use App\Services\ActivityParticipationFee;
 use App\Services\ManagementYearContext;
 use App\Support\SearchTerms;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
@@ -113,7 +115,10 @@ class Index extends Component
     {
         $this->authorizeManage();
 
-        Activity::findOrFail($activityId)->delete();
+        DB::transaction(function () use ($activityId): void {
+            $activity = Activity::query()->lockForUpdate()->findOrFail($activityId);
+            $activity->delete();
+        }, 3);
 
         $this->dispatch('toast', type: 'success', message: 'Activité supprimée.');
     }
@@ -153,7 +158,11 @@ class Index extends Component
     {
         $this->authorizeManage();
 
-        Activity::findOrFail($activityId)->update(['status' => ActivityStatus::Annulee->value]);
+        DB::transaction(function () use ($activityId): void {
+            $activity = Activity::query()->lockForUpdate()->findOrFail($activityId);
+            $activity->update(['status' => ActivityStatus::Annulee]);
+            app(ActivityParticipationFee::class)->reconcile($activity);
+        }, 3);
 
         $this->dispatch('toast', type: 'success', message: 'Activité annulée.');
     }

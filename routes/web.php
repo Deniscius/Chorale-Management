@@ -5,6 +5,7 @@ use App\Http\Controllers\ActivityFinancialReportController;
 use App\Http\Controllers\AttendanceReportController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\ChoraleCoverController;
 use App\Http\Controllers\ChoraleLogoController;
 use App\Http\Controllers\CommissionReportController;
 use App\Http\Controllers\DashboardController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReportsCenterController;
 use App\Http\Controllers\RunReminderSchedulerController;
+use App\Http\Controllers\SongController;
 use App\Http\Controllers\TenantAddressController;
 use App\Http\Controllers\TenantJoinRequestController;
 use App\Http\Controllers\TenantRegistrationController;
@@ -95,6 +97,10 @@ Route::get('/chorale/logo', ChoraleLogoController::class)
     ->middleware(['auth', 'chorale.session'])
     ->name('chorale.logo');
 
+Route::get('/chorale/photo', ChoraleCoverController::class)
+    ->middleware(['auth', 'chorale.session'])
+    ->name('chorale.cover');
+
 Route::middleware(['auth', 'chorale.session'])->group(function () {
     Route::post('/periode-de-travail', ManagementYearSelectionController::class)->name('management-years.select');
     Route::get('/parametres/emails', EmailDelivery::class)->middleware('can:manage-settings')->name('settings.email-delivery');
@@ -135,6 +141,9 @@ Route::middleware(['auth', 'chorale.session'])->group(function () {
     Route::get('/oeuvres', WorksIndex::class)
         ->middleware('module:'.UserRole::MODULE_LITURGIQUE)
         ->name('works.index');
+
+    Route::get('/oeuvres/{work}', SongController::class)
+        ->middleware('module:'.UserRole::MODULE_LITURGIQUE)->whereNumber('work')->name('works.show');
 
     Route::get('/mon-pupitre', [VoiceSpaceController::class, 'index'])
         ->middleware('module:'.UserRole::MODULE_LITURGIQUE)->name('voice-space.index');

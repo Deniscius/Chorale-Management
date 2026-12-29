@@ -37,19 +37,9 @@ enum ActivityType: string
         ];
     }
 
+    /** Categories are named, not colour-coded: colour is kept for voices and statuses. */
     public static function colors(): array
     {
-        return [
-            self::Repetition->value => 'blue',
-            self::Formation->value => 'indigo',
-            self::Concert->value => 'purple',
-            self::ActionSociale->value => 'emerald',
-            self::Retraite->value => 'teal',
-            self::Sortie->value => 'orange',
-            self::Reunion->value => 'slate',
-            self::Campagne->value => 'amber',
-            self::Catechese->value => 'sky',
-            self::Autre->value => 'gray',
-        ];
+        return array_fill_keys(array_column(self::cases(), 'value'), 'slate');
     }
 }

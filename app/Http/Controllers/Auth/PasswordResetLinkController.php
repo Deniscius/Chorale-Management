@@ -54,6 +54,11 @@ class PasswordResetLinkController extends Controller
                 ->with('status', 'password-reset-email-unavailable');
         }
 
+        // Same answer for an unknown address: this public form must not reveal who has an account.
+        if ($status === Password::INVALID_USER) {
+            $status = Password::RESET_LINK_SENT;
+        }
+
         return $status == Password::RESET_LINK_SENT
                     ? back()->with('status', __($status))
                     : back()->withInput($request->only('email'))

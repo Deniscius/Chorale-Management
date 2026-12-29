@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { choose } from './choose.mjs';
 const origin = process.env.ACCESSIBILITY_BASE_URL || 'http://127.0.0.1:8091';
 assert.ok(
     ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(origin).hostname),
@@ -84,10 +85,7 @@ try {
     await dialog.waitFor();
     const name = 'Microphone guidé ' + Date.now();
     await dialog.getByLabel('Nom du matériel', { exact: true }).fill(name);
-    await dialog
-        .getByRole('combobox', { name: 'Catégorie', exact: true })
-        .fill('sonorisation');
-    await dialog.getByRole('option', { name: /sonorisation/i }).first().click();
+    await choose(dialog, 'Catégorie', 'Sonorisation');
     await dialog
         .getByLabel('Nombre d’objets identiques', { exact: true })
         .fill('2');
@@ -125,9 +123,7 @@ try {
             response.url().includes('/update') &&
             response.request().method() === 'POST',
     );
-    await page
-        .getByLabel('Quel matériel ?', { exact: true })
-        .selectOption({ label: name });
+    await choose(page, 'Quel matériel ?', name);
     await filtered;
     await page
         .getByRole('row')
@@ -190,9 +186,7 @@ try {
         .getByRole('button', { name: 'Enregistrer un mouvement', exact: true })
         .click();
     await dialog.waitFor();
-    await dialog
-        .getByLabel('Instrument', { exact: true })
-        .selectOption({ label: name });
+    await choose(dialog, 'Instrument', name);
     await dialog
         .getByLabel('Que fait-on avec le matériel ?', { exact: true })
         .selectOption('pret');

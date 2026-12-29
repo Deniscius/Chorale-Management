@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\HasPublicId;
 use App\Enums\Voice;
+use App\Models\Concerns\HasPublicId;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +14,7 @@ final class VoiceResource extends Model
     use HasPublicId;
 
     protected $fillable = [
-        'voice', 'title', 'lyrics', 'audio_path', 'audio_original_name',
+        'voice', 'work_id', 'title', 'lyrics', 'audio_path', 'audio_original_name',
         'audio_mime', 'audio_size', 'uploaded_by',
     ];
 
@@ -24,6 +24,11 @@ final class VoiceResource extends Model
             'voice' => Voice::class,
             'audio_size' => 'integer',
         ];
+    }
+
+    public function work(): BelongsTo
+    {
+        return $this->belongsTo(Work::class);
     }
 
     public function uploader(): BelongsTo

@@ -72,7 +72,7 @@
         </div>
         <p class="text-xs text-slate-600">Le rythme prend effet à la date « Applicable à partir du », uniquement pour le jour choisi. Si vous modifiez ou remplacez un rythme avec une date future, l’ancien reste valable jusqu’à la veille. La synchronisation annule les anciennes séances automatiques hors rythme, même si un rappel a déjà été envoyé, et conserve l’historique de ces rappels. Les séances personnalisées, avec présences, œuvres ou cahier restent à vérifier individuellement. Aucune répétition passée n’est supprimée.</p>
         <div class="overflow-x-auto">
-            <table class="table w-full text-left text-sm">
+            <table {{ \App\Support\CardTable::attributes(['Chorale', 'Jour', 'Horaire', 'Période', 'Prochaine séance', 'État', ''], 2) }} class="table table-cards w-full text-left text-sm">
                 <thead><tr class="border-b"><th class="p-2">Chorale</th><th class="p-2">Jour</th><th class="p-2">Horaire</th><th class="p-2">Période</th><th class="p-2">Prochaine séance</th><th class="p-2">État</th><th class="p-2"></th></tr></thead>
                 <tbody>
                     @forelse($rhythms as $rhythm)

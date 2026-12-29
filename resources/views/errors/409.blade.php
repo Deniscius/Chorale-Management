@@ -1,0 +1,1 @@
+@include('errors.layout', ['status' => 409, 'title' => 'Action déjà traitée', 'message' => $exception->getMessage() ?: 'Ces informations ont changé entre-temps. Rechargez la page avant de recommencer.', 'icon' => '✎'])

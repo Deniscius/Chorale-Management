@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#493447">
+    <meta name="theme-color" content="#0a6f78">
 
     <title>{{ isset($title) ? $title . ' · ' : '' }}{{ $chorale->name() }}</title>
 
@@ -26,14 +26,14 @@
                 <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-white p-1">
                     <x-icon name="music" class="h-7 w-7 text-choir-800" />
                 </span>
-                <div><p class="font-semibold">{{ $chorale->name() }}</p><p class="mt-1 text-sm text-choir-200">{{ $chorale->tagline() }}</p></div>
+                <div><p class="font-semibold">{{ $chorale->name() }}</p><p class="mt-1 text-sm text-choir-100">{{ $chorale->tagline() }}</p></div>
             </div>
             <div class="my-16">
                 <h2 class="auth-title">La vie du chœur se prépare ici.</h2>
                 <p class="mt-7 max-w-sm text-base leading-relaxed text-choir-100">Retrouvez les répétitions, les partitions et les activités. Faites vivre votre chorale, avec chaque commission.</p>
                 <div class="score-mark mt-12" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
             </div>
-            <div class="space-y-4 text-sm text-choir-200">
+            <div class="space-y-4 text-sm text-choir-100">
                 @if(count($chorale->contactLines()) > 0)
                     <ul class="space-y-2">@foreach($chorale->contactLines() as $line)<li class="break-words">{{ $line['value'] }}</li>@endforeach</ul>
                 @endif

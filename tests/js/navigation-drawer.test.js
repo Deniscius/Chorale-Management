@@ -113,3 +113,16 @@ test('switching to desktop unlocks scrolling and disables the modal trap', () =>
     f.state.destroy();
     assert.equal(f.removed(), true);
 });
+test('the trap ends on the last group title when its links are folded', () => {
+    const f = fixture();
+    const title = { ...f.first, tagName: 'SUMMARY', closest: () => null };
+    const folded = {
+        ...f.first,
+        tagName: 'A',
+        closest: (selector) => (selector.startsWith('details') ? {} : null),
+    };
+    f.state.$refs.navigation.querySelectorAll = () => [f.first, title, folded];
+    f.state.open();
+    f.state.trap({ key: 'Tab', shiftKey: true, preventDefault: () => {} });
+    assert.equal(f.document.activeElement, title);
+});

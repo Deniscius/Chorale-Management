@@ -32,9 +32,9 @@ enum Voice: string
         return [
             self::Soprano->value => 'pink',
             self::Alto->value => 'purple',
-            self::Contretenor->value => 'rose',
+            self::Contretenor->value => 'orange',
             self::Tenor->value => 'blue',
-            self::Bass->value => 'indigo',
+            self::Bass->value => 'bronze',
         ];
     }
 

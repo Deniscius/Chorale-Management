@@ -46,11 +46,45 @@ final class ChoraleBranding
         }
     }
 
+    public function saveCover(UploadedFile $cover): void
+    {
+        $previous = Setting::get(ChoraleIdentity::KEY_COVER_PATH);
+        try {
+            $stored = app(PrivateFiles::class)->store($cover, app(TenantContext::class)->path('chorale'));
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages(['cover' => $e->errors()['file'] ?? 'La photo n’a pas pu être enregistrée.']);
+        } catch (FilesystemException $e) {
+            throw ValidationException::withMessages(['cover' => 'La photo n’a pas pu être enregistrée. Réessayez.']);
+        }
+        try {
+            DB::transaction(function () use ($stored, $previous) {
+                Setting::set(ChoraleIdentity::KEY_COVER_PATH, $stored);
+                if ($previous && $previous !== $stored) {
+                    $this->removeAfterCommit($previous);
+                }
+            });
+        } catch (Throwable $e) {
+            $this->remove($stored);
+            app(SettingsStore::class)->flush();
+            throw $e;
+        }
+    }
+
+    public function removeCover(): void
+    {
+        $this->forgetFile(ChoraleIdentity::KEY_COVER_PATH);
+    }
+
     public function removeLogo(): void
     {
-        $previous = Setting::get(ChoraleIdentity::KEY_LOGO_PATH);
-        DB::transaction(function () use ($previous) {
-            Setting::set(ChoraleIdentity::KEY_LOGO_PATH, null);
+        $this->forgetFile(ChoraleIdentity::KEY_LOGO_PATH);
+    }
+
+    private function forgetFile(string $key): void
+    {
+        $previous = Setting::get($key);
+        DB::transaction(function () use ($key, $previous) {
+            Setting::set($key, null);
             if ($previous) {
                 $this->removeAfterCommit($previous);
             }

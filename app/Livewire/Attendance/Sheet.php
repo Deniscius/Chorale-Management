@@ -12,6 +12,7 @@ use App\Services\ActivityParticipationFee;
 use App\Services\AttendanceIncidentManager;
 use App\Services\AttendanceRoster;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -168,6 +169,9 @@ final class Sheet extends Component
     {
         Gate::authorize('finalize-attendance');
         abort_if($this->isFinalized(), 422, 'Cette fiche est déjà finalisée.');
+        // Finalising creates the absence amounts: impossible before the event takes place.
+        $day = $this->selectedEvent?->date ?? $this->selectedEvent?->starts_at;
+        abort_if($day?->copy()->startOfDay()->gt(today()), 422, 'La fiche ne peut être finalisée que le jour de l’événement ou après.');
         $this->validateRows(true);
 
         DB::transaction(function (): void {
@@ -253,6 +257,13 @@ final class Sheet extends Component
     public function isFinalized(): bool
     {
         return $this->selectedEvent?->attendance_finalized_at !== null;
+    }
+
+    #[Computed]
+    public function faces(): Collection
+    {
+        return Member::query()->whereKey(array_column($this->rows, 'member_id'))
+            ->get(['id', 'tenant_id', 'first_name', 'last_name', 'voice', 'photo_path'])->keyBy('id');
     }
 
     #[Computed]

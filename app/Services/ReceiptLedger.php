@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\ContributionFrequency;
 use App\Enums\ContributionStatus;
 use App\Enums\DonationType;
 use App\Enums\DonorType;
 use App\Enums\TransactionStatus;
 use App\Models\Contribution;
 use App\Models\Donation;
+use App\Models\FinancialType;
 use App\Models\Member;
 use App\Models\Transaction;
 use Carbon\CarbonImmutable;
@@ -77,15 +79,7 @@ final class ReceiptLedger
             }
             $type = app(FinancialCatalog::class)->forWrite('contribution', $data['type_code'] ?? $contribution->type_code ?? 'mensuelle', $contribution->exists ? $contribution->type_code : null);
             $data['type_code'] = $type->code;
-            if (! $contribution->exists && $type->frequency_months > 0 && isset($data['year'], $data['month'])) {
-                $period = CarbonImmutable::create((int) $data['year'], (int) $data['month'], 1);
-                $dueOn = $period->day(min((int) ($type->due_day ?: 1), $period->daysInMonth));
-                $data['period_starts_on'] = $period->toDateString();
-                $data['due_on'] = $dueOn->toDateString();
-                if ((float) ($data['paid_amount'] ?? 0) <= 0 && $dueOn->lt(CarbonImmutable::today())) {
-                    $data['status'] = ContributionStatus::Retard;
-                }
-            }
+            $data = [...$data, ...$this->period($contribution, $type, $data)];
             $entries = $contribution->exists ? $contribution->receipts()->lockForUpdate()->get() : collect();
             $validated = $entries->filter(fn (Transaction $entry) => $entry->isLocked())->sum(fn ($entry) => $this->cents($entry->amount));
             $previousPaidOn = $contribution->paid_on;
@@ -142,6 +136,32 @@ final class ReceiptLedger
 
             return $contribution;
         }, 3);
+    }
+
+    /** The month chosen in the form decides the period and the due date, on creation and on correction. */
+    private function period(Contribution $contribution, FinancialType $type, array $data): array
+    {
+        $year = (int) ($data['year'] ?? $contribution->year);
+        $month = (int) ($data['month'] ?? $contribution->month);
+        $moved = $contribution->exists && $contribution->activity_id === null
+            && ($year !== $contribution->year || $month !== $contribution->month || $type->code !== $contribution->type_code);
+        if ((! $moved && $contribution->exists) || $year < 1 || $month < 1 || $month > 12) {
+            return [];
+        }
+        $period = CarbonImmutable::create($year, $month, 1);
+        $frequency = (int) $type->frequency_months;
+        // Same rule as the schedule: a month becomes payable once it is over.
+        $dueOn = match (true) {
+            $frequency <= 0 => null,
+            $frequency === ContributionFrequency::Mensuelle->value => $period->endOfMonth()->startOfDay(),
+            default => $period->day(min((int) ($type->due_day ?: 1), $period->daysInMonth)),
+        };
+        $values = ['period_starts_on' => $period->toDateString(), 'due_on' => $dueOn?->toDateString()];
+        if ($dueOn && (float) ($data['paid_amount'] ?? $contribution->paid_amount) <= 0) {
+            $values['status'] = $dueOn->lt(CarbonImmutable::today()) ? ContributionStatus::Retard : ContributionStatus::Due;
+        }
+
+        return $values;
     }
 
     public function deleteDonation(int $id): void

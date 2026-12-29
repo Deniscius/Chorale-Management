@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use App\Services\FinancialCatalog;
 use App\Support\Months;
 use App\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Database\Factories\ContributionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -80,6 +81,30 @@ class Contribution extends Model
     public function exemption(): BelongsTo
     {
         return $this->belongsTo(ContributionExemption::class);
+    }
+
+    protected static function booted(): void
+    {
+        // Every entry belongs to a month: without it, the entry would vanish from
+        // the screens filtered by management year.
+        static::saving(function (self $contribution): void {
+            if ($contribution->period_starts_on === null && $contribution->year && $contribution->month >= 1 && $contribution->month <= 12) {
+                $contribution->period_starts_on = CarbonImmutable::create($contribution->year, $contribution->month, 1)->toDateString();
+            }
+        });
+    }
+
+    /** Ignore les dettes antérieures au dernier « nouveau départ » du choriste. */
+    public function scopeSinceCounterReset(Builder $query): Builder
+    {
+        return $query->whereNotExists(function ($reset): void {
+            $reset->selectRaw('1')->from('contribution_counter_resets AS reset')
+                ->whereColumn('reset.tenant_id', 'contributions.tenant_id')
+                ->whereColumn('reset.member_id', 'contributions.member_id')
+                ->where(fn ($type) => $type->whereNull('reset.type_code')
+                    ->orWhereColumn('reset.type_code', 'contributions.type_code'))
+                ->whereColumn('reset.starts_on', '>', 'contributions.period_starts_on');
+        });
     }
 
     /** Échéances comptabilisables : le mois courant mensuel reste exclu. */

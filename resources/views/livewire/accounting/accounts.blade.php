@@ -12,7 +12,7 @@
             <div><label for="account-state" class="form-label">État du compte</label><x-choice id="account-state" wire:model.live="state" class="form-select"><option value="">Tous les comptes</option><option value="active">Actifs</option><option value="inactive">Désactivés</option></x-choice></div>
         </div>
     </x-filter-bar>
-    <x-data-table :headers="[['label'=>'Code'], ['label'=>'Nom'], ['label'=>'Type'], ['label'=>'Écritures'], ['label'=>'État'], ['label'=>'Actions']]" empty-title="Aucun compte" empty-message="Créez votre premier compte d’opération.">
+    <x-data-table :headers="[['label'=>'Code'], ['label'=>'Nom', 'primary'=>true], ['label'=>'Type'], ['label'=>'Écritures'], ['label'=>'État'], ['label'=>'Actions']]" empty-title="Aucun compte" empty-message="Créez votre premier compte d’opération.">
         @foreach($this->accounts as $account)
             <tr wire:key="account-{{ $account->id }}">
                 <td class="px-4 py-3">{{ $account->code }}</td><td class="px-4 py-3">{{ $account->name }}<p class="text-xs text-slate-500">{{ $account->description }}</p></td>

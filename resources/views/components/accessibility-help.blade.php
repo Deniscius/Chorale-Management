@@ -1,7 +1,7 @@
 @props(['guest' => false])
 <aside aria-label="Aide à l’utilisation"
     class="accessibility-tools">
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="help-row flex flex-wrap items-center gap-3">
         <span class="hidden font-semibold sm:inline">Besoin d’aide ?</span>
         <x-listen-button :text="$guest
             ? (request()->routeIs('password.*')

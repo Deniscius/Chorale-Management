@@ -21,7 +21,11 @@ final class ContributionExemptionManager
             $exemption = ContributionExemption::create($attributes);
             $updated = $this->applyToExistingContributions($exemption);
 
-            app(ContributionSchedule::class)->sync();
+            // The schedule may create earlier missing months: a decision that clears
+            // prior arrears must cover them too, otherwise the debt reappears.
+            if (app(ContributionSchedule::class)->sync() > 0) {
+                $this->applyToExistingContributions($exemption);
+            }
 
             return [$exemption, $updated];
         }, 3);

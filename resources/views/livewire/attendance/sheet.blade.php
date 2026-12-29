@@ -69,7 +69,7 @@
                 <div>
                     <h2 class="font-semibold text-slate-900">Feuille des choristes attendus</h2>
                     <p class="text-sm text-slate-600">
-                        {{ count($rows) }} personne(s) ·
+                        {{ collect($rows)->filter(fn ($row) => filled($row['status']))->count() }} sur {{ count($rows) }} renseignés ·
                         @if($this->isFinalized())
                             <span class="font-semibold text-emerald-700">Finalisée le {{ $this->selectedEvent->attendance_finalized_at->format('d/m/Y à H:i') }}</span>
                         @else
@@ -90,7 +90,7 @@
                 </div>
             @else
                 <div class="overflow-x-auto">
-                    <table class="table min-w-full divide-y divide-slate-200">
+                    <table {{ \App\Support\CardTable::attributes(['Choriste', 'Présence', 'Minutes de retard', 'Motif accepté']) }} class="table table-cards min-w-full divide-y divide-slate-200">
                         <thead class="bg-slate-50"><tr>
                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-600">Choriste</th>
                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-600">Présence</th>
@@ -100,23 +100,28 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach($rows as $index => $row)
                                 <tr wire:key="attendance-row-{{ $eventType }}-{{ $eventId }}-{{ $row['member_id'] }}">
-                                    <td class="px-4 py-3 text-sm font-medium text-slate-900">{{ $row['name'] }}</td>
+                                    <td class="px-4 py-3 text-sm font-medium text-slate-900"><span class="flex items-center gap-3">@if($face = $this->faces->get($row['member_id']))<x-member-avatar :member="$face" />@endif<span>{{ $row['name'] }}</span></span></td>
                                     <td class="px-4 py-3">
-                                        <x-choice wire:model.live="rows.{{ $index }}.status" :disabled="$this->isFinalized()" class="form-select min-w-36">
-                                            <option value="">Non renseigné</option>
-                                            @foreach($this->statusOptions as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
-                                        </x-choice>
+                                        <fieldset class="status-choice" @disabled($this->isFinalized())>
+                                            <legend class="sr-only">Présence de {{ $row['name'] }}</legend>
+                                            @foreach($this->statusOptions as $value => $label)
+                                                <label><input type="radio" name="attendance-{{ $row['member_id'] }}" value="{{ $value }}" wire:model.live="rows.{{ $index }}.status"><span>{{ $label }}</span></label>
+                                            @endforeach
+                                        </fieldset>
+                                        @if($row['status'] && !$this->isFinalized())
+                                            <button type="button" wire:click="$set('rows.{{ $index }}.status', '')" class="help-control text-sm text-slate-600 underline" aria-label="Effacer la présence de {{ $row['name'] }}">Effacer</button>
+                                        @endif
                                         <x-input-error :messages="$errors->get('rows.'.$index.'.status')" class="mt-1" />
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td @class(['px-4 py-3', 'card-cell-empty' => $row['status'] !== 'late'])>
                                         @if($row['status'] === 'late')
-                                            <input type="number" min="1" max="1440" wire:model="rows.{{ $index }}.minutes_late" @disabled($this->isFinalized()) class="form-input w-32" aria-label="Minutes de retard de {{ $row['name'] }}">
+                                            <input type="number" inputmode="numeric" min="1" max="1440" wire:model="rows.{{ $index }}.minutes_late" @disabled($this->isFinalized()) class="form-input w-full sm:w-32" aria-label="Minutes de retard de {{ $row['name'] }}">
                                             <x-input-error :messages="$errors->get('rows.'.$index.'.minutes_late')" class="mt-1" />
                                         @else <span class="text-slate-400">—</span> @endif
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td @class(['px-4 py-3', 'card-cell-empty' => $row['status'] !== 'excuse'])>
                                         @if($row['status'] === 'excuse')
-                                            <input type="text" maxlength="1000" wire:model="rows.{{ $index }}.excuse_reason" @disabled($this->isFinalized()) class="form-input min-w-56" aria-label="Motif accepté pour {{ $row['name'] }}">
+                                            <input type="text" maxlength="1000" wire:model="rows.{{ $index }}.excuse_reason" @disabled($this->isFinalized()) class="form-input w-full sm:min-w-56" aria-label="Motif accepté pour {{ $row['name'] }}">
                                             <x-input-error :messages="$errors->get('rows.'.$index.'.excuse_reason')" class="mt-1" />
                                         @else <span class="text-slate-400">—</span> @endif
                                     </td>
@@ -133,6 +138,8 @@
                 @if(!$this->isFinalized())
                     <a href="{{ route('attendance.report', [$eventType === 'rehearsal' ? 'repetition' : 'activite', $eventId]) }}" target="_blank" rel="noopener" class="btn btn-secondary">Rapport provisoire (données enregistrées)</a>
                 @endif
+            </div>
+            <div class="sheet-actions flex flex-wrap justify-end gap-3 border-t border-slate-200 px-5 py-4">
                 @if($this->isFinalized())
                     <a href="{{ route('attendance.report', [$eventType === 'rehearsal' ? 'repetition' : 'activite', $eventId]) }}" target="_blank" rel="noopener" class="btn btn-primary"><x-icon name="archive" class="h-4 w-4" />Voir le rapport officiel</a>
                     @can('finalize-attendance')<x-confirm-action call="reopen" title="Corriger la fiche" message="Les incidents du rapport courant seront annulés." label="Corriger la fiche" />@endcan

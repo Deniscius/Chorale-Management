@@ -75,16 +75,7 @@ final class Dashboard extends Component
             ->when($period['to'], fn ($q) => $q->whereDate('period_starts_on', '<=', $period['to']))
             ->whereNotIn('status', [ContributionStatus::Payee->value, ContributionStatus::Exoneree->value])
             ->whereDate('due_on', '<', today()->toDateString())
-            ->whereNotExists(function ($query): void {
-                $query->selectRaw('1')->from('contribution_counter_resets AS reset')
-                    ->whereColumn('reset.tenant_id', 'contributions.tenant_id')
-                    ->whereColumn('reset.member_id', 'contributions.member_id')
-                    ->where(function ($q): void {
-                        $q->whereNull('reset.type_code')
-                            ->orWhereColumn('reset.type_code', 'contributions.type_code');
-                    })
-                    ->whereColumn('reset.starts_on', '>', 'contributions.period_starts_on');
-            })
+            ->sinceCounterReset()
             ->selectRaw('COALESCE(SUM(CASE WHEN due_amount > paid_amount THEN due_amount - paid_amount ELSE 0 END), 0) AS total')
             ->toBase()->first();
 

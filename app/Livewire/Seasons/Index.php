@@ -45,7 +45,7 @@ class Index extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('search');
+        $this->reset('search', 'overview');
         $this->resetPage();
     }
 

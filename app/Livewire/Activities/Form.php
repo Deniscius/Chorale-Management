@@ -53,10 +53,10 @@ class Form extends Component
     #[Validate('nullable|exists:choirs,id')]
     public ?string $choir_id = null;
 
-    #[Validate('nullable|numeric|min:0')]
+    #[Validate('nullable|numeric|min:0|max:999999999999')]
     public ?string $budget_allocated = null;
 
-    #[Validate('nullable|numeric|min:0')]
+    #[Validate('nullable|numeric|min:0|max:999999999999')]
     public ?string $budget_spent = null;
 
     #[Validate]
@@ -71,7 +71,7 @@ class Form extends Component
     #[Validate('boolean')]
     public bool $participation_fee_enabled = false;
 
-    #[Validate('nullable|numeric|min:1')]
+    #[Validate('nullable|numeric|min:1|max:999999999999')]
     public ?string $participation_fee_amount = null;
 
     #[Validate('nullable|date')]
@@ -179,14 +179,13 @@ class Form extends Component
         try {
             $this->activity = DB::transaction(function () use ($data): Activity {
                 $activity = $this->activity;
+                $previousAmount = $activity?->participation_fee_amount;
                 if ($activity) {
                     $activity->update($data);
                 } else {
                     $activity = Activity::create($data + ['created_by' => auth()->id()]);
                 }
-                if ($activity->participation_fee_enabled) {
-                    app(ActivityParticipationFee::class)->syncExisting($activity);
-                }
+                app(ActivityParticipationFee::class)->reconcile($activity, $previousAmount);
 
                 return $activity;
             }, 3);

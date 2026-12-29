@@ -107,6 +107,7 @@ class Index extends Component
         $this->authorizeManage();
 
         Work::withTrashed()->findOrFail($workId)->restore();
+        $this->dispatch('toast', type: 'success', message: 'Œuvre restaurée.');
     }
 
     public function toggleRepertoire(int $workId): void

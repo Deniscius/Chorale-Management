@@ -11,7 +11,7 @@
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
 
-            <x-primary-button class="bg-slate-900 hover:bg-slate-700 focus:bg-slate-700">
+            <x-primary-button>
                 Envoyer le lien de vérification
             </x-primary-button>
         </form>

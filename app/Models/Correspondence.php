@@ -43,8 +43,14 @@ class Correspondence extends Model
         'document_path',
         'processed_at',
         'closed_at',
+        'notes',
         'created_by',
     ];
+
+    public function isConfidential(): bool
+    {
+        return $this->confidentiality === Confidentiality::Confidentiel;
+    }
 
     protected function casts(): array
     {
@@ -66,6 +72,16 @@ class Correspondence extends Model
      */
     protected static function booted(): void
     {
+        static::saving(function (self $correspondence) {
+            if ($correspondence->status === CorrespondenceStatus::Traite) {
+                $correspondence->processed_at ??= now();
+            } elseif ($correspondence->status === CorrespondenceStatus::Clos) {
+                $correspondence->closed_at ??= now();
+            } elseif ($correspondence->isDirty('status') && in_array($correspondence->status?->value, CorrespondenceStatus::open(), true)) {
+                $correspondence->processed_at = null;
+                $correspondence->closed_at = null;
+            }
+        });
         static::creating(function (self $correspondence) {
             if (blank($correspondence->reference)) {
                 $correspondence->reference = app(CorrespondenceReferenceGenerator::class)->next(

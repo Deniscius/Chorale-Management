@@ -39,7 +39,9 @@ final class CorrespondenceNotificationService
         $title = $correspondence->recipient_member_id === $member->id
             ? 'Un courrier vous est adressé'
             : 'Un courrier vous est confié';
-        $message = 'Le courrier « '.$correspondence->subject.' » (réf. '.$correspondence->reference.') '.($correspondence->recipient_member_id === $member->id ? 'vous est adressé.' : 'vous a été confié.');
+        // Phone screens, mailboxes and mail servers must not show a confidential subject.
+        $message = ($correspondence->isConfidential() ? 'Un courrier confidentiel' : 'Le courrier « '.$correspondence->subject.' »').' (réf. '.$correspondence->reference.') '.($correspondence->recipient_member_id === $member->id ? 'vous est adressé.' : 'vous a été confié.')
+            .($correspondence->isConfidential() ? ($member->user ? ' Consultez-le dans votre espace.' : ' Contactez le secrétariat pour en prendre connaissance.') : '');
 
         $result = ['application' => 0, 'email' => 0, 'failed' => 0];
         $notification = new PlatformReminderNotification(

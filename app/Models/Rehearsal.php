@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EventStatus;
 use App\Enums\RehearsalType;
+use App\Services\RehearsalChangeAnnouncer;
 use App\Tenancy\BelongsToTenant;
 use Database\Factories\RehearsalFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -23,6 +24,7 @@ class Rehearsal extends Model
     protected $fillable = [
         'choir_id',
         'rehearsal_rhythm_id',
+        'rhythm_date',
         'is_special',
         'date',
         'starts_at',
@@ -38,10 +40,16 @@ class Rehearsal extends Model
         'attendance_finalized_by',
     ];
 
+    protected static function booted(): void
+    {
+        static::updated(fn (self $rehearsal) => app(RehearsalChangeAnnouncer::class)->statusChanged($rehearsal));
+    }
+
     protected function casts(): array
     {
         return [
             'date' => 'date',
+            'rhythm_date' => 'date',
             'is_special' => 'boolean',
             'type' => RehearsalType::class,
             'status' => EventStatus::class,

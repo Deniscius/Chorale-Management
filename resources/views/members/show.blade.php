@@ -61,7 +61,7 @@
                         <p class="mt-1 text-sm text-slate-600">{{ $attendanceStats['present'] ?? 0 }} présence(s), {{ $attendanceStats['late'] ?? 0 }} retard(s), {{ $attendanceStats['absent'] ?? 0 }} absence(s), {{ $attendanceStats['excuse'] ?? 0 }} absence(s) excusée(s).</p>
                     </div>
                     <div class="max-h-96 overflow-auto">
-                        <table class="table min-w-full divide-y divide-slate-200 text-sm">
+                        <table {{ \App\Support\CardTable::attributes(['Date', 'Événement', 'Statut', 'Précision'], 2) }} class="table table-cards min-w-full divide-y divide-slate-200 text-sm">
                             <thead class="sticky top-0 bg-slate-50"><tr><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Événement</th><th class="px-4 py-3 text-left">Statut</th><th class="px-4 py-3 text-left">Précision</th></tr></thead>
                             <tbody class="divide-y divide-slate-100">
                                 @forelse($attendance as $row)
@@ -82,7 +82,7 @@
                         <p class="mt-1 text-sm text-slate-600">Historique des absences et retards transmis à la comptabilité. Les montants restent indicatifs.</p>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="table min-w-full divide-y divide-slate-200 text-sm">
+                        <table {{ \App\Support\CardTable::attributes(['Date', 'Événement', 'Incident', 'État', ...($canViewFinance ? ['Montant'] : [])], 2) }} class="table table-cards min-w-full divide-y divide-slate-200 text-sm">
                             <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Événement</th><th class="px-4 py-3 text-left">Incident</th><th class="px-4 py-3 text-left">État</th>@if($canViewFinance)<th class="px-4 py-3 text-right">Montant</th>@endif</tr></thead>
                             <tbody class="divide-y divide-slate-100">
                                 @forelse($incidents as $incident)
@@ -108,7 +108,7 @@
                         <x-stat-card label="Reste à verser" :value="number_format(max(0, $due - $paid), 0, ',', ' ').' FCFA'" :hint="number_format($incidentAmount, 0, ',', ' ').' FCFA d’incidents indicatifs'" icon="alert" color="amber" />
                     </div>
                     <div class="overflow-x-auto border-t border-slate-100">
-                        <table class="table min-w-full divide-y divide-slate-200 text-sm">
+                        <table {{ \App\Support\CardTable::attributes(['Période', 'Type', 'Attendu', 'Versé', 'Statut']) }} class="table table-cards min-w-full divide-y divide-slate-200 text-sm">
                             <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-left">Période</th><th class="px-4 py-3 text-left">Type</th><th class="px-4 py-3 text-right">Attendu</th><th class="px-4 py-3 text-right">Versé</th><th class="px-4 py-3 text-left">Statut</th></tr></thead>
                             <tbody class="divide-y divide-slate-100">
                                 @forelse($contributions as $contribution)
@@ -122,7 +122,7 @@
                 <section class="work-surface">
                     <div class="border-b border-slate-200 p-5"><h2 class="font-semibold text-slate-900">Opérations comptables liées</h2></div>
                     <div class="overflow-x-auto">
-                        <table class="table min-w-full divide-y divide-slate-200 text-sm">
+                        <table {{ \App\Support\CardTable::attributes(['Date', 'Référence', 'Libellé', 'Montant'], 3) }} class="table table-cards min-w-full divide-y divide-slate-200 text-sm">
                             <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Référence</th><th class="px-4 py-3 text-left">Libellé</th><th class="px-4 py-3 text-right">Montant</th></tr></thead>
                             <tbody class="divide-y divide-slate-100">
                                 @forelse($transactions as $transaction)

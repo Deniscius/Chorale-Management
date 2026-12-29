@@ -85,8 +85,9 @@ try {
     const name = 'Microphone guidé ' + Date.now();
     await dialog.getByLabel('Nom du matériel', { exact: true }).fill(name);
     await dialog
-        .getByLabel('Catégorie', { exact: true })
-        .selectOption('sonorisation');
+        .getByRole('combobox', { name: 'Catégorie', exact: true })
+        .fill('sonorisation');
+    await dialog.getByRole('option', { name: /sonorisation/i }).first().click();
     await dialog
         .getByLabel('Nombre d’objets identiques', { exact: true })
         .fill('2');

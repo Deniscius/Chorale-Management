@@ -4,6 +4,11 @@
     @if($commissions->isNotEmpty())
         <section class="mb-6"><h2 class="text-lg font-semibold text-slate-900">Mes commissions</h2><p class="mt-1 text-sm text-slate-600">Renseignez les activités réalisées, leur bilan et leurs coûts, puis générez le rapport de la commission que vous dirigez ou dont vous êtes l’associé.</p><div class="mt-3 report-directory">@foreach($commissions as $commission)<article class="report-entry"><p class="text-xs font-semibold text-choir-700">{{ \App\Models\ChoirCommission::moduleLabels()[$commission->module_key] ?? 'Commission' }}</p><h3 class="mt-2 font-semibold text-slate-900">{{ $commission->name }}</h3><p class="mt-1 line-clamp-2 text-sm text-slate-600">{{ $commission->mission }}</p><a href="{{ route('commissions.activities', $commission) }}" class="btn btn-primary mt-4">Préparer les activités et le bilan</a><a href="{{ route('reports.commission', $commission) }}" target="_blank" rel="noopener" class="btn btn-secondary mt-2">Voir le rapport préparé</a></article>@endforeach</div></section>
     @endif
+    @if($commissions->isEmpty() && ! ($canActivities || $canAccounting || $canMembers || $canAttendanceFinance || $canAudit || auth()->user()->can('view-attendance')))
+        <x-empty-state title="Aucun rapport pour votre rôle" message="Les rapports sont préparés par les responsables. Vos rendez-vous, vos présences et vos cotisations se trouvent dans votre carnet.">
+            <x-slot name="actions"><a href="{{ route('personal-notebook.show') }}" wire:navigate class="btn btn-primary">Ouvrir mon carnet</a></x-slot>
+        </x-empty-state>
+    @endif
     <div class="report-directory">
         @if($canActivities || $canAccounting || auth()->user()->can('view-attendance'))
             <section class="report-entry"><h2 class="text-xl font-semibold text-slate-900">Rapport complet d’une activité</h2><p class="mt-1 text-sm text-slate-600">Informations, participants, présences, compte rendu et point financier selon vos droits, avec le papier à en-tête officiel.</p><a href="{{ route('activities.index') }}" wire:navigate class="btn btn-secondary mt-4">Choisir une activité</a></section>

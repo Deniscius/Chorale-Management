@@ -62,7 +62,7 @@
     <div class="mt-4">
         <x-data-table id="resultats" :headers="[
             ['label' => 'Date d’envoi'],
-            ['label' => 'Destinataire'],
+            ['label' => 'Destinataire', 'primary' => true],
             ['label' => 'Répétition'],
             ['label' => 'Canal'],
             ['label' => 'Statut'],

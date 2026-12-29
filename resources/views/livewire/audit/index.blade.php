@@ -43,7 +43,7 @@
         @error('until') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
     </x-filter-bar>
     <x-data-table :headers="[
-        ['label' => 'Date'], ['label' => 'Auteur'], ['label' => 'Élément'], ['label' => 'Action'], ['label' => 'Modifications'],
+        ['label' => 'Date'], ['label' => 'Auteur'], ['label' => 'Élément', 'primary' => true], ['label' => 'Action'], ['label' => 'Modifications'],
     ]" caption="Historique des changements sensibles">
         @foreach ($this->events as $event)
             @php

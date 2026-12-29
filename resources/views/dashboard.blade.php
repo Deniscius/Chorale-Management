@@ -1,39 +1,29 @@
 <x-app-layout>
     <x-page-header title="Tableau de bord" icon="home"
-        subtitle="Vue d'ensemble de l'activité de la chorale et de ses commissions.">
+        subtitle="Vos rendez-vous et les rubriques de votre chorale.">
         <x-slot name="actions">
             <span class="text-sm text-slate-500">{{ now()->translatedFormat('l j F Y') }}</span>
         </x-slot>
     </x-page-header>
 
-    <x-welcome-actions />
-
-    @if($personalNotebook['member'])
-        <section class="work-surface mb-6 overflow-hidden">
-            <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <p class="text-sm font-semibold text-choir-700">Mon carnet personnel</p>
-                    <h2 class="mt-1 text-lg font-bold text-slate-900">
-                        {{ $personalNotebook['timeline']->count() }} rendez-vous à venir
-                    </h2>
-                    <p class="mt-1 text-sm text-slate-600">
-                        @if($personalNotebook['timeline']->first())
-                            Prochain : {{ $personalNotebook['timeline']->first()['title'] }},
-                            {{ $personalNotebook['timeline']->first()['at']->diffForHumans() }}.
-                        @else
-                            Aucun rendez-vous prévu dans les prochains jours.
-                        @endif
-                        @if($personalNotebook['outstanding'] > 0)
-                            · {{ number_format($personalNotebook['outstanding'], 0, ',', ' ') }} FCFA à régulariser.
-                        @endif
-                    </p>
-                </div>
-                <a href="{{ route('personal-notebook.show') }}" wire:navigate class="btn btn-primary shrink-0">
-                    <x-icon name="calendar" class="h-4 w-4" /> Ouvrir mon carnet
-                </a>
+    @php($next = $personalNotebook['member'] ? $personalNotebook['timeline']->first() : null)
+    @if($next)
+        <section class="next-event" aria-labelledby="next-event-title">
+            <div class="min-w-0">
+                <p class="text-sm">Votre prochain rendez-vous</p>
+                <h2 id="next-event-title">{{ $next['title'] }}</h2>
+                <p class="mt-1 text-base">{{ $next['at']->translatedFormat('l j F') }}@if($next['at']->format('H:i') !== '00:00') à {{ $next['at']->format('H:i') }}@endif{{ $next['venue'] ? ' · '.$next['venue'] : '' }}</p>
             </div>
+            <a href="{{ route('personal-notebook.show') }}" wire:navigate class="btn btn-next">Ouvrir mon carnet</a>
         </section>
+    @elseif($personalNotebook['member'])
+        <p class="mb-6 text-slate-700">Aucun rendez-vous prévu dans les prochains jours. <a href="{{ route('personal-notebook.show') }}" wire:navigate class="link">Ouvrir mon carnet</a></p>
     @endif
+    @if($personalNotebook['member'] && $personalNotebook['outstanding'] > 0)
+        <p class="mb-6 text-slate-700"><strong>{{ number_format($personalNotebook['outstanding'], 0, ',', ' ') }} FCFA</strong> de cotisation à régulariser. <a href="{{ route('personal-notebook.show') }}" wire:navigate class="link">Voir le détail</a></p>
+    @endif
+
+    <x-welcome-actions />
 
     <details class="work-surface p-4">
         <summary class="help-control cursor-pointer rounded-lg px-2 py-3 text-lg font-semibold text-slate-900">Voir les détails de la chorale</summary>

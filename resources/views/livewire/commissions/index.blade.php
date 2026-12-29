@@ -1,26 +1,27 @@
 <div class="space-y-6">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div><h1 class="text-2xl font-bold text-slate-900">Commissions</h1><p class="mt-1 text-sm text-slate-600">Chaque chorale crée ses propres commissions pour accompagner sa direction. Définissez leurs missions et leurs responsables.</p></div>
-        @can('manage-commissions')<button type="button" wire:click="create" class="btn btn-primary">Créer une commission</button>@endcan
-    </div>
+    <x-page-header title="Commissions" subtitle="Les équipes de la chorale, leurs missions et leurs responsables.">
+        <x-slot name="actions">
+            @can('manage-commissions')<button type="button" wire:click="create" class="btn btn-primary">Créer une commission</button>@endcan
+        </x-slot>
+    </x-page-header>
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach(\App\Models\ChoirCommission::statuses() as $key => $label)
-            <button type="button" wire:click="filterStatus('{{ $key }}')" aria-pressed="{{ $status === $key ? 'true' : 'false' }}" class="rounded-2xl border p-4 text-left transition focus-visible:ring-2 focus-visible:ring-sky-500 {{ $status === $key ? 'border-sky-500 bg-sky-50' : 'border-slate-200 bg-white hover:border-sky-300' }}"><span class="block text-sm text-slate-600">{{ $label }}</span><span class="mt-1 block text-2xl font-bold text-slate-900">{{ $counts[$key] }}</span></button>
+            <button type="button" wire:click="filterStatus('{{ $key }}')" aria-pressed="{{ $status === $key ? 'true' : 'false' }}" class="rounded-lg border px-4 py-3 text-left transition {{ $status === $key ? 'border-choir-700 bg-choir-50' : 'border-slate-200 bg-white hover:border-choir-300' }}"><span class="block text-sm text-slate-600">{{ $label }}</span><span class="mt-1 block text-2xl font-bold text-slate-900">{{ $counts[$key] }}</span></button>
         @endforeach
     </div>
-    <div class="work-surface p-4">
+    <x-filter-bar>
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div><label for="commission-search" class="text-sm font-medium">Rechercher</label><input id="commission-search" type="search" wire:model.live.debounce.300ms="search" maxlength="120" class="form-input mt-1 w-full" placeholder="Nom ou mission…"></div>
             <div><label for="commission-status" class="text-sm font-medium">Statut</label><x-choice id="commission-status" wire:model.live="status" class="form-select mt-1"><option value="">Tous les statuts</option>@foreach(\App\Models\ChoirCommission::statuses() as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</x-choice></div>
             <div><label for="commission-kind" class="text-sm font-medium">Type</label><x-choice id="commission-kind" wire:model.live="kindFilter" class="form-select mt-1"><option value="">Tous les types</option><option value="permanent">Permanentes</option><option value="ad_hoc">Ad hoc · temporaires</option></x-choice></div>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="mine" class="rounded border-slate-300">Mes commissions</label>
         </div>
-    </div>
+    </x-filter-bar>
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" wire:loading.class="opacity-60" wire:target="search,status,kindFilter,mine,filterStatus,gotoPage">
         @forelse($commissions as $commission)
             <article wire:key="commission-{{ $commission->id }}" class="work-surface flex flex-col p-5">
-                <div class="flex flex-wrap items-center gap-2 text-xs"><span class="rounded-full bg-slate-100 px-2.5 py-1 font-medium">{{ $commission->kind === 'ad_hoc' ? 'Ad hoc' : 'Permanente' }}</span><span class="rounded-full bg-sky-50 px-2.5 py-1 text-sky-800">{{ \App\Models\ChoirCommission::statuses()[$commission->status] }}</span></div>
-                <h2 class="mt-3 text-lg font-semibold"><button type="button" wire:click="view({{ $commission->id }})" class="text-left hover:text-sky-700 focus-visible:underline">{{ $commission->name }}</button></h2>
+                <div class="flex flex-wrap items-center gap-2 text-xs"><span class="rounded-full bg-slate-100 px-2.5 py-1 font-medium">{{ $commission->kind === 'ad_hoc' ? 'Ad hoc' : 'Permanente' }}</span><span class="rounded-full bg-choir-50 px-2.5 py-1 text-choir-800">{{ \App\Models\ChoirCommission::statuses()[$commission->status] }}</span></div>
+                <h2 class="mt-3 text-lg font-semibold"><button type="button" wire:click="view({{ $commission->id }})" class="text-left hover:text-choir-700 focus-visible:underline">{{ $commission->name }}</button></h2>
                 <p class="mt-2 line-clamp-3 break-words text-sm text-slate-600">{{ $commission->mission }}</p>
                 <p class="mt-4 text-sm text-slate-500">{{ $commission->starts_on->format('d/m/Y') }} → {{ $commission->ends_on?->format('d/m/Y') ?? 'Sans échéance' }}</p>
                 <p class="mt-1 text-sm font-medium">{{ $commission->members_count }} choriste(s)</p>
@@ -35,7 +36,7 @@
                 </div>
             </article>
         @empty
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center md:col-span-2 xl:col-span-3"><h2 class="font-semibold">Aucune commission à afficher</h2><p class="mt-2 text-sm text-slate-500">Essayez un autre filtre. La personne responsable de la chorale peut créer les équipes et définir leur mission.</p><button type="button" wire:click="filterStatus('')" class="mt-4 text-sm text-sky-700 underline">Afficher tous les statuts</button></div>
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center md:col-span-2 xl:col-span-3"><h2 class="font-semibold">Aucune commission à afficher</h2><p class="mt-2 text-sm text-slate-500">Essayez un autre filtre. La personne responsable de la chorale peut créer les équipes et définir leur mission.</p><button type="button" wire:click="filterStatus('')" class="mt-4 text-sm text-choir-700 underline">Afficher tous les statuts</button></div>
         @endforelse
     </div>
     {{ $commissions->links() }}

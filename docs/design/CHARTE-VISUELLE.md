@@ -29,7 +29,7 @@ Navigation │ contexte, année, compte
            │ tableau ou contenu de travail
 ```
 
-Sur téléphone : menu à ouverture explicite, actions qui passent à la ligne, zones tactiles d’au moins 44 px, tableaux défilants sans couper les actions. Le grand texte, les explications audio, les guides, le focus clavier et les confirmations restent disponibles.
+Sur téléphone : menu à ouverture explicite, actions qui passent à la ligne, zones tactiles d’au moins 44 px, tableaux présentés en fiches. Le grand texte, les explications audio, les guides, le focus clavier et les confirmations restent disponibles.
 
 ## Relecture du parti pris
 
@@ -61,3 +61,11 @@ La recherche accepte plusieurs mots et ignore les accents. Les intitulés se ré
 Les fiches de présence proposent d’abord les 30 jours passés et les 45 jours à venir, avec accès explicite à tout l’historique. Les choix indiquent jour, date, heure, lieu/intitulé et statut ; ils sont regroupés par aujourd’hui, à venir et passés. Les annulations sans données de présence sont masquées. Une fiche déjà renseignée ou directement sélectionnée reste accessible.
 
 Vérifications : `tests/browser/design.mjs` parcourt les modules sur ordinateur et téléphone ; `tests/browser/choices.mjs` vérifie recherche, clavier, choix Livewire, accessibilité et limites du menu à 1440 et 390 pixels. Ces scripts utilisent exclusivement la base locale fictive créée par `tests/browser/prepare.php` et complétée par `tests/browser/prepare-design.php`.
+
+## Listes sur téléphone
+
+Sous 640 px, `x-data-table` présente chaque ligne en fiche : le titre d’abord, puis les valeurs avec leur libellé, puis les actions écrites en toutes lettres. Les libellés viennent de `headers`. La première colonne sert de titre ; ajouter `'primary' => true` à une autre colonne quand elle identifie mieux la ligne (l’activité plutôt que sa date). Ne pas créer de tableau à la main pour une liste.
+
+`x-filter-bar` garde la recherche visible et replie les autres filtres derrière « Afficher les filtres », avec le nombre de filtres actifs. Placer les champs dans une première grille ; une seconde grille porte la classe `filter-extra`.
+
+`x-page-header` garde l’action principale (`btn-primary`) visible et replie les autres sous « Autres actions » dès qu’il y en a deux. Une seule action principale par écran.

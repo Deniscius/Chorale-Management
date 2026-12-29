@@ -9,7 +9,7 @@
     </x-page-header>
 
     @if(!$member)
-        <x-alert type="warning" title="Profil de choriste à compléter">
+        <x-alert tone="warning" title="Profil de choriste à compléter">
             Votre compte n’est pas encore rattaché à une fiche de choriste. Complétez vos informations personnelles pour activer votre carnet.
         </x-alert>
     @else

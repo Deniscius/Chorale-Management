@@ -27,7 +27,7 @@
         <p class="my-3 text-sm text-slate-600">Sélection issue d’une carte de synthèse. <a class="underline" href="{{ url()->current() }}" wire:navigate>Tout afficher</a></p>
     @endif
     <x-filter-bar class="mt-6">
-        <div class="grid gap-3 md:grid-cols-6">
+        <div class="grid gap-3 md:grid-cols-4">
             <div class="md:col-span-2">
                 <label for="search" class="sr-only">Rechercher</label>
                 <div class="relative">
@@ -62,7 +62,7 @@
                 </x-choice>
             </div>
 
-            <div>
+            <div class="md:col-span-2">
                 <label for="category" class="sr-only">Poste</label>
                 <x-choice id="category" wire:model.live="category"
                     class="form-select">
@@ -73,7 +73,7 @@
                 </x-choice>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 md:col-span-2">
                 <x-choice aria-label="Mois" id="month" wire:model.live="month"
                     class="form-select">
                     <option value="">Mois</option>
@@ -92,6 +92,11 @@
             </div>
         </div>
 
+        <div class="filter-extra mt-3 grid gap-3 md:grid-cols-2">
+            <div><label for="transaction-activity-filter" class="form-label">Activité</label><x-choice id="transaction-activity-filter" wire:model.live="activityId" class="form-select"><option value="">Toutes les activités</option>@foreach($this->activities as $activity)<option value="{{ $activity->id }}">{{ $activity->title }}</option>@endforeach</x-choice></div>
+            <div><label for="transaction-account-filter" class="form-label">Compte d’opération</label><x-choice id="transaction-account-filter" wire:model.live="accountId" class="form-select"><option value="">Tous les comptes</option>@foreach($this->accounts as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}{{ $account->is_active ? '' : ' (désactivé)' }}</option>@endforeach</x-choice></div>
+        </div>
+
         @if ($this->search !== '' || $this->type !== '' || $this->status !== '' || $this->category !== '' || $this->month !== '' || $this->year !== '' || $activityId || $accountId)
             <div class="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3">
                 <span class="text-xs text-slate-500">Filtres actifs</span>
@@ -103,10 +108,6 @@
         @endif
     </x-filter-bar>
 
-    <div class="my-4 grid gap-4 md:grid-cols-2">
-        <div><label for="transaction-activity-filter" class="form-label">Activité</label><x-choice id="transaction-activity-filter" wire:model.live="activityId" class="form-select"><option value="">Toutes les activités</option>@foreach($this->activities as $activity)<option value="{{ $activity->id }}">{{ $activity->title }}</option>@endforeach</x-choice></div>
-        <div><label for="transaction-account-filter" class="form-label">Compte d’opération</label><x-choice id="transaction-account-filter" wire:model.live="accountId" class="form-select"><option value="">Tous les comptes</option>@foreach($this->accounts as $account)<option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}{{ $account->is_active ? '' : ' (désactivé)' }}</option>@endforeach</x-choice></div>
-    </div>
     @if($this->selectedActivity)
         <section class="work-surface my-4 p-4" aria-label="Contexte de l’activité">
             <h2 class="text-lg">{{ $this->selectedActivity->title }}</h2>
@@ -119,7 +120,7 @@
         <x-data-table id="resultats" :headers="[
             ['label' => 'Référence'],
             ['label' => 'Date'],
-            ['label' => 'Libellé'],
+            ['label' => 'Libellé', 'primary' => true],
             ['label' => 'Nature'],
             ['label' => 'Poste'],
             ['label' => 'Compte'],

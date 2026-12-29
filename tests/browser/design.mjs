@@ -53,6 +53,7 @@ try {
         if (index % 10 === 9) console.log(`${index + 1} module routes verified on desktop and mobile`);
     }
     await page.goto(origin + '/membres');
+    await page.getByRole('button', { name: 'Autres actions', exact: true }).click();
     await page.getByRole('button', { name: 'Nouvel intervenant extérieur', exact: true }).click();
     await page.getByRole('heading', { name: 'Nouvel intervenant extérieur', exact: true }).waitFor();
     await page.locator('#members-form-status').waitFor({ state: 'visible' });

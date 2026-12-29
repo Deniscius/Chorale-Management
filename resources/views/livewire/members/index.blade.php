@@ -28,7 +28,7 @@
     </div>
 
     {{-- Filtres --}}
-    <div class="work-surface mt-6 p-4">
+    <x-filter-bar class="mt-6">
         <div class="grid gap-3 md:grid-cols-4">
             <div class="md:col-span-2">
                 <label for="search" class="sr-only">Rechercher</label>
@@ -74,26 +74,19 @@
                 </button>
             </div>
         @endif
-    </div>
+    </x-filter-bar>
 
     {{-- Liste --}}
-    <div class="work-surface mt-4 overflow-hidden">
-        <div class="overflow-x-auto">
-            <table id="resultats" class="table min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
-                    <tr>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Choriste</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Voix / pupitre</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Rôle</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Contact</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Statut</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Adhésion</th>
-                        @if ($this->canManage())
-                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Actions</th>
-                        @endif
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
+    <div class="mt-4">
+        <x-data-table id="resultats" :headers="[
+            ['label' => 'Choriste'],
+            ['label' => 'Voix / pupitre'],
+            ['label' => 'Rôle'],
+            ['label' => 'Contact'],
+            ['label' => 'Statut'],
+            ['label' => 'Adhésion'],
+            ...($this->canManage() ? [['label' => 'Actions', 'align' => 'text-right']] : []),
+        ]">
                     @forelse ($this->members as $member)
                         <tr wire:key="member-{{ $member->id }}" class="transition hover:bg-slate-50">
                             <td class="whitespace-nowrap px-4 py-3">
@@ -103,7 +96,7 @@
                                     </span>
                                     <div>
                                         <a href="{{ route('members.show', $member) }}" wire:navigate
-                                            class="text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-blue-700 hover:decoration-blue-400">
+                                            class="text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-choir-700 hover:decoration-choir-400">
                                             {{ $member->full_name }}
                                         </a>
                                         @if ($member->choir)
@@ -155,15 +148,15 @@
                                             <button type="button" wire:click="manageAccess({{ $member->id }})"
                                                 class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
                                                 title="{{ $member->hasAccount() ? "Modifier le rôle" : "Attribuer un rôle" }}">
-                                                <x-icon name="lock" class="h-4 w-4" />
+                                                <x-icon name="lock" class="h-4 w-4" /><span class="action-text">Accès</span>
                                             </button>
                                         @endcan
                                         <button type="button" wire:click="edit({{ $member->id }})"
                                             class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-                                            title="Modifier">
+                                            title="Modifier" aria-label="Modifier">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-                                            </svg>
+                                            </svg><span class="action-text">Modifier</span>
                                         </button>
                                         @if ($member->status->value === 'inactif')
                                             <x-confirm-action :call="'unban('.$member->id.')'" title="Réautoriser ce choriste" :message="'Réautoriser '.$member->full_name.' à accéder à la chorale ?'" label="Réautoriser" trigger-class="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50" />
@@ -185,9 +178,7 @@
                             </td>
                         </tr>
                     @endforelse
-                </tbody>
-            </table>
-        </div>
+        </x-data-table>
     </div>
 
     <div class="mt-4">

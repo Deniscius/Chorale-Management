@@ -25,7 +25,7 @@
         <p class="my-3 text-sm text-slate-600">Sélection issue d’une carte de synthèse. <a class="underline" href="{{ url()->current() }}" wire:navigate>Tout afficher</a></p>
     @endif
     <x-filter-bar class="mt-6">
-        <div class="grid gap-3 md:grid-cols-6">
+        <div class="grid gap-3 md:grid-cols-4">
             <div class="md:col-span-2">
                 <label for="search" class="sr-only">Rechercher</label>
                 <div class="relative">
@@ -71,7 +71,7 @@
                 </x-choice>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 md:col-span-3">
                 <x-choice id="serviceId" wire:model.live="serviceId"
                     class="form-select">
                     <option value="">Tous les services</option>
@@ -137,7 +137,7 @@
             ['label' => 'Date'],
             ['label' => 'Type'],
             ['label' => 'Correspondant'],
-            ['label' => 'Objet'],
+            ['label' => 'Objet', 'primary' => true],
             ['label' => 'Service'],
             ['label' => 'Statut'],
             ['label' => 'Actions', 'align' => 'text-right'],

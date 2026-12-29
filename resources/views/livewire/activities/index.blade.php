@@ -93,7 +93,7 @@
     <div class="mt-4">
         <x-data-table id="resultats" :headers="[
             ['label' => 'Date'],
-            ['label' => 'Activité'],
+            ['label' => 'Activité', 'primary' => true],
             ['label' => 'Type'],
             ['label' => 'Lieu'],
             ['label' => 'Commission'],

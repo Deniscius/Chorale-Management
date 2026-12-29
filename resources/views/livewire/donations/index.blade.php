@@ -90,7 +90,7 @@
     <div class="mt-4">
         <x-data-table id="resultats" :headers="[
             ['label' => 'Date'],
-            ['label' => 'Donateur'],
+            ['label' => 'Donateur', 'primary' => true],
             ['label' => 'Nature'],
             ['label' => 'Type de donateur'],
             ['label' => 'Motif'],

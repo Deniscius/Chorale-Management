@@ -21,7 +21,7 @@
     @php($selectedYear = $managementYears->selected())
     @php($availableYears = $managementYears->available())
     @if($availableYears->isNotEmpty())
-        <form method="POST" action="{{ route('management-years.select') }}" class="management-year-form flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+        <form method="POST" action="{{ route('management-years.select') }}" class="management-year-form flex items-center gap-2">
             @csrf
             <label for="management-year-selector" class="text-xs font-semibold text-slate-600">Année de travail</label>
             <x-choice id="management-year-selector" name="management_year_id" onchange="this.form.submit()" class="max-w-44 rounded-lg border-slate-300 bg-white text-xs font-medium sm:max-w-52 sm:text-sm" aria-describedby="management-year-range">
@@ -37,7 +37,7 @@
         </form>
     @endif
     @can('manage-settings')
-        <a href="{{ route('settings.management-years') }}" wire:navigate aria-label="Gérer les années" class="help-control inline-flex items-center justify-center gap-2 text-xs font-semibold text-choir-700"><x-icon name="calendar" class="h-4 w-4 sm:hidden" /><span class="hidden sm:inline">Gérer les années</span></a>
+        <a href="{{ route('settings.management-years') }}" wire:navigate aria-label="Gérer les années" class="help-control hidden items-center justify-center gap-2 text-xs font-semibold text-choir-700 sm:inline-flex">Gérer les années</a>
     @endcan
 
     <div class="relative" x-data="notificationCenter({

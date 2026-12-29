@@ -4,13 +4,18 @@
 
 # Gestion Chorale
 
-Application interne de gestion pour une chorale paroissiale. Elle centralise les
-choristes, le répertoire liturgique, les répétitions et célébrations, l'inventaire
-des instruments, le courrier, les activités et la comptabilité — avec un contrôle
-d'accès par rôle (RBAC) et une interface entièrement en français.
+Plateforme de gestion pour chorales paroissiales. Chaque chorale dispose d'un
+espace isolé qui centralise ses choristes, son répertoire liturgique, ses
+répétitions et célébrations, ses présences, ses instruments, son courrier, ses
+activités et sa comptabilité — avec un contrôle d'accès par rôle (RBAC) et une
+interface entièrement en français.
 
-> Application privée : l'inscription publique est désactivée. Les comptes sont
-> créés par un administrateur depuis le module **Utilisateurs**.
+> Un responsable crée l'espace de sa chorale sur `/creer-un-espace` (si
+> `TENANT_REGISTRATION_ENABLED=true`) : essai de 72 heures, puis abonnement
+> mensuel. Les comptes sont ensuite créés par l'administrateur de la chorale, ou
+> demandés depuis l'adresse de la chorale (`/c/{slug}/inscription`).
+> Voir [les espaces clients](docs/TENANCY.md), [l'abonnement](docs/ABONNEMENT-MENSUEL.md)
+> et [le portail propriétaire](docs/PLATFORM.md).
 
 ---
 
@@ -51,13 +56,15 @@ interactions de la coque (menus, notifications, fenêtres modales).
 
 | Module | Écrans | Contenu |
 | --- | --- | --- |
-| **Choristes** | `/membres` | Fiches choristes, voix, statuts, rattachement à une chorale, comptes associés |
-| **Commission liturgique** | `/oeuvres`, `/repetitions`, `/celebrations`, `/temps-liturgiques`, `/rappels` | Répertoire, programme des répétitions (compte rendu assisté), célébrations et concerts, années liturgiques, journal des rappels |
-| **Commission des instruments** | `/instruments`, `/instruments/mouvements`, `/instruments/maintenance`, `/instruments/ensembles` | Inventaire, prêts et mouvements, maintenance, ensembles instrumentaux |
-| **Secrétariat** | `/courriers`, `/activites` | Courrier entrant/sortant, suivi de traitement, activités et participants |
-| **Comptabilité** | `/transactions`, `/budgets`, `/cotisations`, `/dons` | Recettes et dépenses, budgets annuels, cotisations des choristes, dons |
-| **Administration** | `/utilisateurs` | Comptes d'accès et rôles (réservé à l'administrateur) |
-| **Pilotage** | `/dashboard` | Indicateurs consolidés et échéances à venir |
+| **Choristes** | `/membres`, `/choristes/accueil-et-suivi` | Fiches choristes, voix, statuts, rattachement à une chorale, comptes associés, accueil et suivi |
+| **Commissions** | `/commissions`, `/documents` | Équipes, responsables et délégations, archives documentaires, bilans d'activités |
+| **Commission liturgique** | `/oeuvres`, `/repetitions`, `/celebrations`, `/temps-liturgiques`, `/mon-pupitre`, `/rappels` | Répertoire, programme et rythmes des répétitions (compte rendu assisté), espace par pupitre, célébrations et concerts, années liturgiques, journal des rappels |
+| **Commission des instruments** | `/instruments`, `/instruments/mouvements`, `/instruments/maintenance`, `/instruments/ensembles`, `/instruments/articles` | Inventaire, étiquettes, prêts et mouvements, maintenance, ensembles instrumentaux |
+| **Secrétariat** | `/courriers`, `/activites`, `/secretariat/presences`, `/messages` | Courrier entrant/sortant, suivi de traitement, activités et participants, fiches de présence, messages groupés |
+| **Comptabilité** | `/transactions`, `/budgets`, `/cotisations`, `/dons`, `/comptabilite/*` | Recettes et dépenses, budgets annuels, cotisations des choristes, dons, comptes d'opération, avances des choristes, synthèse |
+| **Administration** | `/utilisateurs`, `/parametres/*`, `/administration/journal` | Comptes d'accès et rôles, identité de la chorale, en-têtes, années, types de contribution, journal (réservé à l'administrateur) |
+| **Pilotage** | `/dashboard`, `/rapports`, `/mon-carnet` | Indicateurs consolidés, centre de rapports, carnet personnel |
+| **Plateforme** | `/plateforme` | Portail du propriétaire, séparé des chorales et protégé par double authentification |
 
 Chaque écran de liste propose la recherche, des filtres, la pagination en français
 et les actions adaptées aux droits de l'utilisateur.
@@ -90,14 +97,20 @@ Le contrôle d'accès repose sur trois mécanismes complémentaires :
 | Rôle | Choristes | Liturgique | Instruments | Courriers | Activités | Comptabilité | Utilisateurs |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Administrateur | É | É | É | É | É | É | É |
-| Directeur de la chorale | É | É | É | É | É | É | — |
+| Présidente ou responsable de la chorale | É | É | É | É | É | É | — |
 | Commission liturgique | L | É | L | — | L | — | — |
 | Commission des instruments | L | — | É | — | L | — | — |
 | Commission Vie culturelle | L | — | — | L | É | — | — |
-| Commission Suivi et Formation | L | É | — | — | L | — | — |
+| Commission Suivi et Formation | L | — | — | — | L | — | — |
 | Trésorier | L | — | — | L | L | É | — |
 | Secrétaire | É | L | — | É | L | — | — |
 | Choriste | L | L | — | — | L | — | — |
+
+Cette matrice décrit les droits du rôle seul. L'affectation à une commission active
+ajoute la lecture du module associé, et sa responsabilité ou son association y
+ajoute l'écriture : voir [profils et accès](docs/PROFILS-ET-ACCES.md) et
+[délégations](docs/STOCKAGE-ET-DELEGATIONS.md). Les présences suivent leurs propres
+règles (`view-attendance`, `manage-attendance`, `finalize-attendance`).
 
 Les droits d'écriture sont toujours inclus dans les droits de lecture : un rôle ne
 peut jamais modifier un module qu'il ne peut pas consulter (vérifié par un test).
@@ -155,7 +168,7 @@ Mot de passe commun : **`password`**
 | Adresse | Rôle |
 | --- | --- |
 | `admin@chorale.ci` | Administrateur |
-| `directeur@chorale.ci` | Directeur de la chorale |
+| `directeur@chorale.ci` | Présidente ou responsable de la chorale |
 | `liturgique@chorale.ci` | Commission liturgique |
 | `instruments@chorale.ci` | Commission des instruments |
 | `tresorerie@chorale.ci` | Trésorier |
@@ -318,6 +331,10 @@ php artisan chorale:send-reminders --dry-run       # simulation, rien n'est envo
 php artisan chorale:send-reminders --rehearsal=12  # cibler une répétition
 php artisan schedule:list                          # vérifier la planification
 ```
+
+Sans planificateur sur l'hébergement (Render gratuit), le workflow GitHub
+`reminders.yml` appelle `/internal/reminders/run`, qui synchronise les abonnements,
+les cotisations et les répétitions avant d'envoyer les rappels.
 
 **Garanties**
 

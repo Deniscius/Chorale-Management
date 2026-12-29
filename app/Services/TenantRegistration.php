@@ -22,6 +22,7 @@ final class TenantRegistration
                 'church_project_chorale_id' => $data['church_project_chorale_id'] ?? null,
                 'church_project_paroisse_id' => $data['church_project_paroisse_id'] ?? null,
                 'church_project_doyenne_id' => $data['church_project_doyenne_id'] ?? null,
+                'church_project_paroisse_name' => $data['church_project_paroisse_name'] ?? null,
             ]);
             $tenant->forceFill(['trial_started_at' => now(), 'trial_ends_at' => now()->addHours(72)])->save();
 

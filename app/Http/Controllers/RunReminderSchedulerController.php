@@ -6,6 +6,7 @@ use App\Services\GitHubActionsTokenVerifier;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 final class RunReminderSchedulerController extends Controller
 {
@@ -15,6 +16,8 @@ final class RunReminderSchedulerController extends Controller
         abort_unless(is_string($provided) && $oidc->verify($provided), 401, 'Authentification requise.');
 
         $dryRun = $request->boolean('dry_run');
+        // Renewals come first: the next steps skip spaces whose access has expired.
+        $subscriptionsSynced = $dryRun ? null : $this->syncSubscriptions($console);
         $syncExit = $dryRun ? 0 : $console->call('chorale:sync-contributions');
         $rehearsalSyncExit = $dryRun ? 0 : $console->call('chorale:sync-rehearsals');
         $reminderExit = $console->call('chorale:send-reminders', $dryRun ? ['--dry-run' => true, '--inline' => true] : ['--inline' => true]);
@@ -23,9 +26,28 @@ final class RunReminderSchedulerController extends Controller
         return response()->json([
             'ok' => $exit === 0,
             'mode' => $dryRun ? 'simulation' : 'delivery',
+            'subscriptions_synced' => $subscriptionsSynced,
             'contributions_synced' => ! $dryRun && $syncExit === 0,
             'rehearsals_synced' => ! $dryRun && $rehearsalSyncExit === 0,
             'ran_at' => now()->toIso8601String(),
         ], $exit === 0 ? 200 : 500)->header('Cache-Control', 'no-store, private');
+    }
+
+    /**
+     * Null when Chariow is not configured. A provider outage is reported without failing
+     * the request, otherwise the caller would retry and hold back the reminders.
+     */
+    private function syncSubscriptions(Kernel $console): ?bool
+    {
+        if (! config('tenancy.chariow.api_key') || ! config('tenancy.chariow.product_id')) {
+            return null;
+        }
+        // Bounded batch: the caller waits for this response. Oldest checks go first.
+        $synced = $console->call('chorale:sync-subscriptions', ['--limit' => 25]) === 0;
+        if (! $synced) {
+            Log::warning('Synchronisation des abonnements incomplète.');
+        }
+
+        return $synced;
     }
 }

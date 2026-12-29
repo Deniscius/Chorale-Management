@@ -1,8 +1,8 @@
-> Base Neon avec application sur Render : [audit et procédure de migration sans perte](docs/MIGRATION-NEON.md). Aucune bascule automatique.
-
-> Migration PostgreSQL, démarrage sur une base neuve et règles comptables : [guide détaillé](docs/POSTGRESQL.md).
-
 # Gestion Chorale
+
+> **Documentation** : [toute la documentation](docs/README.md) ·
+> [guide d'utilisation](docs/GUIDE-UTILISATEUR.md) ·
+> [mettre une version en ligne](docs/MISE-EN-LIGNE.md)
 
 Plateforme de gestion pour chorales paroissiales. Chaque chorale dispose d'un
 espace isolé qui centralise ses choristes, son répertoire liturgique, ses
@@ -40,11 +40,12 @@ interface entièrement en français.
 | Élément | Version / choix |
 | --- | --- |
 | Framework | Laravel 12 |
-| Langage | PHP 8.2 |
+| Langage | PHP 8.2 ou plus (8.4 dans l'image de production) |
 | Composants d'interface | Livewire 4 (pages entières et formulaires) |
 | Styles | Tailwind CSS 3 (design system centralisé) |
 | Authentification | Laravel Breeze (sessions) |
-| Base de données | PostgreSQL par défaut, SQLite pour les tests rapides |
+| Base de données | PostgreSQL (Neon en production), SQLite pour les tests rapides |
+| Hébergement | Render, image Docker (`Dockerfile`, `render.yaml`) |
 | File d'attente / cache / sessions | `database` (aucun service externe requis) |
 
 Aucune dépendance JavaScript lourde : Alpine.js est fourni par Livewire pour les
@@ -123,7 +124,7 @@ peut jamais modifier un module qu'il ne peut pas consulter (vérifié par un tes
 
 - PHP **8.2+** avec les extensions `pdo_pgsql` (ou `pdo_sqlite`), `mbstring`, `openssl`
 - Composer 2
-- Node.js **18+** et npm
+- Node.js **22** et npm (version utilisée pour l'image de production)
 
 ### Mise en route
 
@@ -151,13 +152,15 @@ L'application est disponible sur <http://127.0.0.1:8000>.
 
 ### Données de démonstration
 
-Le seeder crée deux chorales, une soixantaine de choristes, un répertoire
+Le seeder remplit l'espace initial, dont l'accès est gratuit : deux chorales, une soixantaine de choristes, un répertoire
 liturgique, des répétitions, des instruments, du courrier, des activités et un
 exercice comptable complet.
 
 ```bash
-php artisan migrate:fresh --seed   # réinitialisation complète
+php artisan migrate:fresh --seed   # efface TOUTE la base, puis la remplit
 ```
+
+Les données de démonstration sont refusées quand `APP_ENV=production`.
 
 ---
 
@@ -193,7 +196,10 @@ app/
 │   └── Concerns/            InteractsWithModule (helpers d'autorisation)
 ├── Models/                  Modèles Eloquent
 ├── Providers/               Gates, garde-fous Eloquent
-└── Support/                 Utilitaires (formatage monétaire, etc.)
+├── Observers/               Journal des modifications
+├── Services/                Règles métier (cotisations, rappels, accès…)
+├── Support/                 Utilitaires (formatage monétaire, etc.)
+└── Tenancy/                 Isolation des chorales
 
 resources/
 ├── css/app.css              Design system (classes composants)
@@ -204,8 +210,12 @@ resources/
 
 tests/
 ├── Concerns/                Outils d'analyse (compteur de requêtes SQL)
-└── Feature/
-    └── Analysis/            Audit automatisé (performance, intégrité, RBAC)
+├── Feature/                 Règles métier et écrans
+│   └── Analysis/            Audit automatisé (performance, intégrité, RBAC)
+├── Unit/                    Configuration et services isolés
+├── browser/                 Parcours dans un vrai navigateur (Playwright, axe)
+├── deployment/              Contrôles de l'outil de migration
+└── js/                      Modules JavaScript
 ```
 
 ---
@@ -306,7 +316,7 @@ DB_BUSY_TIMEOUT=5000      # attente au lieu d'une erreur « database is locked �
 DB_SYNCHRONOUS=normal     # bon compromis durabilité / performance
 ```
 
-Pour un déploiement multi-utilisateurs, préférer MySQL ou PostgreSQL.
+Pour un déploiement multi-utilisateurs, utiliser PostgreSQL.
 
 ### 9. Mesurer avant d'optimiser
 
@@ -323,7 +333,9 @@ php artisan test --filter=QueryBudgetTest
 
 Chaque matin, le planificateur envoie aux choristes **actifs** un rappel pour la
 répétition ayant lieu dans *N* jours : date, horaire, lieu et programme
-d'œuvres. Le message part par e-mail et, si le canal est activé, par SMS.
+d'œuvres. Le message part dans l'application, par e-mail et, si le canal est activé,
+par SMS. Si la répétition est ensuite annulée, les personnes déjà prévenues
+reçoivent l'annulation ; si elle est rétablie, elles en sont aussi informées.
 
 ```bash
 php artisan chorale:send-reminders                 # envoi réel
@@ -334,7 +346,8 @@ php artisan schedule:list                          # vérifier la planification
 
 Sans planificateur sur l'hébergement (Render gratuit), le workflow GitHub
 `reminders.yml` appelle `/internal/reminders/run`, qui synchronise les abonnements,
-les cotisations et les répétitions avant d'envoyer les rappels.
+les cotisations et les répétitions avant d'envoyer les rappels. Il passe trois fois
+par jour, vers 8 h, 12 h et 17 h.
 
 **Garanties**
 
@@ -386,7 +399,16 @@ l'enregistre.
 ```bash
 php artisan test                       # suite complète
 php artisan test --filter=Analysis     # audit applicatif uniquement
+npm run test:ui                        # modules JavaScript
 ```
+
+Les parcours navigateur (`npm run test:accessibility`, `test:material`,
+`test:profiles`, `test:documents`, `test:mobile`, `test:design`, `test:reports`)
+utilisent un jeu de données local : voir
+[leur préparation](docs/ACCESSIBILITE.md#tests-reproductibles-dans-un-environnement-local-isolé).
+
+GitHub relance les tests sur SQLite et PostgreSQL, les parcours navigateur et
+l'image de production à chaque demande de fusion.
 
 ### Couverture de l'audit (`tests/Feature/Analysis/`)
 
@@ -415,6 +437,10 @@ les requêtes, identifier les motifs répétés et détecter les signatures N+1.
 ---
 
 ## Déploiement en production
+
+Le site actuel est hébergé sur Render : suivre
+[Mettre une version en ligne](docs/MISE-EN-LIGNE.md). Les étapes ci-dessous
+concernent un serveur classique.
 
 ### 1. Configuration
 
@@ -525,7 +551,3 @@ php artisan queue:work --tries=3 --timeout=90
 ## Licence
 
 Projet interne. Tous droits réservés à la chorale.
-
-Les corrections de l’audit et les étapes de déploiement sont décrites dans [docs/AUDIT-CORRECTIONS.md](docs/AUDIT-CORRECTIONS.md).
-
-- [Visibilité des documents importés](docs/VISIBILITE-DOCUMENTS.md)

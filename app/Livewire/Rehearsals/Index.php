@@ -10,6 +10,7 @@ use App\Models\Rehearsal;
 use App\Models\RehearsalAttendance;
 use App\Services\ChoraleAssistant;
 use App\Services\ManagementYearContext;
+use App\Services\RehearsalChangeAnnouncer;
 use App\Services\ReminderDispatcher;
 use App\Support\SearchTerms;
 use App\Tenancy\TenantContext;
@@ -109,10 +110,15 @@ class Index extends Component
         if ($rehearsal->attendance_finalized_at !== null || $rehearsal->attendances()->exists()) {
             throw ValidationException::withMessages(['operation' => 'Cette répétition possède une fiche de présence. Conservez-la et changez son statut plutôt que de la supprimer.']);
         }
-        if ($rehearsal->rehearsal_rhythm_id !== null && $rehearsal->date->gte(today())) {
-            // Deleting the row would free its slot and the weekly rhythm would plan it again.
+        $upcoming = $rehearsal->date->gte(today());
+        $announced = $upcoming && $rehearsal->status !== EventStatus::Annulee && app(RehearsalChangeAnnouncer::class)->wasAnnounced($rehearsal);
+        if ($announced || ($upcoming && $rehearsal->rehearsal_rhythm_id !== null)) {
+            // Deleting the row would free its slot for the weekly rhythm, and
+            // lose track of the members who must hear about the cancellation.
             $rehearsal->update(['status' => EventStatus::Annulee]);
-            $this->dispatch('toast', type: 'success', message: 'Répétition annulée. Le rythme hebdomadaire ne la reprogrammera pas.');
+            $this->dispatch('toast', type: 'success', message: 'Répétition annulée.'
+                .($announced && config('chorale.reminders.enabled') ? ' Les choristes déjà prévenus en sont informés.' : '')
+                .($rehearsal->rehearsal_rhythm_id !== null ? ' Le rythme hebdomadaire ne la reprogrammera pas.' : ''));
 
             return;
         }

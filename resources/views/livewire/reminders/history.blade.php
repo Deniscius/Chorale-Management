@@ -83,6 +83,9 @@
                         @if ($reminder->rehearsal)
                             {{ $reminder->rehearsal->date->translatedFormat('d M Y') }}
                             <p class="text-xs text-slate-500">{{ $reminder->rehearsal->venue ?: '—' }}</p>
+                            @if ($reminder->kind !== \App\Enums\ReminderKind::Rappel)
+                                <p class="text-xs font-semibold text-slate-700">{{ $reminder->kind->label() }}</p>
+                            @endif
                         @else
                             <span class="text-slate-400">—</span>
                         @endif

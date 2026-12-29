@@ -47,6 +47,11 @@ class Correspondence extends Model
         'created_by',
     ];
 
+    public function isConfidential(): bool
+    {
+        return $this->confidentiality === Confidentiality::Confidentiel;
+    }
+
     protected function casts(): array
     {
         return [

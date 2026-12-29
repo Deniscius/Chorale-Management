@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EventStatus;
 use App\Enums\RehearsalType;
+use App\Services\RehearsalChangeAnnouncer;
 use App\Tenancy\BelongsToTenant;
 use Database\Factories\RehearsalFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -38,6 +39,11 @@ class Rehearsal extends Model
         'attendance_finalized_at',
         'attendance_finalized_by',
     ];
+
+    protected static function booted(): void
+    {
+        static::updated(fn (self $rehearsal) => app(RehearsalChangeAnnouncer::class)->statusChanged($rehearsal));
+    }
 
     protected function casts(): array
     {

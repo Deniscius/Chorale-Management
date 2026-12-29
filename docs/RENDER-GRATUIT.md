@@ -29,7 +29,7 @@ Les variables principales sont désormais :
 | DB_URL | URL directe Neon confidentielle, avec sslmode=verify-full |
 | DB_SSLROOTCERT | /etc/ssl/certs/ca-certificates.crt |
 
-`APP_KEY` reste inchangée. La connexion cible utilise Neon avec vérification TLS du certificat et du nom d’hôte ; les règles réseau sont à valider pour les services Render. Les en-têtes proxy non vérifiés ne sont pas acceptés. L’origine HTTPS est fixée explicitement pour les liens, formulaires et signatures. Les limites par IP peuvent être partagées entre visiteurs derrière les proxies Render ; une configuration explicite des proxies entrants est à vérifier pour une exploitation commerciale.
+`APP_KEY` reste inchangée. La connexion cible utilise Neon avec vérification TLS du certificat et du nom d’hôte ; les règles réseau sont à valider pour les services Render. Les en-têtes proxy non vérifiés ne sont pas acceptés. L’origine HTTPS est fixée explicitement pour les liens, formulaires et signatures. `CLIENT_IP_HEADER=CF-Connecting-IP` rend les limites de tentatives propres à chaque visiteur : l’entrée de Render réécrit cet en-tête, contrairement à `X-Forwarded-For` qu’un visiteur peut falsifier. Ne définir cette variable que chez un hébergeur offrant cette garantie. Pour la contrôler après déploiement, envoyer une requête de connexion avec un faux `CF-Connecting-IP` : l’adresse enregistrée dans la table `sessions` doit rester la vraie.
 
 Les trois anciens champs PLATFORM_BOOTSTRAP_EMAIL, PLATFORM_BOOTSTRAP_PASSWORD et PLATFORM_BOOTSTRAP_TOTP_SECRET ne sont plus nécessaires avec l’assistant. Les retirer après installation réussie s’ils ont été renseignés. Ne jamais copier leurs valeurs dans une conversation ou un dépôt.
 

@@ -109,6 +109,7 @@ final class ActivityParticipationFeeTest extends TestCase
             ]);
             $startsAt = now()->addWeek()->startOfHour();
             $activity = Activity::factory()->create([
+                'status' => 'planifiee',
                 'title' => 'Sortie déjà programmée', 'starts_at' => $startsAt, 'ends_at' => $startsAt->copy()->addHours(2),
                 'choir_commission_id' => $commission->id,
                 'participation_fee_enabled' => false,

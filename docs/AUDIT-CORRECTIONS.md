@@ -54,3 +54,8 @@ Chaque règle ci-dessous est protégée par `tests/Feature/FunctionalAuditTest.p
 - **Répétitions** : `rehearsals.rhythm_date` garde la date d'origine, donc une séance déplacée n'est pas recréée. Supprimer une séance à venir du rythme l'annule. Une séance avec fiche de présence ne se supprime pas, et une fiche ne se finalise pas avant l'événement.
 - **Instruments** : un instrument encore prêté ne se supprime pas.
 - **Écrans** : une action refusée affiche une courte explication au lieu d'une page d'erreur.
+- **Annulation d'une répétition** : les choristes déjà prévenus, et eux seuls, reçoivent l'annulation par les mêmes canaux, puis un message de maintien si elle est rétablie. Tout est consigné dans le journal des rappels (`reminders.kind`). Une répétition déjà annoncée s'annule au lieu de disparaître.
+- **Courriers confidentiels** : leur objet n'apparaît dans aucun e-mail, aucune notification ni aucun rappel.
+- **Limites de tentatives** : propres à chaque visiteur derrière Render grâce à `CLIENT_IP_HEADER`.
+
+Ces trois règles sont protégées par `RehearsalCancellationNoticeTest`, `CorrespondenceEmailNotificationTest` et `DeploymentProxyTest`.

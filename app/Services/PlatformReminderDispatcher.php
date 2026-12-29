@@ -206,7 +206,7 @@ final class PlatformReminderDispatcher
                     'key' => "correspondence:{$item->id}:assigned:{$item->assigned_to}",
                     'kind' => 'correspondence', 'subject' => $item, 'date' => $item->correspondence_date,
                     'title' => 'Courrier à traiter',
-                    'message' => 'le courrier « '.$item->subject.' » vous a été confié et reste à traiter.',
+                    'message' => ($item->isConfidential() ? 'un courrier confidentiel (réf. '.$item->reference.')' : 'le courrier « '.$item->subject.' »').' vous a été confié et reste à traiter.',
                     'url' => route('correspondences.index', absolute: false), 'icon' => 'mail',
                 ], $dryRun, $result);
             });

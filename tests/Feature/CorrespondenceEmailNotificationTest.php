@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Notifications\Channels\WebPushChannel;
 use App\Notifications\PlatformReminderNotification;
 use App\Services\CorrespondenceNotificationService;
+use App\Services\PlatformReminderDispatcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -53,5 +54,27 @@ final class CorrespondenceEmailNotificationTest extends TestCase
         app(CorrespondenceNotificationService::class)->notify($correspondence);
 
         Mail::assertSent(TenantAnnouncement::class, fn (TenantAnnouncement $mail) => $mail->hasTo('sans-compte@example.test'));
+    }
+
+    public function test_a_confidential_subject_never_leaves_the_application(): void
+    {
+        Mail::fake();
+        Notification::fake();
+        config(['mail.delivery_enabled' => true]);
+        $holder = Member::factory()->active()->create(['email' => 'destinataire@example.test']);
+        $user = User::factory()->role(UserRole::Choriste)->create(['member_id' => $holder->id]);
+        $outsider = Member::factory()->active()->create(['email' => 'sans-compte@example.test']);
+        $letter = Correspondence::factory()->create(['subject' => 'Sanction disciplinaire', 'confidentiality' => 'confidentiel',
+            'recipient_member_id' => $outsider->id, 'assigned_to' => $holder->id, 'status' => 'recu']);
+
+        app(CorrespondenceNotificationService::class)->notify($letter);
+        app(PlatformReminderDispatcher::class)->dispatchAll();
+
+        $texts = Notification::sent($user, PlatformReminderNotification::class)
+            ->map(fn ($n) => json_encode([$n->toDatabase($user), $n->toWebPush($user), $n->toMail($user)->toArray()], JSON_UNESCAPED_UNICODE));
+        $this->assertGreaterThanOrEqual(2, $texts->filter(fn ($text) => str_contains($text, 'confidentiel'))->count());
+        $this->assertStringNotContainsString('Sanction', $texts->implode(' '));
+        Mail::assertSent(TenantAnnouncement::class, fn ($mail) => $mail->hasTo('sans-compte@example.test')
+            && str_contains($mail->messageBody, $letter->reference) && ! str_contains($mail->render().$mail->subjectLine, 'Sanction'));
     }
 }

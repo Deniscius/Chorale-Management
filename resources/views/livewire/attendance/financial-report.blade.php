@@ -45,7 +45,7 @@
             <p class="mt-1 text-sm text-slate-600">Toutes les fiches transmises par le secrétariat apparaissent ici, y compris lorsqu’il n’y a ni absence ni retard.</p>
         </div>
         <div class="overflow-x-auto">
-            <table class="table min-w-full divide-y divide-slate-200">
+            <table {{ \App\Support\CardTable::attributes(['Date', 'Événement', 'Présences', 'Validation', 'Rapport'], 2) }} class="table table-cards min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold uppercase">Date</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase">Événement</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase">Présences</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase">Validation</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">Rapport</th></tr></thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($this->finalizedSheets as $sheet)
@@ -66,7 +66,7 @@
 
     <div id="resultats" class="work-surface mt-5 overflow-x-auto">
         <div class="border-b border-slate-200 px-5 py-4"><h2 class="font-semibold text-slate-900">Incidents à examiner par la comptabilité</h2><p class="mt-1 text-sm text-slate-600">Absences non excusées et retards dépassant le seuil configuré.</p></div>
-        <table class="table min-w-full divide-y divide-slate-200">
+        <table {{ \App\Support\CardTable::attributes(['Date', 'Choriste', 'Événement', 'Incident', 'Montant', 'Action'], 2) }} class="table table-cards min-w-full divide-y divide-slate-200">
             <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold uppercase">Date</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase">Choriste</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase">Événement</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase">Incident</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">Montant</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">Action</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse($this->incidents as $incident)

@@ -4,9 +4,9 @@
             @can('manage-commissions')<button type="button" wire:click="create" class="btn btn-primary">Créer une commission</button>@endcan
         </x-slot>
     </x-page-header>
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="grid grid-cols-4 gap-1.5 sm:gap-3">
         @foreach(\App\Models\ChoirCommission::statuses() as $key => $label)
-            <button type="button" wire:click="filterStatus('{{ $key }}')" aria-pressed="{{ $status === $key ? 'true' : 'false' }}" class="rounded-lg border px-4 py-3 text-left transition {{ $status === $key ? 'border-choir-700 bg-choir-50' : 'border-slate-200 bg-white hover:border-choir-300' }}"><span class="block text-sm text-slate-600">{{ $label }}</span><span class="mt-1 block text-2xl font-bold text-slate-900">{{ $counts[$key] }}</span></button>
+            <button type="button" wire:click="filterStatus('{{ $key }}')" aria-pressed="{{ $status === $key ? 'true' : 'false' }}" class="rounded-lg border px-2 py-2 text-left sm:px-4 sm:py-3 transition {{ $status === $key ? 'border-choir-700 bg-choir-50' : 'border-slate-200 bg-white hover:border-choir-300' }}"><span class="block text-sm text-slate-600">{{ $label }}</span><span class="mt-1 block text-2xl font-bold text-slate-900">{{ $counts[$key] }}</span></button>
         @endforeach
     </div>
     <x-filter-bar>
@@ -19,20 +19,27 @@
     </x-filter-bar>
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" wire:loading.class="opacity-60" wire:target="search,status,kindFilter,mine,filterStatus,gotoPage">
         @forelse($commissions as $commission)
-            <article wire:key="commission-{{ $commission->id }}" class="work-surface flex flex-col p-5">
+            <article wire:key="commission-{{ $commission->id }}" class="work-surface flex flex-col p-4 sm:p-5">
                 <div class="flex flex-wrap items-center gap-2 text-xs"><span class="rounded-full bg-slate-100 px-2.5 py-1 font-medium">{{ $commission->kind === 'ad_hoc' ? 'Ad hoc' : 'Permanente' }}</span><span class="rounded-full bg-choir-50 px-2.5 py-1 text-choir-800">{{ \App\Models\ChoirCommission::statuses()[$commission->status] }}</span></div>
-                <h2 class="mt-3 text-lg font-semibold"><button type="button" wire:click="view({{ $commission->id }})" class="text-left hover:text-choir-700 focus-visible:underline">{{ $commission->name }}</button></h2>
-                <p class="mt-2 line-clamp-3 break-words text-sm text-slate-600">{{ $commission->mission }}</p>
-                <p class="mt-4 text-sm text-slate-500">{{ $commission->starts_on->format('d/m/Y') }} → {{ $commission->ends_on?->format('d/m/Y') ?? 'Sans échéance' }}</p>
+                <h2 class="mt-2 text-lg font-semibold sm:mt-3"><button type="button" wire:click="view({{ $commission->id }})" class="text-left hover:text-choir-700 focus-visible:underline">{{ $commission->name }}</button></h2>
+                <p class="mt-2 line-clamp-2 break-words text-sm text-slate-600">{{ $commission->mission }}</p>
+                <p class="mt-2 hidden text-sm text-slate-500 sm:block">{{ $commission->starts_on->format('d/m/Y') }} → {{ $commission->ends_on?->format('d/m/Y') ?? 'Sans échéance' }}</p>
                 <p class="mt-1 text-sm font-medium">{{ $commission->members_count }} choriste(s)</p>
                 @if($commission->activities_count)<p class="mt-1 text-sm text-slate-600">{{ $commission->activities_count }} activité(s) organisée(s)</p>@endif
                 <p class="mt-2 text-sm text-slate-600">{{ $commission->module_key === 'liturgique' ? 'Maître de chœur responsable' : 'Responsable' }} : <span class="font-medium">{{ $commission->leader?->name ?? 'À désigner' }}</span></p>
-                @if($commission->module_key)<p class="mt-1 text-xs text-slate-500">{{ \App\Models\ChoirCommission::moduleLabels()[$commission->module_key] ?? '' }}</p>@endif
-                <div class="mt-auto flex flex-wrap gap-2 border-t border-slate-100 pt-4 mt-4">
+                @if($commission->module_key)<p class="mt-1 hidden text-xs text-slate-500 sm:block">{{ \App\Models\ChoirCommission::moduleLabels()[$commission->module_key] ?? '' }}</p>@endif
+                <div class="mt-auto flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                     <button type="button" wire:click="view({{ $commission->id }})" class="btn btn-secondary">Ouvrir la commission</button>
                     @if(app(\App\Services\CommissionReportAccess::class)->allows(auth()->user(), $commission))<a href="{{ route('commissions.activities', $commission) }}" class="btn btn-primary">Activités et bilan</a>@endif
+                    @if(auth()->user()->isAdmin() || auth()->user()->can('manage-commissions'))
+                        <details class="w-full" wire:ignore.self>
+                            <summary class="help-control cursor-pointer py-3 text-sm font-semibold text-slate-700">Gérer cette commission</summary>
+                            <div class="mt-2 flex flex-wrap items-center gap-2">
                     @if(auth()->user()->isAdmin())<button type="button" wire:click="delegate({{ $commission->id }})" class="btn btn-secondary">Déléguer le responsable</button>@endif
                     @can('manage-commissions')<button type="button" wire:click="edit({{ $commission->id }})" class="btn btn-secondary">Modifier</button><x-confirm-action :call="'toggleArchive('.$commission->id.')'" :title="$commission->archived_at ? 'Réouvrir la commission' : 'Archiver la commission'" :message="$commission->archived_at ? 'Son statut dépendra de ses dates.' : 'Sa mission et ses membres seront conservés.'" :label="$commission->archived_at ? 'Réouvrir' : 'Archiver'" trigger-class="text-sm font-medium text-slate-600 underline" />@endcan
+                            </div>
+                        </details>
+                    @endif
                 </div>
             </article>
         @empty

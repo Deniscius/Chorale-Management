@@ -69,3 +69,13 @@ Sous 640 px, `x-data-table` présente chaque ligne en fiche : le titre d’abord
 `x-filter-bar` garde la recherche visible et replie les autres filtres derrière « Afficher les filtres », avec le nombre de filtres actifs. Placer les champs dans une première grille ; une seconde grille porte la classe `filter-extra`.
 
 `x-page-header` garde l’action principale (`btn-primary`) visible et replie les autres sous « Autres actions » dès qu’il y en a deux. Une seule action principale par écran.
+
+Pour un tableau écrit à la main, ajouter `{{ CardTable::attributes([...]) }}` et la classe `table-cards` : la même présentation s’applique.
+
+## Formulaires longs
+
+Au-delà d’une dizaine de champs, regrouper les champs dans des `x-form-step` titrés. Sur ordinateur, toutes les sections restent visibles. Sur téléphone, une seule s’affiche, avec la progression et le bouton « Continuer ». Les champs obligatoires se placent dans les premières étapes. Une erreur ouvre l’étape qui la contient. En modification, « Enregistrer » reste disponible à chaque étape.
+
+## Choix répétés
+
+Pour une saisie répétée sur chaque ligne, comme les présences, utiliser des boutons radio visibles (`status-choice`) plutôt qu’une liste à ouvrir.

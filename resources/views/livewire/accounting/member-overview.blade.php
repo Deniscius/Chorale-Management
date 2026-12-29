@@ -20,7 +20,7 @@
     </x-filter-bar>
 
     <div class="work-surface mt-5 overflow-x-auto">
-        <table class="table min-w-full divide-y divide-slate-200">
+        <table {{ \App\Support\CardTable::attributes(['Choriste', 'Pupitre', 'Attendu', 'Versé', 'Reste', 'Absences / retards', 'Dossier']) }} class="table table-cards min-w-full divide-y divide-slate-200">
             <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold uppercase">Choriste</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase">Pupitre</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">Attendu</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">Versé</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">Reste</th><th class="px-4 py-3 text-center text-xs font-semibold uppercase">Absences / retards</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase">Dossier</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse($this->rows as $row)

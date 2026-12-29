@@ -8,7 +8,7 @@
                 <h2 class="font-semibold text-amber-950">Demandes reçues depuis le lien de la chorale</h2>
                 <p class="mt-1 text-sm text-amber-900">Vérifiez chaque personne avant de créer son accès. Le lien d’activation personnel est envoyé par e-mail après acceptation.</p>
             </div>
-            <table class="table min-w-full divide-y divide-amber-100 text-sm">
+            <table {{ \App\Support\CardTable::attributes(['Personne', 'Contact', 'Pupitre', 'Reçue le', 'Décision']) }} class="table table-cards min-w-full divide-y divide-amber-100 text-sm">
                 <thead class="text-left text-amber-950"><tr><th class="p-3">Personne</th><th class="p-3">Contact</th><th class="p-3">Pupitre</th><th class="p-3">Reçue le</th><th class="p-3">Décision</th></tr></thead>
                 <tbody class="divide-y divide-amber-100">
                     @foreach ($this->joinRequests as $request)
@@ -47,7 +47,7 @@
         </div>
     </div>
     <div class="work-surface overflow-x-auto">
-        <table class="table min-w-full divide-y divide-slate-100 text-sm">
+        <table {{ \App\Support\CardTable::attributes(['Choriste', 'Adhésion', 'Suivi', 'Dernier contact', 'Action']) }} class="table table-cards min-w-full divide-y divide-slate-100 text-sm">
             <thead class="bg-slate-50 text-left text-slate-600"><tr>
                 <th scope="col" class="p-3">Choriste</th><th scope="col" class="p-3">Adhésion</th>
                 <th scope="col" class="p-3">Suivi</th><th scope="col" class="p-3">Dernier contact</th><th scope="col" class="p-3">Action</th>

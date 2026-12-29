@@ -504,7 +504,7 @@ html.comfortable-text { font-size: 125%; }
     .management-year-form > label { white-space:nowrap; }
 
     /* Chaque ligne devient une fiche : plus de défilement horizontal. */
-    .table-surface .table.table-cards { display:block; min-width:0; }
+    .table.table-cards.table-cards { display:block; min-width:0; }
     .table-cards thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
     .table-cards tbody { display:block; }
     .table-cards tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem 1rem; padding:1rem; border-bottom:1px solid #dedad6; }
@@ -540,4 +540,33 @@ html.comfortable-text { font-size: 125%; }
     .table-cards .action-text { display:inline; }
     .table-cards td:last-child button[title]:not(:has(span))::after { content:attr(title); }
     .table-cards td:last-child button:not(.btn) { display:inline-flex; align-items:center; gap:.4rem; padding:.5rem .75rem .5rem 0; font-size:.875rem; font-weight:500; color:#514b48; }
+}
+
+.form-step + .form-step { padding-top:1.25rem; border-top:1px solid #dedad6; }
+.form-step-title { font-size:1.15rem; font-weight:600; color:#302c32; }
+.form-step-title:focus { outline:none; }
+.status-choice { display:flex; flex-wrap:wrap; gap:.4rem; }
+.status-choice label { position:relative; cursor:pointer; }
+.status-choice input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.status-choice span { display:flex; align-items:center; justify-content:center; min-height:44px; padding:.35rem .8rem; border:1px solid #b9b2ad; border-radius:.45rem; background:#fff; color:#302c32; font-size:.875rem; font-weight:500; text-align:center; }
+.status-choice input:checked + span { border-color:#493447; background:#493447; color:#fff; font-weight:600; }
+.status-choice input:focus-visible + span { outline:3px solid #9a743e; outline-offset:2px; }
+.status-choice:disabled label, .status-choice:disabled input { cursor:default; }
+.status-choice:disabled input:not(:checked) + span { color:#625b56; background:#f4f2ef; }
+
+@media (max-width:639px) {
+    .form-step.step-off { display:none; }
+    .form-step + .form-step { padding-top:0; border-top:0; }
+    .form-steps:not(.can-save) .form-steps-footer button[type=submit], .form-steps-footer button[wire\:click*="close-form"] { display:none; }
+    .form-steps-footer { position:sticky; bottom:-1.25rem; z-index:5; margin-bottom:-1.25rem; padding-bottom:1rem; background:#fff; }
+    .form-steps-footer .btn { flex:1; }
+    .card-cell-empty { display:none !important; }
+    .table-cards td:has(.status-choice) { grid-column:1 / -1; }
+    .table-cards tbody td:has(.status-choice)::before { content:none !important; }
+    .status-choice { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .sheet-actions { position:sticky; bottom:0; z-index:10; padding:.75rem 1rem; background:#fff; }
+    .sheet-actions { flex-wrap:nowrap; gap:.5rem; }
+    .sheet-actions > * { flex:1 1 0; min-width:0; }
+    .sheet-actions .btn { width:100%; height:100%; padding-inline:.5rem; white-space:normal; line-height:1.2; }
+    .report-entry { padding:1rem 0; }
 }

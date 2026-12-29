@@ -39,7 +39,7 @@
     </form>
 
     <div class="overflow-x-auto rounded-xl border bg-white">
-        <table class="table w-full text-left text-sm">
+        <table {{ \App\Support\CardTable::attributes(['Année', 'Type', 'Période', 'Thème', 'État', '']) }} class="table table-cards w-full text-left text-sm">
             <thead class="bg-slate-50"><tr><th class="p-3">Année</th><th class="p-3">Type</th><th class="p-3">Période</th><th class="p-3">Thème</th><th class="p-3">État</th><th class="p-3"></th></tr></thead>
             <tbody>
                 @foreach($years as $year)

@@ -11,7 +11,7 @@
 
     <section class="work-surface overflow-hidden">
         <div class="border-b p-5"><h2 class="font-semibold">Règles de la chorale</h2><p class="mt-1 text-sm text-slate-500">Les types désactivés restent visibles dans l’historique.</p></div>
-        <div class="overflow-x-auto"><table class="table w-full text-left text-sm"><thead class="bg-slate-50 text-slate-500"><tr><th class="p-3">Type</th><th class="p-3">Rubrique</th><th class="p-3">Rythme et échéance</th><th class="p-3">Montant</th><th class="p-3">État</th><th class="p-3 text-right">Action</th></tr></thead>
+        <div class="overflow-x-auto"><table {{ \App\Support\CardTable::attributes(['Type', 'Rubrique', 'Rythme et échéance', 'Montant', 'État', 'Action']) }} class="table table-cards w-full text-left text-sm"><thead class="bg-slate-50 text-slate-500"><tr><th class="p-3">Type</th><th class="p-3">Rubrique</th><th class="p-3">Rythme et échéance</th><th class="p-3">Montant</th><th class="p-3">État</th><th class="p-3 text-right">Action</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
                 @foreach($this->types as $type)
                     <tr wire:key="financial-type-{{ $type->id }}" class="hover:bg-slate-50">

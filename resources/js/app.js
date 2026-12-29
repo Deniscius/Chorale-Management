@@ -1,3 +1,7 @@
+import { formSteps } from './form-steps';
+const registerSteps = () => window.Alpine.data('formSteps', formSteps);
+document.addEventListener('alpine:init', registerSteps, { once: true });
+if (window.Alpine) registerSteps();
 import { choiceField } from './choice-field';
 const registerChoices = () => window.Alpine.data('choiceField', choiceField);
 document.addEventListener('alpine:init', registerChoices, { once: true });

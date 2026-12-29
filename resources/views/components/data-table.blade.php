@@ -7,11 +7,9 @@
     'loading' => true,
 ])
 @php
-    // Phones show each row as a card: CSS reads the column names and the title column from here.
     $columns = array_values($headers);
-    $labels = collect($columns)->map(fn ($header, $index) => '--col-'.($index + 1).':'
-        .json_encode(strip_tags($header['label']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))->implode(';');
-    $titleColumn = (array_search(true, array_column(array_map(fn ($header) => ['primary' => $header['primary'] ?? false], $columns), 'primary'), true) ?: 0) + 1;
+    $primary = collect($columns)->search(fn ($header) => $header['primary'] ?? false);
+    $cards = \App\Support\CardTable::attributes(array_column($columns, 'label'), ($primary === false ? 0 : $primary) + 1);
 @endphp
 
 <div {{ $attributes->merge(['class' => 'table-surface overflow-hidden scroll-mt-20']) }}>
@@ -22,7 +20,7 @@
         @endif
 
         <div class="overflow-x-auto scrollbar-slim" tabindex="0" role="region" aria-label="Résultats">
-            <table class="table table-cards transition-opacity duration-150" data-title-column="{{ $titleColumn }}" style="{{ $labels }}" wire:loading.delay.class="opacity-60"
+            <table class="table table-cards transition-opacity duration-150" {{ $cards }} wire:loading.delay.class="opacity-60"
                 wire:loading.delay.attr="aria-busy">
                 @if ($caption)
                     <caption class="sr-only">{{ $caption }}</caption>

@@ -53,7 +53,7 @@
     </form>
     <div class="overflow-x-auto rounded-xl border bg-white">
         <h2 class="px-4 py-3 font-semibold">Historique des nouveaux départs</h2>
-        <table class="table w-full text-left text-sm">
+        <table {{ \App\Support\CardTable::attributes(['Choriste', 'Date de départ', 'Motif', 'Autorisé par']) }} class="table table-cards w-full text-left text-sm">
             <thead class="bg-slate-50"><tr><th class="p-3">Choriste</th><th class="p-3">Date de départ</th><th class="p-3">Motif</th><th class="p-3">Autorisé par</th></tr></thead>
             <tbody>
                 @forelse($history as $item)

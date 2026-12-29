@@ -111,7 +111,7 @@
         </div>
 
         <div class="work-surface overflow-hidden">
-            <table class="table min-w-full divide-y divide-slate-200">
+            <table {{ \App\Support\CardTable::attributes(['Choriste', 'Rôle', 'Statut', 'Heures', 'Action']) }} class="table table-cards min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                     <tr>
                         <th scope="col" class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Choriste</th>
@@ -131,7 +131,7 @@
                                 {{ $participant->pivot->role ? (\App\Enums\ActivityRole::tryFrom($participant->pivot->role)?->label() ?? $participant->pivot->role) : '—' }}
                             </td>
                             <td class="px-4 py-3">
-                                <x-choice wire:change="updateStatus({{ $participant->id }}, $event.target.value)"
+                                <x-choice aria-label="Statut de {{ $participant->full_name }}" wire:change="updateStatus({{ $participant->id }}, $event.target.value)"
                                     class="rounded-lg border-slate-300 py-1 text-xs shadow-sm focus:border-slate-500 focus:ring-slate-500">
                                     @foreach ($this->statusOptions as $value => $label)
                                         <option value="{{ $value }}" @selected($participant->pivot->status === $value)>{{ $label }}</option>
@@ -139,7 +139,7 @@
                                 </x-choice>
                             </td>
                             <td class="px-4 py-3">
-                                <input type="number" step="0.5" min="0" value="{{ $participant->pivot->hours }}"
+                                <input type="number" inputmode="decimal" aria-label="Heures de {{ $participant->full_name }}" step="0.5" min="0" value="{{ $participant->pivot->hours }}"
                                     wire:change="updateHours({{ $participant->id }}, $event.target.value)"
                                     class="w-20 rounded-lg border-slate-300 py-1 text-xs shadow-sm focus:border-slate-500 focus:ring-slate-500">
                             </td>

@@ -3,7 +3,9 @@ name: Rappels quotidiens
 on:
   schedule:
     # Africa/Lome reste sur UTC toute l’année.
-    - cron: '*/5 * * * *' # Tolère un léger retard du service ; les empreintes empêchent les doublons.
+    # Trois passages, juste après les créneaux de rappel : chaque appel réveille le service gratuit,
+    # dont les heures sont comptées. Un retard est toléré ; les empreintes empêchent les doublons.
+    - cron: '7 8,12,17 * * *'
   workflow_dispatch:
     inputs:
       dry_run:

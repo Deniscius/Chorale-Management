@@ -10,9 +10,11 @@ use Illuminate\Validation\ValidationException;
 
 final class ChurchProjectClient
 {
+    private const WAKING = 'Missanye est en train de s’ouvrir. Réessayez avec le même code dans quelques minutes.';
+
     public function enabled(): bool
     {
-        return (bool) config('services.church_project.enabled');
+        return (bool) config('services.church_project.enabled') && filled(config('services.church_project.url'));
     }
 
     public function resolveInvitation(string $token): array
@@ -24,7 +26,10 @@ final class ChurchProjectClient
                 ->retry(2, 200, throw: false)
                 ->post('/integrations/chorale-management/invitations/resolve', ['token' => $token]);
         } catch (ConnectionException) {
-            throw ValidationException::withMessages(['invitation' => 'Church Project est temporairement indisponible. Réessayez dans quelques instants.']);
+            throw ValidationException::withMessages(['invitation' => self::WAKING]);
+        }
+        if ($response->serverError()) {
+            throw ValidationException::withMessages(['invitation' => self::WAKING]);
         }
         if (! $response->successful()) {
             throw ValidationException::withMessages(['invitation' => 'Cette invitation est invalide, expirée ou déjà utilisée.']);
@@ -40,7 +45,7 @@ final class ChurchProjectClient
         ])->validate();
     }
 
-    public function consumeInvitation(string $token): void
+    public function consumeInvitation(string $token): bool
     {
         try {
             $response = Http::baseUrl($this->baseUrl())
@@ -50,8 +55,12 @@ final class ChurchProjectClient
             if (! $response->successful()) {
                 Log::warning('Church Project invitation could not be marked as used', ['status' => $response->status()]);
             }
+
+            return $response->successful();
         } catch (ConnectionException $exception) {
             Log::warning('Church Project invitation consumption failed', ['exception' => $exception::class]);
+
+            return false;
         }
     }
 
@@ -73,7 +82,7 @@ final class ChurchProjectClient
             || isset($parts['user']) || isset($parts['pass'])
             || isset($parts['query']) || isset($parts['fragment'])) {
             throw ValidationException::withMessages([
-                'invitation' => 'L’intégration Church Project n’est pas configurée de manière sécurisée.',
+                'invitation' => 'La liaison avec Missanye n’est pas configurée de manière sécurisée.',
             ]);
         }
 

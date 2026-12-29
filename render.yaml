@@ -58,7 +58,10 @@ services:
       - key: MAIL_FROM_ADDRESS
         sync: false
       - {key: TENANCY_ENABLED, value: 'true'}
-      - {key: CHURCH_PROJECT_INTEGRATION_ENABLED, value: 'false'}
+      # La liaison ne s'active qu'avec l'adresse du serveur Missanye.
+      - {key: CHURCH_PROJECT_INTEGRATION_ENABLED, value: 'true'}
+      - key: CHURCH_PROJECT_URL
+        sync: false
       - {key: TENANT_REGISTRATION_ENABLED, value: 'true'}
       - {key: REMINDERS_ENABLED, value: 'true'}
       # Le service web actuellement déployé n'a pas de worker associé : les

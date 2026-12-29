@@ -10,19 +10,19 @@
             <label for="website">Laisser ce champ vide</label>
             <input id="website" name="website" type="text" value="" tabindex="-1" autocomplete="off">
         </div>
-        @if($churchProjectEnabled)
-        <div>
-            <x-input-label for="invitation" value="Invitation Church Project" />
-            <x-text-input id="invitation" name="invitation" :value="old('invitation', request('invitation'))" class="mt-1 block w-full font-mono" required minlength="40" maxlength="200" autocomplete="off" autofocus />
-            <p class="mt-1 text-xs text-slate-500">Ce code à usage unique est fourni par votre paroisse depuis Church Project.</p>
-            <x-input-error :messages="$errors->get('invitation')" class="mt-1" />
-        </div>
-        @else
         <div>
             <x-input-label for="organization" value="Nom de votre chorale" />
-            <x-text-input id="organization" name="organization" :value="old('organization')" class="mt-1 block w-full" required maxlength="120" autocomplete="organization" autofocus />
+            <x-text-input id="organization" name="organization" :value="old('organization')" class="mt-1 block w-full" :required="! $churchProjectEnabled" maxlength="120" autocomplete="organization" autofocus />
             <x-input-error :messages="$errors->get('organization')" class="mt-1" />
         </div>
+        @if($churchProjectEnabled)
+        <details @if(old('invitation', request('invitation')) || $errors->has('invitation')) open @endif>
+            <summary class="cursor-pointer py-2 text-sm font-medium text-slate-700">J’ai un code de ma paroisse</summary>
+            <x-input-label for="invitation" value="Code de la paroisse" class="mt-2" />
+            <x-text-input id="invitation" name="invitation" :value="old('invitation', request('invitation'))" class="mt-1 block w-full font-mono" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" />
+            <p class="mt-1 text-xs text-slate-500">Votre paroisse vous l’a envoyé depuis Missanye. Le nom de la chorale sera repris tel que la paroisse l’a écrit.</p>
+            <x-input-error :messages="$errors->get('invitation')" class="mt-1" />
+        </details>
         @endif
         <div>
             <x-input-label for="name" value="Votre nom" />

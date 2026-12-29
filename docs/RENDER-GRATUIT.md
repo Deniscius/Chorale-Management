@@ -8,6 +8,16 @@ Pour une installation existante, suivre d'abord [MIGRATION-NEON.md](MIGRATION-NE
 
 Render Free conserve ses limites : veille, fichiers éphémères et absence de worker/cron indépendant. Les coûts, limites de compute et sauvegardes Neon dépendent de son offre et doivent être vérifiés séparément. Aucune garantie de coût nul ou de conservation illimitée n'est fournie ici. L'essai applicatif de 72 heures reste indépendant de l'hébergement.
 
+## Tenir dans les 750 heures gratuites
+
+Les 750 heures mensuelles sont partagées entre **tous** les services gratuits de l'espace Render. Ce service doit donc dormir quand personne ne l'utilise.
+
+- Ne pas le faire surveiller en continu par UptimeRobot ou un outil semblable.
+- Un onglet caché, ou laissé dix minutes sans geste, n'interroge plus le serveur.
+- Les rappels partent en trois passages, vers 8 h, 12 h et 17 h (`.github/workflows/reminders.yml`). Un rappel « imminent » n'est envoyé que si l'un de ces passages tombe dans l'heure qui précède l'événement.
+- Pendant le réveil, une personne déjà venue voit l'écran « Votre chorale s'ouvre » (`public/ouverture.html`), puis sa page s'affiche seule. À la toute première visite, l'hébergeur montre son propre écran.
+- S'il reste des heures, un appel de `/up` toutes les dix minutes pendant les heures de répétition évite toute attente à ce moment-là.
+
 ## Appliquer la correction au Blueprint existant
 
 Ne pas renommer, recréer ou remplacer les services existants pendant le transfert. Le service **chorale-initial** reste présent tant que sa clé est référencée. Ne pas supprimer ni régénérer cette clé.
@@ -79,3 +89,13 @@ Le nom figurant sur cette page est public. Le logo et les informations de contac
 - Le modèle durable payant `deploy/render.production.yaml` est facultatif et ne doit pas être appliqué avec un budget nul.
 
 Documentation officielle : [Render Free](https://render.com/docs/free), [Blueprints](https://render.com/docs/blueprint-spec), [disques persistants](https://render.com/docs/disks).
+
+## Relier les chorales à Missanye
+
+Dans Render, renseigner `CHURCH_PROJECT_URL` avec l'adresse du serveur Missanye (en `https`, sans barre finale) et mettre `CHURCH_PROJECT_INTEGRATION_ENABLED` à `true`. Sans adresse, la liaison reste masquée.
+
+1. Dans Missanye, page « Chorales », la paroisse choisit « Relier » et envoie le code au responsable.
+2. Le responsable l'écrit dans « Informations de la chorale », ou à la création de son espace.
+3. La chorale affiche sa paroisse, et Missanye affiche « Reliée ».
+
+Le code sert une seule fois et expire après sept jours. Une chorale sans code peut toujours créer son espace.

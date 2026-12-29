@@ -30,9 +30,13 @@ final class ContributionExemptions extends Component
 
     public bool $clears_prior_arrears = false;
 
-    public function mount(Member $member): void
+    public function boot(): void
     {
         abort_unless(auth()->user()?->canManageModule('comptabilite'), 403);
+    }
+
+    public function mount(Member $member): void
+    {
         $this->member = $member;
         $this->starts_on = today()->toDateString();
     }

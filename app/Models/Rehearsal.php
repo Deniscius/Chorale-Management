@@ -23,6 +23,7 @@ class Rehearsal extends Model
     protected $fillable = [
         'choir_id',
         'rehearsal_rhythm_id',
+        'rhythm_date',
         'is_special',
         'date',
         'starts_at',
@@ -42,6 +43,7 @@ class Rehearsal extends Model
     {
         return [
             'date' => 'date',
+            'rhythm_date' => 'date',
             'is_special' => 'boolean',
             'type' => RehearsalType::class,
             'status' => EventStatus::class,

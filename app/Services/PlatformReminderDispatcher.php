@@ -79,7 +79,7 @@ final class PlatformReminderDispatcher
                 });
 
             Activity::query()->whereDate('starts_at', $date)->whereIn('status', ['planifiee', 'reportee'])
-                ->with('participantRecords.member.user')->each(function (Activity $event) use ($members, $days, $dryRun, &$result) {
+                ->with('participantRecords.member.user.member')->each(function (Activity $event) use ($members, $days, $dryRun, &$result) {
                     $participants = $event->participantRecords->isEmpty()
                         ? $members
                         : $event->participantRecords->map(fn ($record) => $record->member?->user)->filter()->unique('id')->values();
@@ -119,7 +119,7 @@ final class PlatformReminderDispatcher
             });
         Performance::query()->whereDate('scheduled_at', today())->whereIn('status', ['planifiee', 'reportee'])->get()
             ->each(fn (Performance $event) => $send($members, 'performance', $event, $event->scheduled_at, $event->title, $event->venue, 'sparkles'));
-        Activity::query()->whereDate('starts_at', today())->whereIn('status', ['planifiee', 'reportee'])->with('participantRecords.member.user')->get()
+        Activity::query()->whereDate('starts_at', today())->whereIn('status', ['planifiee', 'reportee'])->with('participantRecords.member.user.member')->get()
             ->each(function (Activity $event) use ($members, $send): void {
                 $recipients = $event->participantRecords->isEmpty() ? $members : $event->participantRecords->map(fn ($record) => $record->member?->user)->filter()->unique('id')->values();
                 $send($recipients, 'activity', $event, $event->starts_at, $event->title, $event->venue, 'calendar');
@@ -128,24 +128,28 @@ final class PlatformReminderDispatcher
 
     private function dispatchPersonalObligations(bool $dryRun, array &$result): void
     {
-        Contribution::query()->with(['member.user', 'activity:id,title'])
-            ->whereIn('status', ['due', 'partiel', 'retard'])
-            ->where(fn ($query) => $query->where('year', '<', today()->year)
-                ->orWhere(fn ($current) => $current->where('year', today()->year)->where('month', '<=', today()->month)))
-            ->each(function (Contribution $item) use ($dryRun, &$result) {
-                if (! $item->member?->user || $item->balance() <= 0) {
+        // One weekly message per member, whatever the number of unpaid entries.
+        Contribution::query()->with(['member.user.member', 'activity:id,title'])
+            ->whereIn('status', ['due', 'partiel', 'retard'])->whereColumn('paid_amount', '<', 'due_amount')
+            ->accrued()->sinceCounterReset()->orderBy('id')->get()->groupBy('member_id')
+            ->each(function (Collection $items, int $memberId) use ($dryRun, &$result) {
+                $user = $items->first()->member?->user;
+                if (! $user) {
                     return;
                 }
-                $this->sendTo(collect([$item->member->user]), [
-                    'key' => "contribution:{$item->id}:week:".today()->format('o-W'),
-                    'kind' => 'contribution', 'subject' => $item, 'date' => today(),
-                    'title' => 'Cotisation à régulariser',
-                    'message' => 'votre cotisation « '.$item->periodLabel().' » présente un reste de '.number_format($item->balance(), 0, ',', ' ').' FCFA.',
+                $total = number_format($items->sum(fn (Contribution $item) => $item->balance()), 0, ',', ' ').' FCFA.';
+                $this->sendTo(collect([$user]), [
+                    'key' => "contributions:member:{$memberId}:week:".today()->format('o-W'),
+                    'kind' => 'contribution', 'subject' => $items->first(), 'date' => today(),
+                    'title' => $items->count() > 1 ? 'Cotisations à régulariser' : 'Cotisation à régulariser',
+                    'message' => $items->count() > 1
+                        ? 'vos '.$items->count().' cotisations en attente présentent un reste de '.$total
+                        : 'votre cotisation « '.$items->first()->periodLabel().' » présente un reste de '.$total,
                     'url' => route('personal-notebook.show', absolute: false), 'icon' => 'banknotes',
                 ], $dryRun, $result);
             });
 
-        AttendanceIncident::query()->with('member.user')->where('status', AttendanceIncident::PENDING)
+        AttendanceIncident::query()->with('member.user.member')->where('status', AttendanceIncident::PENDING)
             ->each(function (AttendanceIncident $item) use ($dryRun, &$result) {
                 if (! $item->member?->user) {
                     return;
@@ -165,7 +169,7 @@ final class PlatformReminderDispatcher
     {
         foreach ($this->leadDays() as $days) {
             $date = today()->addDays($days);
-            InstrumentMaintenance::query()->with('instrument')->whereDate('scheduled_for', $date)->where('status', 'planifiee')
+            InstrumentMaintenance::query()->with('instrument')->whereHas('instrument')->whereDate('scheduled_for', $date)->where('status', 'planifiee')
                 ->each(function (InstrumentMaintenance $item) use ($users, $days, $date, $dryRun, &$result) {
                     $this->sendTo($this->moduleUsers($users, UserRole::MODULE_INSTRUMENTS), [
                         'key' => $this->calendarKey("maintenance:{$item->id}:{$date->toDateString()}:d{$days}", $days),
@@ -176,8 +180,8 @@ final class PlatformReminderDispatcher
                     ], $dryRun, $result);
                 });
 
-            InstrumentMovement::query()->with('instrument', 'responsible.user')
-                ->whereNull('actual_return_on')->whereDate('expected_return_on', $date)
+            InstrumentMovement::query()->with('instrument', 'responsible.user.member')->whereHas('instrument')
+                ->whereIn('type', ['pret', 'sortie'])->whereNull('actual_return_on')->whereDate('expected_return_on', $date)
                 ->each(function (InstrumentMovement $item) use ($users, $days, $date, $dryRun, &$result) {
                     $recipients = collect([$item->responsible?->user])->filter();
                     if ($recipients->isEmpty()) {
@@ -193,7 +197,7 @@ final class PlatformReminderDispatcher
                 });
         }
 
-        Correspondence::query()->with('assignedMember.user')->open()->whereNotNull('assigned_to')
+        Correspondence::query()->with('assignedMember.user.member')->open()->whereNotNull('assigned_to')
             ->each(function (Correspondence $item) use ($dryRun, &$result) {
                 if (! $item->assignedMember?->user) {
                     return;
@@ -210,7 +214,7 @@ final class PlatformReminderDispatcher
 
     private function sendTo(Collection $users, array $item, bool $dryRun, array &$result): void
     {
-        foreach ($users->filter()->unique('id') as $user) {
+        foreach ($users->filter()->filter(fn (User $user) => $this->reachable($user))->unique('id') as $user) {
             $result['candidates']++;
             $fingerprint = hash('sha256', $item['key']);
             if ($dryRun) {
@@ -255,6 +259,12 @@ final class PlatformReminderDispatcher
                 $result['failed']++;
             }
         }
+    }
+
+    /** A suspended or removed member can no longer sign in: no reminder either. */
+    private function reachable(User $user): bool
+    {
+        return $user->member_id === null || $user->member?->status === MemberStatus::Actif;
     }
 
     private function reserveDispatch(User $user, string $fingerprint, array $item): ?NotificationDispatch

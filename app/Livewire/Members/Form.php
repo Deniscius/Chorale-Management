@@ -11,6 +11,7 @@ use App\Models\Member;
 use App\Observers\PersonalInformationObserver;
 use App\Rules\PersonName;
 use App\Rules\ReadableText;
+use App\Services\MemberAccessGuard;
 use App\Services\MemberOnboarding;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
@@ -162,6 +163,9 @@ class Form extends Component
             foreach (Arr::except(Arr::only($data, $personalFields), ['notify_email', 'notify_sms']) as $field => $value) {
                 $original = $field === 'birth_date' ? $current->birth_date?->format('Y-m-d') : $current->getAttribute($field);
                 abort_unless($original === $value || (blank($original) && blank($value)), 403, 'Les informations personnelles se modifient dans Mon profil.');
+            }
+            if ($data['status'] !== $current->status->value && $data['status'] !== MemberStatus::Actif->value) {
+                app(MemberAccessGuard::class)->assertMayClose($current, 'status');
             }
             $current->update(Arr::except($data, $personalFields));
             $this->member = $current;

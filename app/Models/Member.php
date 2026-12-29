@@ -48,6 +48,21 @@ class Member extends Model
         'photo_path',
     ];
 
+    protected static function booted(): void
+    {
+        // The leaving date stops new contributions; coming back starts them again.
+        static::updating(function (self $member): void {
+            if (! $member->isDirty('status') || $member->isDirty('left_on')) {
+                return;
+            }
+            if ($member->status === MemberStatus::Inactif) {
+                $member->left_on ??= today();
+            } elseif ($member->status === MemberStatus::Actif) {
+                $member->left_on = null;
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [

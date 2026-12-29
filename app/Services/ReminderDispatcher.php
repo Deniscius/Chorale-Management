@@ -94,7 +94,9 @@ final class ReminderDispatcher
             $entry = Reminder::firstOrCreate(['rehearsal_id' => $r->id, 'member_id' => $m->id, 'channel' => $channel->value], ['recipient' => $recipient, 'subject' => $this->subject($r), 'body' => $this->body($r, $channel), 'status' => ReminderStatus::EnAttente, 'lease_token' => (string) Str::uuid(), 'reserved_at' => now()]);
             $created = $entry->wasRecentlyCreated;
             $entry = Reminder::query()->lockForUpdate()->findOrFail($entry->id);
-            if (! $created && $entry->status !== ReminderStatus::Echec) {
+            // A session moved after its reminder deserves a new one with the right time.
+            $moved = $entry->status === ReminderStatus::Envoye && $entry->subject !== $this->subject($r);
+            if (! $created && $entry->status !== ReminderStatus::Echec && ! $moved) {
                 return null;
             }
             if (! $created) {

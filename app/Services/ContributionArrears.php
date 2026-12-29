@@ -92,15 +92,6 @@ final class ContributionArrears
     /** Current arrears for one member, after the latest applicable cut-off. */
     public function currentArrears(Member $member, ?string $typeCode = null): float
     {
-        $reset = ContributionCounterReset::query()->where('member_id', $member->id)
-            ->where(function ($q) use ($typeCode): void {
-                $q->whereNull('type_code');
-                if ($typeCode !== null) {
-                    $q->orWhere('type_code', $typeCode);
-                }
-            })
-            ->orderByDesc('starts_on')->orderByDesc('id')->first();
-
         $monthlyCodes = FinancialType::query()->where('kind', 'contribution')
             ->where('frequency_months', ContributionFrequency::Mensuelle->value)
             ->pluck('code')->all();
@@ -114,7 +105,7 @@ final class ContributionArrears
                     ->orWhereDate('period_starts_on', '<', today()->startOfMonth())
             ))
             ->when($typeCode !== null, fn ($q) => $q->where('type_code', $typeCode))
-            ->when($reset, fn ($q) => $q->whereDate('period_starts_on', '>=', $reset->starts_on))
+            ->sinceCounterReset()
             ->whereNotIn('status', [ContributionStatus::Exoneree->value, ContributionStatus::Payee->value])
             ->whereDate('due_on', '<', today())
             ->selectRaw('COALESCE(SUM(CASE WHEN due_amount > paid_amount THEN due_amount - paid_amount ELSE 0 END), 0) AS arrears')

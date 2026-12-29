@@ -232,8 +232,7 @@ class Index extends Component
             ->accrued()
             ->when(app(ManagementYearContext::class)->selected(), fn ($q, $selected) => $q->whereDate('period_starts_on', '>=', $selected->starts_on)->whereDate('period_starts_on', '<=', $selected->ends_on))
             ->selectRaw(
-                'COUNT(*) AS total, COALESCE(SUM(due_amount), 0) AS du, COALESCE(SUM(paid_amount), 0) AS encaisse, COALESCE(SUM(CASE WHEN status IN (?, ?) THEN 1 ELSE 0 END), 0) AS impayees',
-                [ContributionStatus::Due->value, ContributionStatus::Retard->value]
+                'COUNT(*) AS total, COALESCE(SUM(due_amount), 0) AS du, COALESCE(SUM(paid_amount), 0) AS encaisse, COALESCE(SUM(CASE WHEN paid_amount < due_amount THEN 1 ELSE 0 END), 0) AS impayees'
             )->toBase()->first();
         $du = (float) $row->du;
         $encaisse = (float) $row->encaisse;

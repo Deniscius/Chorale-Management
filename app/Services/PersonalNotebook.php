@@ -70,7 +70,7 @@ final class PersonalNotebook
 
         $contributions = $member->contributions()->with('activity:id,title')
             ->whereIn('status', ['due', 'partiel', 'retard'])
-            ->accrued()
+            ->accrued()->sinceCounterReset()
             ->orderByDesc('year')->orderByDesc('month')->get();
 
         $incidents = $member->attendanceIncidents()->where('status', 'pending')->latest('occurred_on')->get();
@@ -87,7 +87,8 @@ final class PersonalNotebook
                 'title' => 'Courrier à traiter', 'detail' => $item->subject,
                 'date' => $item->correspondence_date, 'icon' => 'mail',
             ])->concat(
-                InstrumentMovement::query()->with('instrument')->where('responsible_id', $member->id)
+                InstrumentMovement::query()->with('instrument')->whereHas('instrument')
+                    ->whereIn('type', ['pret', 'sortie'])->where('responsible_id', $member->id)
                     ->whereNull('actual_return_on')->get()->map(fn (InstrumentMovement $item) => [
                         'title' => 'Instrument à restituer', 'detail' => $item->instrument->name,
                         'date' => $item->expected_return_on, 'icon' => 'cube',

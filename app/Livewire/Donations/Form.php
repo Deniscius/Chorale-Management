@@ -43,7 +43,7 @@ class Form extends Component
     #[Validate('nullable|exists:members,id')]
     public ?string $member_id = null;
 
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999999999999')]
     public ?string $amount = null;
 
     #[Validate('required|date')]

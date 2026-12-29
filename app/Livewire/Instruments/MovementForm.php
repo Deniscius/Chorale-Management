@@ -27,7 +27,7 @@ class MovementForm extends Component
     #[Validate('required|exists:instruments,id')]
     public ?string $instrument_id = null;
 
-    #[Validate('required|integer|min:1')]
+    #[Validate('required|integer|min:1|max:10000')]
     public string $quantity = '1';
 
     #[Validate]

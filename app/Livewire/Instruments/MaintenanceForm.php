@@ -34,7 +34,7 @@ class MaintenanceForm extends Component
     #[Validate('nullable|string|max:255')]
     public ?string $provider = null;
 
-    #[Validate('nullable|numeric|min:0')]
+    #[Validate('nullable|numeric|min:0|max:999999999999')]
     public ?string $cost = null;
 
     #[Validate('nullable|date')]

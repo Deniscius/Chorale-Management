@@ -68,7 +68,14 @@ final class RehearsalPlanner
                             ->orWhere('notes', '!=', RehearsalRhythmSynchronizer::RESCHEDULED_NOTE)
                             ->orWhereNull('notes'))
                         ->exists();
-                    if ($exists) {
+                    // A session moved to another day or hour still occupies its original slot.
+                    if ($exists || Rehearsal::query()->where('rehearsal_rhythm_id', $rhythm->id)
+                        ->whereDate('rhythm_date', $date)
+                        ->where(fn ($query) => $query
+                            ->where('status', '!=', EventStatus::Annulee->value)
+                            ->orWhere('notes', '!=', RehearsalRhythmSynchronizer::RESCHEDULED_NOTE)
+                            ->orWhereNull('notes'))
+                        ->exists()) {
                         return;
                     }
                     // Only restore sessions previously cancelled by automated rhythm
@@ -100,6 +107,7 @@ final class RehearsalPlanner
                         'choir_id' => $rhythm->choir_id,
                         'rehearsal_rhythm_id' => $rhythm->id,
                         'date' => $date,
+                        'rhythm_date' => $date,
                         'starts_at' => $rhythm->starts_at,
                         'ends_at' => $rhythm->ends_at,
                         'venue' => $rhythm->venue,

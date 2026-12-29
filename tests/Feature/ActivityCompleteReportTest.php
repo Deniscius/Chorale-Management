@@ -29,7 +29,7 @@ final class ActivityCompleteReportTest extends TestCase
     {
         $secretary = User::factory()->role(UserRole::Secretaire)->create();
         $member = Member::factory()->active()->create(['first_name' => 'Afi']);
-        $activity = Activity::factory()->create(['title' => 'Sortie paroissiale', 'participation_fee_enabled' => true, 'participation_fee_amount' => 2500]);
+        $activity = Activity::factory()->create(['status' => 'planifiee', 'title' => 'Sortie paroissiale', 'participation_fee_enabled' => true, 'participation_fee_amount' => 2500]);
         $this->actingAs($secretary)->get(route('attendance.sheet', ['type' => 'activity', 'evenement' => $activity->id]))
             ->assertOk()->assertSee('Sortie paroissiale')->assertSee('Choristes actifs et intervenants disponibles')->assertSee('Ajouter à la fiche');
         Livewire::actingAs($secretary)->withQueryParams(['type' => 'activity', 'evenement' => $activity->id])->test(Sheet::class)
@@ -47,7 +47,7 @@ final class ActivityCompleteReportTest extends TestCase
         $secretary = User::factory()->role(UserRole::Secretaire)->create();
         $first = Member::factory()->active()->create(['last_name' => 'Alpha']);
         $second = Member::factory()->active()->create(['last_name' => 'Beta']);
-        $activity = Activity::factory()->create(['participation_fee_enabled' => true, 'participation_fee_amount' => 1000]);
+        $activity = Activity::factory()->create(['status' => 'planifiee', 'participation_fee_enabled' => true, 'participation_fee_amount' => 1000]);
         ActivityParticipant::query()->create(['activity_id' => $activity->id, 'member_id' => $first->id, 'status' => 'invite']);
         $component = Livewire::actingAs($secretary)->test(Sheet::class)->set('eventType', 'activity')->set('eventId', $activity->id)
             ->set('rows.0.status', 'late')->set('rows.0.minutes_late', '12')

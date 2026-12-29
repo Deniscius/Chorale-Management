@@ -10,7 +10,7 @@ use Livewire\Component;
 final class ManagementYears extends Component
 {
     public string $type = 'pastorale';
-    public string $label = '2026-2027';
+    public string $label = '';
     public string $starts_on = '';
     public string $ends_on = '';
     public string $theme = '';
@@ -20,6 +20,7 @@ final class ManagementYears extends Component
     public function mount(): void
     {
         Gate::authorize('manage-settings');
+        $this->label = $this->currentPastoralLabel();
     }
 
     public function updatedType(): void
@@ -30,6 +31,14 @@ final class ManagementYears extends Component
     public function updatedLabel(): void
     {
         $this->fillCivilDates();
+    }
+
+    /** A pastoral year usually starts in September. */
+    private function currentPastoralLabel(): string
+    {
+        $start = today()->month >= 9 ? today()->year : today()->year - 1;
+
+        return $start.'-'.($start + 1);
     }
 
     private function fillCivilDates(): void
@@ -58,7 +67,7 @@ final class ManagementYears extends Component
     {
         $this->reset('editingId', 'type', 'label', 'starts_on', 'ends_on', 'theme', 'is_active');
         $this->type = 'pastorale';
-        $this->label = '2026-2027';
+        $this->label = $this->currentPastoralLabel();
         $this->is_active = true;
         $this->resetValidation();
     }

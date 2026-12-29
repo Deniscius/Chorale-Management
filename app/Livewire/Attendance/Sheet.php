@@ -169,6 +169,9 @@ final class Sheet extends Component
     {
         Gate::authorize('finalize-attendance');
         abort_if($this->isFinalized(), 422, 'Cette fiche est déjà finalisée.');
+        // Finalising creates the absence amounts: impossible before the event takes place.
+        $day = $this->selectedEvent?->date ?? $this->selectedEvent?->starts_at;
+        abort_if($day?->copy()->startOfDay()->gt(today()), 422, 'La fiche ne peut être finalisée que le jour de l’événement ou après.');
         $this->validateRows(true);
 
         DB::transaction(function (): void {

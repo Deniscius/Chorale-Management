@@ -38,7 +38,7 @@ class Form extends Component
     #[Validate('required|string|max:255')]
     public string $description = '';
 
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999999999999')]
     public ?string $amount = null;
 
     #[Validate('nullable|exists:accounts,id')]

@@ -50,10 +50,10 @@ class Form extends Component
     #[Validate('nullable|date')]
     public ?string $purchase_on = null;
 
-    #[Validate('nullable|numeric|min:0')]
+    #[Validate('nullable|numeric|min:0|max:999999999999')]
     public ?string $purchase_price = null;
 
-    #[Validate('nullable|numeric|min:0')]
+    #[Validate('nullable|numeric|min:0|max:999999999999')]
     public ?string $current_value = null;
 
     #[Validate]

@@ -16,7 +16,7 @@
         <p class="code">Erreur {{ $status }}</p>
         <div class="icon" aria-hidden="true">{{ $icon ?? '♪' }}</div>
         <h1 id="error-title">{{ $title }}</h1>
-        <p>{{ $message }}</p>
+        <p data-error-message>{{ $message }}</p>
         <div class="actions">
             <a class="button" href="/">Revenir à l’accueil</a>
             <button class="button secondary" type="button" onclick="history.length > 1 ? history.back() : location.assign('/')">Page précédente</button>

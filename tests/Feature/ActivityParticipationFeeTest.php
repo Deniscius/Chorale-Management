@@ -31,7 +31,7 @@ final class ActivityParticipationFeeTest extends TestCase
             $second = Member::factory()->active()->create();
             $activity = Activity::factory()->create([
                 'title' => 'Retraite annuelle', 'starts_at' => '2026-11-20 08:00:00',
-                'participation_fee_enabled' => true, 'participation_fee_amount' => 3500,
+                'status' => 'planifiee', 'participation_fee_enabled' => true, 'participation_fee_amount' => 3500,
                 'participation_fee_due_on' => '2026-11-15',
             ]);
             $activity->participants()->attach($first->id, ['status' => 'invite', 'hours' => 0]);
@@ -78,7 +78,7 @@ final class ActivityParticipationFeeTest extends TestCase
 
         app(TenantContext::class)->run($admin->tenant_id, function () use ($admin): void {
             $activity = Activity::factory()->create([
-                'participation_fee_enabled' => true,
+                'status' => 'planifiee', 'participation_fee_enabled' => true,
                 'participation_fee_amount' => 3000,
                 'participation_fee_due_on' => null,
             ]);
@@ -143,7 +143,7 @@ final class ActivityParticipationFeeTest extends TestCase
             $member = Member::factory()->active()->create();
             $activity = Activity::factory()->create([
                 'title' => str_repeat('Activité chorale importante ', 8),
-                'participation_fee_enabled' => true, 'participation_fee_amount' => 3000,
+                'status' => 'planifiee', 'participation_fee_enabled' => true, 'participation_fee_amount' => 3000,
             ]);
             $activity->participants()->attach($member->id, ['status' => 'invite', 'hours' => 0]);
 

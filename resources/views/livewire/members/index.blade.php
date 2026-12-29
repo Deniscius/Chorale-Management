@@ -61,6 +61,9 @@
                     @foreach ($this->statusOptions as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
+                    @if ($this->canManage())
+                        <option value="{{ $this::REMOVED }}">Fiches retirées</option>
+                    @endif
                 </x-choice>
             </div>
         </div>
@@ -93,10 +96,14 @@
                                 <div class="flex items-center gap-3">
                                     <x-member-avatar :member="$member" />
                                     <div>
+                                        @if ($member->trashed())
+                                            <p class="text-sm font-semibold text-slate-900">{{ $member->full_name }}</p>
+                                        @else
                                         <a href="{{ route('members.show', $member) }}" wire:navigate
                                             class="text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-choir-700 hover:decoration-choir-400">
                                             {{ $member->full_name }}
                                         </a>
+                                        @endif
                                         @if ($member->choir)
                                             <p class="text-xs text-slate-500">{{ $member->choir->name }}</p>
                                         @endif
@@ -142,6 +149,9 @@
                             @if ($this->canManage())
                                 <td class="whitespace-nowrap px-4 py-3 text-right">
                                     <div class="flex items-center justify-end gap-1">
+                                        @if ($member->trashed())
+                                            <button type="button" wire:click="restore({{ $member->id }})" class="btn btn-soft btn-sm">Rétablir la fiche</button>
+                                        @else
                                         @can('manage-users')
                                             <button type="button" wire:click="manageAccess({{ $member->id }})"
                                                 class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
@@ -162,8 +172,9 @@
                                             <x-confirm-action :call="'ban('.$member->id.')'" title="Bannir ce choriste" :message="'Le compte de '.$member->full_name.' ne pourra plus accéder à la chorale. Sa fiche et son historique restent conservés.'" label="Bannir" trigger-class="rounded-lg p-2 text-amber-700 transition hover:bg-amber-50" button-class="btn bg-amber-600 text-white hover:bg-amber-700" />
                                         @endif
                                         <x-confirm-action :call="'delete('.$member->id.')'" title="Supprimer le choriste"
-                                            :message="'Retirer '.$member->full_name.' de la liste des choristes ?'" label="Supprimer" icon="trash" icon-only
+                                            :message="'Retirer '.$member->full_name.' de la liste des choristes ? Son accès sera fermé, mais la fiche pourra être rétablie.'" label="Supprimer" icon="trash" icon-only
                                             trigger-class="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600" button-class="btn bg-red-600 text-white hover:bg-red-700" />
+                                        @endif
                                     </div>
                                 </td>
                             @endif

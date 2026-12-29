@@ -72,7 +72,7 @@ final class RehearsalRhythmSynchronizer
                 );
                 if ($matching) {
                     if (! $dryRun) {
-                        $session->update(['rehearsal_rhythm_id' => $matching->id]);
+                        $session->update(['rehearsal_rhythm_id' => $matching->id, 'rhythm_date' => $session->date->toDateString()]);
                     }
                     $counts['linked']++;
                 } else {
@@ -183,6 +183,7 @@ final class RehearsalRhythmSynchronizer
                     $session->fill([
                         'choir_id' => $current->choir_id,
                         'rehearsal_rhythm_id' => $current->id,
+                        'rhythm_date' => $session->rhythm_date?->toDateString() ?? $date->toDateString(),
                         'starts_at' => $current->starts_at,
                         'ends_at' => $current->ends_at,
                         'venue' => $current->venue,

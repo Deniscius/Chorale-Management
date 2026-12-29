@@ -8,6 +8,7 @@ use App\Enums\Voice;
 use App\Livewire\Concerns\InteractsWithModule;
 use App\Models\Choir;
 use App\Models\Member;
+use App\Services\MemberAccessGuard;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
@@ -21,6 +22,9 @@ class Index extends Component
     use WithPagination;
 
     public const MODULE_KEY = UserRole::MODULE_MEMBERS;
+
+    /** Filter value listing the removed records, which stay restorable. */
+    public const REMOVED = 'retires';
 
     #[Url(as: 'q', except: '')]
     public string $search = '';
@@ -114,16 +118,19 @@ class Index extends Component
     {
         $this->authorizeManage();
 
-        Member::findOrFail($memberId)->delete();
+        $member = Member::findOrFail($memberId);
+        app(MemberAccessGuard::class)->assertMayClose($member);
+        $member->delete();
 
-        $this->dispatch('toast', type: 'success', message: 'Choriste supprimé.');
+        $this->dispatch('toast', type: 'success', message: 'Choriste retiré de la liste. Le filtre « Fiches retirées » permet de le rétablir.');
     }
 
     public function restore(int $memberId): void
     {
         $this->authorizeManage();
 
-        Member::withTrashed()->findOrFail($memberId)->restore();
+        Member::onlyTrashed()->findOrFail($memberId)->restore();
+        $this->dispatch('toast', type: 'success', message: 'Fiche rétablie dans la liste des choristes.');
     }
 
     /** Suspendre l'accès sans effacer la fiche ni l'historique comptable. */
@@ -132,6 +139,7 @@ class Index extends Component
         $this->authorizeManage();
         $member = Member::findOrFail($memberId);
         abort_if((int) auth()->user()?->member_id === $member->id, 422, 'Vous ne pouvez pas vous bannir vous-même.');
+        app(MemberAccessGuard::class)->assertMayClose($member);
         $member->update(['status' => MemberStatus::Inactif, 'left_on' => today()]);
         $this->dispatch('toast', type: 'success', message: 'Le choriste est banni. Sa fiche et son historique sont conservés.');
     }
@@ -152,7 +160,8 @@ class Index extends Component
             ->withExists(['invitation' => fn ($query) => $query->whereNull('accepted_at')->where('expires_at', '>', now())])
             ->search($this->search)
             ->when($this->voice !== '', fn ($q) => $q->where('voice', $this->voice))
-            ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
+            ->when($this->status === self::REMOVED, fn ($q) => $q->onlyTrashed())
+            ->when($this->status !== '' && $this->status !== self::REMOVED, fn ($q) => $q->where('status', $this->status))
             ->when($this->choirId, fn ($q) => $q->where('choir_id', $this->choirId))
             ->orderBy('last_name')
             ->orderBy('first_name')

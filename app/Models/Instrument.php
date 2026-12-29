@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Validation\ValidationException;
 
 class Instrument extends Model
 {
@@ -21,6 +22,15 @@ class Instrument extends Model
 
     /** @use HasFactory<InstrumentFactory> */
     use HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::deleting(function (self $instrument): void {
+            if ($instrument->pendingReturns() > 0) {
+                throw ValidationException::withMessages(['operation' => 'Cet instrument est encore prêté. Enregistrez son retour avant de le retirer de l’inventaire.']);
+            }
+        });
+    }
 
     protected $fillable = [
         'choir_id',

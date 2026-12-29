@@ -170,7 +170,7 @@ final class Index extends Component
         unset($this->joinRequests);
         $this->dispatch('toast', type: $sent ? 'success' : 'warning', message: $sent
             ? 'Demande acceptée : le lien personnel d’activation a été envoyé par e-mail.'
-            : 'Demande acceptée. Le lien d’activation est disponible dans la fiche du choriste.');
+            : 'Demande acceptée, mais l’e-mail n’est pas parti. Dans Choristes, ouvrez « Accès » pour créer un lien d’activation et le transmettre.');
     }
 
     public function declineJoinRequest(int $requestId): void

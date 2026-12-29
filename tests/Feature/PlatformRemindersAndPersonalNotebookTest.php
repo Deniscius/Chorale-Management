@@ -75,7 +75,8 @@ final class PlatformRemindersAndPersonalNotebookTest extends TestCase
         $user = User::factory()->create(['member_id' => $member->id]);
         $other = User::factory()->create(['member_id' => Member::factory()->active()->create()->id]);
         Contribution::factory()->create([
-            'member_id' => $member->id, 'year' => today()->year, 'month' => today()->month,
+            // The current month is not payable yet: only a finished month is claimed.
+            'member_id' => $member->id, 'year' => today()->subMonthNoOverflow()->year, 'month' => today()->subMonthNoOverflow()->month,
             'due_amount' => 5000, 'paid_amount' => 1000, 'status' => 'partiel',
         ]);
         AttendanceIncident::query()->create([

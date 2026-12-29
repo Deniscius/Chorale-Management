@@ -6,6 +6,7 @@ use App\Services\GitHubActionsTokenVerifier;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 final class RunReminderSchedulerController extends Controller
@@ -21,6 +22,10 @@ final class RunReminderSchedulerController extends Controller
         $syncExit = $dryRun ? 0 : $console->call('chorale:sync-contributions');
         $rehearsalSyncExit = $dryRun ? 0 : $console->call('chorale:sync-rehearsals');
         $reminderExit = $console->call('chorale:send-reminders', $dryRun ? ['--dry-run' => true, '--inline' => true] : ['--inline' => true]);
+        if (! $dryRun) {
+            // The hosted service has no permanent scheduler: apply the 90-day retention here too.
+            DB::table('platform_usage_daily')->where('day', '<', today()->subDays(90)->toDateString())->delete();
+        }
         $exit = max($syncExit, $rehearsalSyncExit, $reminderExit);
 
         return response()->json([

@@ -61,10 +61,16 @@ class Form extends Component
         $this->authorizeManage();
 
         $this->validate();
+        $slug = Str::slug($this->name);
+        if (LiturgicalSeason::query()->where('slug', $slug)->when($this->season, fn ($query) => $query->whereKeyNot($this->season->id))->exists()) {
+            $this->addError('name', 'Un temps liturgique porte déjà ce nom.');
+
+            return;
+        }
 
         $data = [
             'name' => $this->name,
-            'slug' => Str::slug($this->name),
+            'slug' => $slug,
             'starts_on' => $this->starts_on ?: null,
             'ends_on' => $this->ends_on ?: null,
             'color' => $this->color,

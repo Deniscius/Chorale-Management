@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\MemberStatus;
 use App\Models\Contribution;
+use App\Models\ContributionCounterReset;
+use App\Models\ContributionExemption;
 use App\Models\Member;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -31,15 +34,19 @@ final class MonthlyContributionArrears
             : $today;
 
         $type = $this->catalog->all()->firstWhere('code', 'mensuelle');
-        $periods = $type ? $this->schedule->duePeriods($member, $type, $today) : collect();
-
-        $monthly = $member->contributions()
-            ->where('type_code', 'mensuelle')
-            ->where(fn ($query) => $query->where('year', '<', $through->year)
-                ->orWhere(fn ($current) => $current->where('year', $through->year)->where('month', '<', $today->month)))
-            ->get();
-
         $defaultAmount = (float) ($type?->default_amount ?? 0);
+        $all = $member->contributions()->where('type_code', 'mensuelle')->accrued()->get();
+        // Same members as the schedule: a suspended member without a leaving date owes no new month.
+        $followed = $member->status === MemberStatus::Actif || $member->left_on !== null;
+        $reset = ContributionCounterReset::query()->where('member_id', $member->id)
+            ->where(fn ($query) => $query->whereNull('type_code')->orWhere('type_code', 'mensuelle'))
+            ->max('starts_on');
+        $current = fn (CarbonImmutable $period): bool => $reset === null || $period->gte(CarbonImmutable::parse($reset)->startOfDay());
+        $periods = $type?->is_active && $followed
+            ? $this->schedule->duePeriods($member, $type, $today)->filter(fn (array $item) => $current($item['period']))->values()
+            : collect();
+        $monthly = $all->filter(fn (Contribution $item) => $current(CarbonImmutable::create($item->year, $item->month, 1)))->values();
+
         $from = $periods->first()['period'] ?? null;
 
         if ($from === null || $from->gt($through)) {
@@ -47,32 +54,28 @@ final class MonthlyContributionArrears
         }
 
         $byPeriod = $monthly->keyBy(fn ($item) => sprintf('%04d-%02d', $item->year, $item->month));
-        $expected = 0;
+        $exemptions = ContributionExemption::query()->where('member_id', $member->id)->where('type_code', 'mensuelle')->get();
         $recorded = 0;
         $missing = 0;
-        $outstanding = 0.0;
         foreach ($periods as $period) {
-            $cursor = $period['period'];
-            $expected++;
-            $entry = $byPeriod->get($cursor->format('Y-m'));
-            if ($entry) {
+            if ($byPeriod->has($period['period']->format('Y-m'))) {
                 $recorded++;
-                $outstanding += max(0, (float) $entry->due_amount - (float) $entry->paid_amount);
-            } else {
+            } elseif (! $exemptions->contains(fn (ContributionExemption $item) => $item->covers($period['period'])
+                || ($item->clears_prior_arrears && $item->starts_on->gt($period['period'])))) {
                 $missing++;
-                $outstanding += $defaultAmount;
             }
         }
 
         return [
             'from' => $from,
             'through' => $through,
-            'expected_months' => $expected,
+            'expected_months' => $periods->count(),
             'recorded_months' => $recorded,
             'missing_months' => $missing,
             'default_amount' => $defaultAmount,
             'missing_amount' => $missing * $defaultAmount,
-            'outstanding' => $outstanding,
+            // Every recorded debt counts, even outside the membership dates.
+            'outstanding' => $this->balance($monthly) + $missing * $defaultAmount,
         ];
     }
 
@@ -87,7 +90,13 @@ final class MonthlyContributionArrears
             'missing_months' => 0,
             'default_amount' => $defaultAmount,
             'missing_amount' => 0.0,
-            'outstanding' => (float) $monthly->sum(fn ($item) => max(0, (float) $item->due_amount - (float) $item->paid_amount)),
+            'outstanding' => $this->balance($monthly),
         ];
+    }
+
+    /** @param Collection<int, Contribution> $entries */
+    private function balance(Collection $entries): float
+    {
+        return (float) $entries->sum(fn (Contribution $item) => max(0, $item->balance()));
     }
 }

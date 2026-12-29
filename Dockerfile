@@ -26,6 +26,8 @@ RUN --mount=type=secret,id=proxy_ca \
     && composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY --from=assets /build/public/build ./public/build
+# Routes et vues préparées ici : le réveil du service et la première page sont plus rapides.
+RUN php artisan route:cache && php artisan view:cache
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/php.ini /usr/local/etc/php/conf.d/chorale.ini
 RUN chmod +x docker/entrypoint.sh docker/release.sh

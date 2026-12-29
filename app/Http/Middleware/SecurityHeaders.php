@@ -16,6 +16,8 @@ final class SecurityHeaders
             // three common injection primitives. Script/style policies remain
             // deliberately separate until they can be enforced without unsafe-inline.
             'Content-Security-Policy' => "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
+            // Permet au service worker de distinguer l'application de la page d'attente de l'hébergeur.
+            'X-Chorale' => '1',
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'SAMEORIGIN',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',

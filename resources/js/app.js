@@ -8,6 +8,9 @@ const registerAccessibility = () => window.Alpine.data('accessibilityHelp', acce
 document.addEventListener('alpine:init', registerAccessibility, { once: true });
 if (window.Alpine) registerAccessibility();
 import './access-expiry';
+
+// Dès la page de connexion : au prochain réveil du service, l'écran d'ouverture sera déjà là.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch(() => {});
 import { navigationDrawer } from './navigation-drawer';
 import { notificationCenter } from './notification-center';
 const registerNavigation = () => window.Alpine.data('navigationDrawer', navigationDrawer);

@@ -89,3 +89,13 @@ Le nom figurant sur cette page est public. Le logo et les informations de contac
 - Le modèle durable payant `deploy/render.production.yaml` est facultatif et ne doit pas être appliqué avec un budget nul.
 
 Documentation officielle : [Render Free](https://render.com/docs/free), [Blueprints](https://render.com/docs/blueprint-spec), [disques persistants](https://render.com/docs/disks).
+
+## Relier les chorales à Missanye
+
+Dans Render, renseigner `CHURCH_PROJECT_URL` avec l'adresse du serveur Missanye (en `https`, sans barre finale) et mettre `CHURCH_PROJECT_INTEGRATION_ENABLED` à `true`. Sans adresse, la liaison reste masquée.
+
+1. Dans Missanye, page « Chorales », la paroisse choisit « Relier » et envoie le code au responsable.
+2. Le responsable l'écrit dans « Informations de la chorale », ou à la création de son espace.
+3. La chorale affiche sa paroisse, et Missanye affiche « Reliée ».
+
+Le code sert une seule fois et expire après sept jours. Une chorale sans code peut toujours créer son espace.

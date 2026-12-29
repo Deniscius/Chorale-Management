@@ -32,15 +32,9 @@ enum RehearsalType: string
         ];
     }
 
+    /** Categories are named, not colour-coded: colour is kept for voices and statuses. */
     public static function colors(): array
     {
-        return [
-            self::Repetition->value => 'blue',
-            self::Formation->value => 'indigo',
-            self::Reunion->value => 'slate',
-            self::Concert->value => 'purple',
-            self::Veille->value => 'teal',
-            self::Generale->value => 'amber',
-        ];
+        return array_fill_keys(array_column(self::cases(), 'value'), 'slate');
     }
 }

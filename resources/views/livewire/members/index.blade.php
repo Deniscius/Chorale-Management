@@ -91,9 +91,7 @@
                         <tr wire:key="member-{{ $member->id }}" class="transition hover:bg-slate-50">
                             <td class="whitespace-nowrap px-4 py-3">
                                 <div class="flex items-center gap-3">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
-                                        {{ $member->initials }}
-                                    </span>
+                                    <x-member-avatar :member="$member" />
                                     <div>
                                         <a href="{{ route('members.show', $member) }}" wire:navigate
                                             class="text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-choir-700 hover:decoration-choir-400">

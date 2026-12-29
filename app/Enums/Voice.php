@@ -30,11 +30,11 @@ enum Voice: string
     public static function colors(): array
     {
         return [
-            self::Soprano->value => 'pink',
-            self::Alto->value => 'purple',
-            self::Contretenor->value => 'rose',
-            self::Tenor->value => 'blue',
-            self::Bass->value => 'indigo',
+            self::Soprano->value => 'rose',
+            self::Alto->value => 'violet',
+            self::Contretenor->value => 'orange',
+            self::Tenor->value => 'teal',
+            self::Bass->value => 'sky',
         ];
     }
 

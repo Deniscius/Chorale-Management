@@ -79,3 +79,15 @@ Au-delà d’une dizaine de champs, regrouper les champs dans des `x-form-step` 
 ## Choix répétés
 
 Pour une saisie répétée sur chaque ligne, comme les présences, utiliser des boutons radio visibles (`status-choice`) plutôt qu’une liste à ouvrir.
+
+## Accueil et navigation
+
+L’accueil répond d’abord à « Que dois-je savoir aujourd’hui ? » : prochain rendez-vous, travail en attente, cotisation, chants à préparer. Une rubrique sans contenu n’apparaît pas. Les raccourcis et les chiffres viennent ensuite.
+
+Le menu montre les liens personnels ; les autres rubriques sont repliées, sauf celle de la page ouverte. Sur téléphone, la barre du bas porte cinq destinations au plus. Ne pas y ajouter de rubrique de gestion.
+
+## Couleurs et visages
+
+Une couleur par pupitre, la même partout : soprano rose, alto violet, contre-ténor orange, ténor vert d’eau, basse bleu ciel. Les catégories (type de chant, d’activité, de célébration) restent neutres. Le vert, l’orange et le rouge des statuts gardent leur sens et s’accompagnent toujours d’un mot.
+
+`x-member-avatar` montre la photo seulement à qui peut ouvrir le dossier du choriste, sinon les initiales. La photo du chœur s’affiche après connexion uniquement : elle peut montrer des mineurs.

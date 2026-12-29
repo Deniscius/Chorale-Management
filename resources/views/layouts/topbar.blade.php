@@ -2,7 +2,7 @@
     class="app-topbar sticky top-0 z-30 flex min-h-16 flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
     <button type="button" @click="open()" aria-controls="sidebar" :aria-expanded="sidebar ? 'true' : 'false'"
         aria-label="Ouvrir le menu"
-        class="help-control -ml-1.5 inline-flex items-center gap-2 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 lg:hidden">
+        class="help-control -ml-1.5 inline-flex items-center gap-2 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 max-sm:hidden lg:hidden">
         <x-icon name="menu" class="h-6 w-6" /><span class="text-sm font-semibold">Menu</span>
     </button>
 
@@ -12,8 +12,9 @@
     </div>
 
     <a href="{{ route('dashboard') }}" wire:navigate aria-label="Revenir à l’accueil"
-        class="help-control inline-flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-slate-800 hover:bg-slate-100">
-        <x-icon name="home" class="h-6 w-6" /><span>Accueil</span>
+        class="help-control inline-flex min-w-0 items-center gap-2 rounded-xl py-2 font-semibold text-slate-800 hover:bg-slate-100 sm:px-3">
+        <x-icon name="home" class="hidden h-6 w-6 sm:block" /><span class="hidden sm:inline">Accueil</span>
+        <span class="topbar-brand sm:hidden"><span class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded"><x-chorale-logo icon-class="h-6 w-6" /></span><span class="line-clamp-2 break-words text-left text-sm leading-tight">{{ app(\App\Services\ChoraleIdentity::class)->name() }}</span></span>
     </a>
     <div class="flex-1"></div>
 

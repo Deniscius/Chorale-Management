@@ -7,9 +7,11 @@ use App\Enums\UserRole;
 use App\Enums\Voice;
 use App\Enums\WorkType;
 use App\Livewire\Concerns\InteractsWithModule;
+use App\Models\Document;
 use App\Models\LiturgicalSeason;
 use App\Models\Work;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Validate;
@@ -77,6 +79,8 @@ class Form extends Component
     #[Validate('boolean')]
     public bool $is_repertoire = true;
 
+    public ?string $score_document_id = null;
+
     #[Validate('nullable|string|max:255')]
     public ?string $pdf_path = null;
 
@@ -93,6 +97,8 @@ class Form extends Component
     {
         return [
             'type' => ['required', Rule::enum(WorkType::class)],
+            // Only a score this person may open can be linked.
+            'score_document_id' => ['nullable', Rule::in($this->scores->modelKeys())],
         ];
     }
 
@@ -121,6 +127,7 @@ class Form extends Component
                 'required_voices' => $work->required_voices ? implode(', ', $work->required_voices) : null,
                 'instrumentation' => $work->instrumentation ? implode(', ', $work->instrumentation) : null,
                 'is_repertoire' => $work->is_repertoire,
+                'score_document_id' => $work->score_document_id !== null ? (string) $work->score_document_id : null,
                 'pdf_path' => $work->pdf_path,
                 'midi_path' => $work->midi_path,
                 'lyrics_path' => $work->lyrics_path,
@@ -152,6 +159,7 @@ class Form extends Component
             'required_voices' => $this->toList($this->required_voices),
             'instrumentation' => $this->toList($this->instrumentation),
             'is_repertoire' => $this->is_repertoire,
+            'score_document_id' => filled($this->score_document_id) ? (int) $this->score_document_id : null,
             'pdf_path' => $this->pdf_path,
             'midi_path' => $this->midi_path,
             'lyrics_path' => $this->lyrics_path,
@@ -185,6 +193,24 @@ class Form extends Component
             ->unique()
             ->values()
             ->all();
+    }
+
+    /** The current link stays selectable; its title is hidden from people who may not read it. */
+    #[Computed]
+    public function scores(): Collection
+    {
+        $scores = Document::query()->readable(auth()->user())
+            ->where('commission', 'commission_liturgique')->where('category', 'Partition')
+            ->orderBy('title')->get(['id', 'tenant_id', 'title']);
+        $current = $this->work?->score_document_id;
+        if ($current && ! $scores->contains('id', $current) && ($linked = Document::query()->find($current, ['id', 'tenant_id', 'title']))) {
+            if (! Document::query()->readable(auth()->user())->whereKey($current)->exists()) {
+                $linked->title = 'Partition déjà reliée (accès réservé)';
+            }
+            $scores->prepend($linked);
+        }
+
+        return $scores;
     }
 
     #[Computed]

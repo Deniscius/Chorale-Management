@@ -31,6 +31,7 @@ final class VoiceResourceWriter
         try {
             return DB::transaction(fn () => VoiceResource::create([
                 'voice' => $voice->value,
+                'work_id' => $data['work_id'] ?? null,
                 'title' => $data['title'],
                 'lyrics' => filled($data['lyrics'] ?? null) ? $data['lyrics'] : null,
                 'audio_path' => $stored,
@@ -62,6 +63,9 @@ final class VoiceResourceWriter
                     'title' => $data['title'],
                     'lyrics' => filled($data['lyrics'] ?? null) ? $data['lyrics'] : null,
                 ];
+                if (array_key_exists('work_id', $data)) {
+                    $values['work_id'] = $data['work_id'];
+                }
                 if ($audio) {
                     $values += [
                         'audio_path' => $stored,

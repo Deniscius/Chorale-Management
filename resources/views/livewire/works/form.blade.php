@@ -129,7 +129,22 @@
                 </div>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+                <x-input-label for="works-form-score" value="Partition (PDF des archives liturgiques)" />
+                <x-choice id="works-form-score" wire:model="score_document_id" aria-describedby="works-form-score-help" aria-invalid="{{ $errors->has('score_document_id') ? 'true' : 'false' }}" class="form-select mt-1">
+                    <option value="">Aucune partition</option>
+                    @foreach ($this->scores as $score)
+                        <option value="{{ $score->id }}">{{ $score->title }}</option>
+                    @endforeach
+                </x-choice>
+                <p id="works-form-score-help" class="form-help">Importez d’abord le PDF dans les archives liturgiques, catégorie « Partition ». Seules les personnes autorisées à lire ce document pourront l’ouvrir.</p>
+                <x-input-error :messages="$errors->get('score_document_id')" class="mt-1" />
+            </div>
+
+            @if (filled($pdf_path) || filled($midi_path) || filled($lyrics_path) || $errors->hasAny(['pdf_path', 'midi_path', 'lyrics_path']))
+                <details class="rounded-lg border border-slate-200 p-4" @if($errors->hasAny(['pdf_path', 'midi_path', 'lyrics_path'])) open @endif>
+                    <summary class="cursor-pointer font-semibold text-slate-800">Anciennes références de fichiers</summary>
+            <div class="mt-3 grid gap-4 sm:grid-cols-3">
                 <div>
                     <x-input-label for="works-form-pdf_path" value="Chemin de la partition" />
                     <x-text-input id="works-form-pdf_path" type="text" name="pdf_path" aria-describedby="works-form-pdf_path-error" aria-invalid="{{ $errors->has('pdf_path') ? 'true' : 'false' }}" wire:model="pdf_path" class="mt-1 block w-full" />
@@ -148,6 +163,8 @@
                     <x-input-error id="works-form-lyrics_path-error" :messages="$errors->get('lyrics_path')" class="mt-1" />
                 </div>
             </div>
+                </details>
+            @endif
 
             <label class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                 <input type="checkbox" aria-describedby="works-form-is_repertoire-error" aria-invalid="{{ $errors->has('is_repertoire') ? 'true' : 'false' }}" wire:model="is_repertoire"

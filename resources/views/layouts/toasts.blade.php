@@ -47,7 +47,7 @@
                 </span>
 
                 <div class="min-w-0 flex-1 text-sm leading-relaxed text-slate-700">
-                    <p class="font-semibold" x-text="item.type === 'success' ? 'Réussi' : item.type === 'error' ? 'Erreur' : item.type === 'warning' ? 'Attention' : 'Information'"></p>
+                    <p class="font-semibold" x-text="item.type === 'success' ? 'C’est fait' : item.type === 'error' ? 'Erreur' : item.type === 'warning' ? 'Attention' : 'Information'"></p>
                     <p x-text="item.message"></p>
                 </div>
 

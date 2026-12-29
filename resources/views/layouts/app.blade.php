@@ -62,6 +62,7 @@
                     &copy; {{ now()->year }} {{ $chorale->name() }}@if($chorale->footer() !== '') — <span class="whitespace-pre-line break-words">{{ $chorale->footer() }}</span>@endif
                 </div>
             </footer>
+            @include('layouts.bottom-bar')
         </div>
 
     </div>

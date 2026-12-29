@@ -35,18 +35,9 @@ enum WorkType: string
         ];
     }
 
+    /** Categories are named, not colour-coded: colour is kept for voices and statuses. */
     public static function colors(): array
     {
-        return [
-            self::Messe->value => 'red',
-            self::MessePropre->value => 'rose',
-            self::Motet->value => 'purple',
-            self::Cantique->value => 'blue',
-            self::Psaume->value => 'indigo',
-            self::Hymne->value => 'amber',
-            self::Sequence->value => 'orange',
-            self::Chant->value => 'teal',
-            self::Benedicite->value => 'lime',
-        ];
+        return array_fill_keys(array_column(self::cases(), 'value'), 'slate');
     }
 }

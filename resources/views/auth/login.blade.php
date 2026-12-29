@@ -31,11 +31,11 @@
 
             <button type="button" x-cloak @click="passwordVisible = !passwordVisible"
                 :aria-pressed="passwordVisible.toString()" aria-controls="password"
-                class="help-control mt-2 inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800">
+                class="help-control mt-1 inline-flex items-center gap-2 text-sm font-semibold text-choir-700 underline underline-offset-2">
                 <x-icon name="eye" class="h-5 w-5" />
                 <span x-text="passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">Afficher le mot de passe</span>
             </button>
-            <p id="password-help" class="mt-2 text-sm text-slate-600">Gardez ce mot de passe secret. Sur un appareil partagé, ne cochez pas « Se souvenir de moi ».</p>
+            <p id="password-help" class="mt-1 text-sm text-slate-600">Gardez ce mot de passe secret. Sur un appareil partagé, ne cochez pas « Se souvenir de moi ».</p>
             <x-input-error id="password-error" :messages="$errors->get('password')" class="mt-2" />
         </div>
 

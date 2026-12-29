@@ -12,6 +12,7 @@ use App\Services\ActivityParticipationFee;
 use App\Services\AttendanceIncidentManager;
 use App\Services\AttendanceRoster;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -253,6 +254,13 @@ final class Sheet extends Component
     public function isFinalized(): bool
     {
         return $this->selectedEvent?->attendance_finalized_at !== null;
+    }
+
+    #[Computed]
+    public function faces(): Collection
+    {
+        return Member::query()->whereKey(array_column($this->rows, 'member_id'))
+            ->get(['id', 'tenant_id', 'first_name', 'last_name', 'voice', 'photo_path'])->keyBy('id');
     }
 
     #[Computed]

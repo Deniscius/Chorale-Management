@@ -11,6 +11,7 @@ const registerFilters = () => window.Alpine.data('filterBar', filterBar);
 document.addEventListener('alpine:init', registerFilters, { once: true });
 if (window.Alpine) registerFilters();
 import './bootstrap';
+import './shrink-image';
 import { accessibilityHelp } from './accessibility';
 const registerAccessibility = () => window.Alpine.data('accessibilityHelp', accessibilityHelp);
 document.addEventListener('alpine:init', registerAccessibility, { once: true });

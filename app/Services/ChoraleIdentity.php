@@ -35,6 +35,9 @@ class ChoraleIdentity
 
     public const KEY_LOGO_PATH = 'chorale.logo_path';
 
+    /** Group picture, shown on the home page after sign-in only. */
+    public const KEY_COVER_PATH = 'chorale.cover_path';
+
     /**
      * Mémoire de requête.
      *
@@ -108,6 +111,29 @@ class ChoraleIdentity
 
             return app(PrivateFiles::class)->exists($path) ? $path : null;
         });
+    }
+
+    public function coverPath(): ?string
+    {
+        if (TenantContext::isolated() && app(TenantContext::class)->id() === null) {
+            return null;
+        }
+
+        return $this->remember('cover_path', function (): ?string {
+            $path = Setting::get(self::KEY_COVER_PATH) ?: null;
+
+            return $path && app(PrivateFiles::class)->exists($path) ? $path : null;
+        });
+    }
+
+    public function coverUrl(): ?string
+    {
+        $path = $this->coverPath();
+
+        return $path === null ? null : route('chorale.cover', [
+            'v' => substr(hash('sha256', app(TenantContext::class)->key($path)), 0, 16),
+            'tenant' => app(TenantContext::class)->id(),
+        ]);
     }
 
     public function hasLogo(): bool

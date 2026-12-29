@@ -570,3 +570,53 @@ html.comfortable-text { font-size: 125%; }
     .sheet-actions .btn { width:100%; height:100%; padding-inline:.5rem; white-space:normal; line-height:1.2; }
     .report-entry { padding:1rem 0; }
 }
+
+/* Accueil */
+.home-top { margin-bottom:2rem; }
+.home-welcome { margin-bottom:1rem; }
+.home-cover { width:100%; height:clamp(9rem,18vw,13.5rem); object-fit:cover; border-radius:.5rem .5rem 0 0; }
+.home-cover + .next-event { border-radius:0 0 .5rem .5rem; }
+.next-event { position:relative; overflow:hidden; margin-bottom:0; }
+.next-event > :not(.score-mark) { position:relative; }
+.next-event .score-mark { position:absolute; right:0; top:50%; width:45%; gap:11px; transform:translateY(-50%); opacity:.28; }
+.home-columns { display:grid; gap:1.75rem 2.5rem; margin-bottom:2.25rem; }
+.home-columns:empty { display:none; }
+.home-title { margin-bottom:.35rem; font-size:1.25rem; font-weight:600; color:#302c32; }
+.home-list { border-top:1px solid #dedad6; }
+.home-list > li { border-bottom:1px solid #dedad6; }
+.home-list > li > * { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:56px; padding:.6rem .25rem; }
+.home-list a:hover { background:#f6f2f5; }
+.home-list a svg { color:#855f7d; }
+
+/* Fiche de chant */
+.song-facts { display:flex; flex-wrap:wrap; gap:.9rem 2.25rem; margin-bottom:2rem; }
+.song-facts dt { font-size:.8125rem; color:#625b56; }
+.song-facts dd { font-size:1.05rem; font-weight:600; color:#302c32; }
+.song-recording { padding:1rem 0; border-top:1px solid #dedad6; }
+.song-empty { padding:1rem 0; border-top:1px solid #dedad6; color:#514b48; }
+.text-brass { color:#9a743e; }
+
+/* Menu */
+.nav-group > summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:.5rem .75rem; border-radius:.375rem; color:#ede3eb; font-size:.9rem; font-weight:600; cursor:pointer; list-style:none; }
+.nav-group > summary::-webkit-details-marker { display:none; }
+.nav-group > summary:hover { background:rgb(255 255 255 / .08); }
+.nav-group > summary:focus-visible { outline:2px solid #fff; outline-offset:-2px; }
+.nav-group > summary svg { transition:transform .15s; }
+.nav-group[open] > summary svg { transform:rotate(180deg); }
+
+@media (min-width:1024px) {
+    .home-columns:has(> :nth-child(2)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.bottom-bar { position:sticky; bottom:0; z-index:30; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border-top:1px solid #dedad6; background:#fff; padding-bottom:env(safe-area-inset-bottom); }
+.bottom-bar > * { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1rem; min-height:60px; color:#514b48; font-size:13px; font-weight:500; }
+.bottom-bar svg { width:24px; height:24px; }
+.bottom-bar [aria-current=page] { color:#493447; font-weight:700; box-shadow:inset 0 3px #493447; }
+.bottom-bar > :focus-visible { outline:3px solid #9a743e; outline-offset:-3px; }
+.topbar-brand { display:inline-flex; align-items:center; gap:.6rem; min-width:0; }
+@media (min-width:640px) { .bottom-bar { display:none; } }
+@media (max-width:639px) {
+    .next-event .score-mark { display:none; }
+    .sheet-actions { bottom:calc(61px + env(safe-area-inset-bottom)); }
+    .home-top { margin-bottom:1.5rem; }
+}
+@media print { .bottom-bar { display:none; } }

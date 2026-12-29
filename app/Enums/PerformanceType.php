@@ -37,19 +37,9 @@ enum PerformanceType: string
         ];
     }
 
+    /** Categories are named, not colour-coded: colour is kept for voices and statuses. */
     public static function colors(): array
     {
-        return [
-            self::Concert->value => 'blue',
-            self::Messe->value => 'red',
-            self::Mariage->value => 'pink',
-            self::Funerailles->value => 'slate',
-            self::FêtePatronale->value => 'amber',
-            self::Retraite->value => 'indigo',
-            self::Festival->value => 'purple',
-            self::Ememoration->value => 'teal',
-            self::Ordination->value => 'violet',
-            self::Veille->value => 'gray',
-        ];
+        return array_fill_keys(array_column(self::cases(), 'value'), 'slate');
     }
 }

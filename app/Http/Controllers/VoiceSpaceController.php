@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Voice;
 use App\Models\VoiceResource;
+use App\Models\Work;
 use App\Rules\ReadableText;
 use App\Services\VoiceResourceWriter;
 use App\Services\VoiceSpaceAccess;
@@ -22,8 +23,9 @@ final class VoiceSpaceController extends Controller
             'voice' => $voice,
             'voices' => Voice::cases(),
             'isManager' => $access->isManager($request->user()),
+            'songs' => $voice ? Work::query()->orderBy('title')->get(['id', 'tenant_id', 'title']) : collect(),
             'resources' => $voice
-                ? VoiceResource::query()->where('voice', $voice->value)->with('uploader:id,name')->latest()->paginate(20)->withQueryString()
+                ? VoiceResource::query()->where('voice', $voice->value)->with(['uploader:id,name', 'work:id,tenant_id,title'])->latest()->paginate(20)->withQueryString()
                 : collect(),
         ]);
     }
@@ -65,10 +67,12 @@ final class VoiceSpaceController extends Controller
 
         return $request->validate([
             'voice' => [$creating ? 'required' : 'sometimes', Rule::enum(Voice::class)],
+            'work_id' => ['sometimes', 'nullable', 'integer', Rule::exists('works', 'id')->whereNull('deleted_at')],
             'title' => ['required', 'string', 'max:180', new ReadableText],
             'lyrics' => ['nullable', 'string', 'max:20000', 'not_regex:/[<>\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u'],
             'audio' => ['nullable', 'file', 'mimes:mp3,wav,ogg,m4a,aac', 'max:10240'],
         ], [], [
+            'work_id' => 'chant du catalogue',
             'title' => 'nom du morceau',
             'lyrics' => 'paroles ou notes',
             'audio' => 'fichier audio',

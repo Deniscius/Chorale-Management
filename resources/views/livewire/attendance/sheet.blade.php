@@ -100,7 +100,7 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach($rows as $index => $row)
                                 <tr wire:key="attendance-row-{{ $eventType }}-{{ $eventId }}-{{ $row['member_id'] }}">
-                                    <td class="px-4 py-3 text-sm font-medium text-slate-900">{{ $row['name'] }}</td>
+                                    <td class="px-4 py-3 text-sm font-medium text-slate-900"><span class="flex items-center gap-3">@if($face = $this->faces->get($row['member_id']))<x-member-avatar :member="$face" />@endif<span>{{ $row['name'] }}</span></span></td>
                                     <td class="px-4 py-3">
                                         <fieldset class="status-choice" @disabled($this->isFinalized())>
                                             <legend class="sr-only">Présence de {{ $row['name'] }}</legend>

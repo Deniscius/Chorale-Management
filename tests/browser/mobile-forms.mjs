@@ -21,6 +21,8 @@ try {
     const button = name => page.getByRole('button', { name, exact: true });
     const shot = name => page.screenshot({ path: `${directory}/${name}.png` });
     const audit = async (name) => {
+        // Audit the settled page, after Livewire's transient navigation indicator.
+        await page.locator('#nprogress').waitFor({ state: 'detached' });
         const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         assert.deepEqual(violations.map(v => [v.id, v.nodes.map(n => n.target)]), [], name);
     };
@@ -112,6 +114,47 @@ try {
     await page.getByText(/brouillon.*enregistr/i).first().waitFor();
     await page.getByRole('button', { name: /^Effacer la présence/ }).first().click();
     await page.getByText(/1 sur \d+ renseignés/).waitFor();
+
+    const covered = await page.evaluate(() => document.querySelector('.sheet-actions').getBoundingClientRect().bottom > document.querySelector('.bottom-bar').getBoundingClientRect().top + 1);
+    assert.equal(covered, false, 'The shortcuts bar never covers the save button');
+
+    // The shortcuts bar leads to the daily pages and to a song.
+    const bar = page.getByRole('navigation', { name: 'Raccourcis' });
+    await bar.getByRole('link', { name: 'Accueil' }).click();
+    await page.getByRole('heading', { name: /^Bonjour/ }).waitFor();
+    await shot('home');
+    await audit('home');
+    await bar.getByRole('link', { name: 'Chants' }).click();
+    await page.waitForURL('**/oeuvres');
+    assert.equal(await bar.getByRole('link', { name: 'Chants' }).getAttribute('aria-current'), 'page');
+    await page.locator('table.table-cards a[href*="/oeuvres/"]').first().click();
+    await page.getByRole('heading', { name: 'Prochaines dates' }).waitFor();
+    await shot('song');
+    await audit('song');
+
+    // A heavy picture is reduced on the phone before it is sent.
+    await page.goto(origin + '/parametres/chorale');
+    const heavy = Buffer.from(await page.evaluate(() => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: 2400, height: 1200 });
+        const context = canvas.getContext('2d');
+        // Fine detail, as in a real photograph: a flat drawing would already be light.
+        const pixels = context.createImageData(2400, 1200);
+        for (let i = 0; i < pixels.data.length; i++) pixels.data[i] = i % 4 === 3 ? 255 : 100 + ((i * 2654435761) >>> 26);
+        context.putImageData(pixels, 0, 0);
+        return canvas.toDataURL('image/png').split(',')[1];
+    }), 'base64');
+    await page.locator('#cover').setInputFiles({ name: 'choeur.png', mimeType: 'image/png', buffer: heavy });
+    await page.getByAltText('Aperçu de la photo du chœur').waitFor();
+    const sent = await page.locator('#cover').evaluate(input => ({ type: input.files[0].type, name: input.files[0].name }));
+    assert.deepEqual(sent, { type: 'image/jpeg', name: 'choeur.jpg' });
+    await page.waitForFunction(() => document.querySelector('img[alt^="Aperçu de la photo"]')?.naturalWidth > 0);
+    assert.equal(await page.getByAltText('Aperçu de la photo du chœur').evaluate(image => image.naturalWidth), 1400);
+    await page.getByRole('button', { name: /^Enregistrer/ }).click();
+    await page.getByAltText('Photo du chœur', { exact: true }).waitFor();
+    await audit('choir settings');
+    await page.goto(origin + '/dashboard');
+    assert.equal(await page.locator('.home-cover').evaluate(image => image.complete && image.naturalWidth), 1400);
+    await shot('home-with-picture');
 
     // No table or page scrolls sideways on a phone.
     for (const url of ['membres', 'secretariat/presences', 'comptabilite/choristes', 'comptabilite/presences', 'comptabilite/avances', 'choristes/accueil-et-suivi', 'instruments/articles', 'repetitions/rythmes', 'cotisations/reinitialisation', 'parametres/annees', 'parametres/contributions', 'parametres/emails', 'commissions', 'rapports']) {

@@ -2,10 +2,10 @@
 @include('documents.partials.design-style')
 @include('documents.partials.paper-style')
 
-.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:3mm;margin:5mm 0}.summary div{border:1px solid #dedad6;padding:3mm}.summary strong{display:block;margin-top:1mm}.review{margin-top:6mm;overflow-wrap:anywhere}.review h4{margin:0 0 2mm}.prose{white-space:pre-line}.amount{text-align:right;white-space:nowrap}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:3mm;margin:5mm 0}.summary div{border:1px solid #d0dddd;padding:3mm}.summary strong{display:block;margin-top:1mm}.review{margin-top:6mm;overflow-wrap:anywhere}.review h4{margin:0 0 2mm}.prose{white-space:pre-line}.amount{text-align:right;white-space:nowrap}
 
-.report-custom-section{margin-top:6mm;overflow-wrap:anywhere}.report-custom-section h3{break-after:avoid}.section-writing-lines{margin-top:2mm}.writing-line{border-bottom:1px dotted #736b73;min-height:8mm;break-inside:avoid}
-.report-writing-page{display:flex;flex-direction:column;break-before:page;height:297mm}.report-writing-content{display:flex;flex-direction:column;flex:1;min-height:0;padding:5mm 14mm 8mm}.report-writing-content h2{font-family:Georgia,serif;font-size:17px;font-weight:400;margin:0 0 3mm}.report-writing-content p{font-size:10px;margin:0 0 4mm;color:#625b56}.writing-page-lines{flex:1;min-height:0;display:flex;flex-direction:column}.writing-page-lines .writing-line{flex:1;min-height:0}
+.report-custom-section{margin-top:6mm;overflow-wrap:anywhere}.report-custom-section h3{break-after:avoid}.section-writing-lines{margin-top:2mm}.writing-line{border-bottom:1px dotted #5b6d6d;min-height:8mm;break-inside:avoid}
+.report-writing-page{display:flex;flex-direction:column;break-before:page;height:297mm}.report-writing-content{display:flex;flex-direction:column;flex:1;min-height:0;padding:5mm 14mm 8mm}.report-writing-content h2{font-family:Georgia,serif;font-size:17px;font-weight:400;margin:0 0 3mm}.report-writing-content p{font-size:10px;margin:0 0 4mm;color:#4e6061}.writing-page-lines{flex:1;min-height:0;display:flex;flex-direction:column}.writing-page-lines .writing-line{flex:1;min-height:0}
 @media print{.report-new-page{break-before:page}.report-writing-page{height:calc(297mm - 3mm - {{ ($footer ?? null) ? $footerHeightMm + 8 : 8 }}mm - .5mm);break-inside:avoid}.report-writing-page>.fallback{flex-shrink:0}}
 </style></head><body>
 <div class="toolbar"><button onclick="window.print()">Imprimer / enregistrer en PDF</button><a href="{{ route('commissions.activities', $commission) }}">Compléter les activités et le bilan</a><a href="{{ route('reports.index') }}">Centre de rapports</a></div>

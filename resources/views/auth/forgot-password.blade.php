@@ -25,7 +25,7 @@
             <a href="{{ route('login') }}" class="text-sm text-slate-600 underline decoration-slate-300 hover:text-slate-900">
                 Retour à la connexion
             </a>
-            <x-primary-button class="bg-slate-900 hover:bg-slate-700 focus:bg-slate-700">
+            <x-primary-button>
                 Envoyer le lien
             </x-primary-button>
         </div>

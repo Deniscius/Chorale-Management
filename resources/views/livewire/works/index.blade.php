@@ -68,7 +68,7 @@
                 </x-choice>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 lg:contents">
                 <div>
                     <label for="difficulty" class="form-label">Difficulté</label>
                     <x-choice id="difficulty" wire:model.live="difficulty" class="form-select">
@@ -148,7 +148,7 @@
                     </td>
                     <td class="whitespace-nowrap px-4 py-3">
                         <span class="text-xs font-medium text-slate-600">{{ $work->difficulty->label() }}</span>
-                        <span class="ml-1 text-xs text-brass">{{ $work->difficulty->stars() }}</span>
+                        <span class="ml-1 text-xs text-choir-700">{{ $work->difficulty->stars() }}</span>
                     </td>
                     <td class="whitespace-nowrap px-4 py-3">
                         <span class="text-sm text-slate-600">{{ implode(' · ', array_filter([$work->is_repertoire ? 'Au répertoire' : null, $work->hasPartition() ? 'Partition' : null])) ?: '—' }}</span>

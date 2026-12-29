@@ -32,7 +32,7 @@
         </div>
 
         <div class="flex items-center gap-4">
-            <x-primary-button class="bg-slate-900 hover:bg-slate-700 focus:bg-slate-700">Enregistrer</x-primary-button>
+            <x-primary-button>Enregistrer</x-primary-button>
         </div>
     </form>
 </section>

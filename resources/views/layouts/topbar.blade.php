@@ -66,8 +66,8 @@
                 <p x-show="loading" class="p-6 text-center text-sm text-slate-500">Actualisation…</p>
                 <p x-show="!loading && items.length === 0" class="p-6 text-center text-sm text-slate-500">Vous êtes à jour.</p>
                 <template x-for="item in items" :key="item.id">
-                    <button type="button" @click="read(item)" class="block w-full border-b border-slate-100 px-4 py-3 text-left transition hover:bg-indigo-50 focus-visible:bg-indigo-50 focus-visible:outline-none" :class="item.read ? 'bg-white' : 'bg-indigo-50/50'">
-                        <span class="flex items-start gap-3"><span class="mt-1 h-2 w-2 shrink-0 rounded-full" :class="item.read ? 'bg-slate-200' : 'bg-indigo-600'"></span><span class="min-w-0"><span class="block text-sm font-semibold text-slate-900" x-text="item.title"></span><span class="mt-0.5 block text-sm text-slate-600" x-text="item.message"></span><span class="mt-1 block text-xs text-slate-400" x-text="item.created_at"></span></span></span>
+                    <button type="button" @click="read(item)" class="block w-full border-b border-slate-100 px-4 py-3 text-left transition hover:bg-choir-100 focus-visible:bg-choir-100 focus-visible:outline-none" :class="item.read ? 'bg-white' : 'bg-choir-50'">
+                        <span class="flex items-start gap-3"><span class="mt-1 h-2 w-2 shrink-0 rounded-full" :class="item.read ? 'bg-slate-200' : 'bg-choir-800'"></span><span class="min-w-0"><span class="block text-sm font-semibold text-slate-900" x-text="item.title"></span><span class="mt-0.5 block text-sm text-slate-600" x-text="item.message"></span><span class="mt-1 block text-xs text-slate-400" x-text="item.created_at"></span></span></span>
                     </button>
                 </template>
             </div>
@@ -85,7 +85,7 @@
                 aria-label="Menu du compte"
                 class="flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
                 <span
-                    class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-sm font-semibold text-white ring-2 ring-white">
+                    class="flex h-9 w-9 items-center justify-center rounded-full bg-choir-100 text-sm font-semibold text-choir-900">
                     {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
                 </span>
                 <span class="hidden min-w-0 md:block">
@@ -100,7 +100,7 @@
             <div class="px-3 py-2.5">
                 <p class="truncate text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</p>
                 <p class="truncate text-xs text-slate-500">Identifiant : {{ auth()->user()->username }}</p>
-                <p class="mt-1.5 inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 ring-1 ring-inset ring-amber-200">
+                <p class="mt-1.5 inline-flex items-center rounded-full bg-choir-100 px-2 py-0.5 text-xs font-medium text-choir-900">
                     {{ auth()->user()->role->label() }}
                 </p>
             </div>

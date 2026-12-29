@@ -84,7 +84,7 @@
             ['label' => 'Rôle'],
             ['label' => 'Contact'],
             ['label' => 'Statut'],
-            ['label' => 'Adhésion'],
+            ['label' => 'Adhésion', 'class' => 'wide-only'],
             ...($this->canManage() ? [['label' => 'Actions', 'align' => 'text-right']] : []),
         ]">
                     @forelse ($this->members as $member)
@@ -136,7 +136,7 @@
                             <td class="whitespace-nowrap px-4 py-3">
                                 <x-enum-badge :enum="$member->status" />
                             </td>
-                            <td class="whitespace-nowrap px-4 py-3 text-sm text-slate-600">
+                            <td class="wide-only whitespace-nowrap px-4 py-3 text-sm text-slate-600">
                                 {{ $member->joined_on?->format('d/m/Y') ?? '—' }}
                             </td>
                             @if ($this->canManage())

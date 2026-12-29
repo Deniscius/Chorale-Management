@@ -8,7 +8,7 @@ import forms from '@tailwindcss/forms';
 // (bg-…-100/0, /5, …), soit plusieurs milliers de règles inutiles.
 const palette = [
     'gray', 'green', 'amber', 'red', 'blue', 'indigo', 'purple', 'pink', 'rose',
-    'sky', 'orange', 'teal', 'lime', 'violet', 'emerald', 'cyan', 'slate',
+    'sky', 'orange', 'teal', 'lime', 'violet', 'emerald', 'cyan', 'slate', 'bronze',
 ];
 
 /** @type {import('tailwindcss').Config} */
@@ -29,13 +29,17 @@ export default {
     theme: {
         extend: {
             colors: {
-                choir: {50:'#f6f2f5',100:'#ede3eb',200:'#dbcbd8',300:'#c0a5b8',400:'#a17f98',500:'#855f7d',600:'#6b4964',700:'#593c53',800:'#493447',900:'#392c38',950:'#292028'},
-                slate: {50:'#faf9f6',100:'#f0eeeb',200:'#dedad6',300:'#c8c2bd',400:'#7a706a',500:'#716963',600:'#625b56',700:'#514b48',800:'#403a3d',900:'#302c32',950:'#211e23'},
+                choir: {50:'#eef8f8',100:'#dcf0f0',200:'#b7dfe1',300:'#82c5c9',400:'#46a3aa',500:'#168a94',600:'#0e7c86',700:'#0b757f',800:'#0a6f78',900:'#07565e',950:'#053f45'},
+                // Corail : un seul repère fort par écran, toujours avec un texte foncé.
+                coral: '#ff8a70',
+                // Voix de basse, sans rapport avec un statut.
+                bronze: {100:'#eee3d3',500:'#9a6b35',800:'#5f421c'},
+                slate: {50:'#f5fbfb',100:'#e8f1f1',200:'#d0dddd',300:'#b3c5c5',400:'#647676',500:'#5b6d6d',600:'#4e6061',700:'#3d4f50',800:'#273b3d',900:'#14292c',950:'#0b1b1d'},
             },
-            boxShadow: {sm:'0 1px 2px rgb(48 44 50 / .035)'},
+            boxShadow: {sm:'0 1px 2px rgb(20 41 44 / .035)'},
             fontFamily: {
-                sans: ['"Source Sans 3"', ...defaultTheme.fontFamily.sans],
-                display: ['Alegreya', 'Georgia', 'serif'],
+                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                display: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
         },
     },

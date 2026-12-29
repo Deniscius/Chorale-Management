@@ -23,7 +23,7 @@
                 @if($paymentUrl)
                     <p class="mt-2 text-sm text-slate-600">Souscrivez sur Chariow à {{ \App\Services\SubscriptionPlan::price() }} par mois pour votre chorale. Les conditions du renouvellement automatique et du moyen de paiement sont confirmées sur Chariow.</p>
                     @if(!$tenant->paid_until?->isFuture() && !$tenant->paid_perpetual)
-                        <a href="{{ $paymentUrl }}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex w-full justify-center rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white">Souscrire — {{ \App\Services\SubscriptionPlan::price() }} / mois</a>
+                        <a href="{{ $paymentUrl }}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex w-full justify-center rounded-lg bg-choir-800 px-4 py-3 text-sm font-semibold text-white">Souscrire — {{ \App\Services\SubscriptionPlan::price() }} / mois</a>
                     @else
                         <p class="mt-3 text-sm text-slate-600">Votre période payée est active. Consultez votre espace client Chariow depuis votre reçu pour gérer le renouvellement ou la résiliation.</p>
                     @endif

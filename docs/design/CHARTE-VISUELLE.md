@@ -1,4 +1,4 @@
-# Le carnet de chœur
+# Charte visuelle : turquoise et corail
 
 ## Audit avant intervention
 
@@ -8,17 +8,19 @@ Les défauts observés : des cartes identiques pour les raccourcis, les chiffres
 
 ## Charte
 
-- **Prune de chœur `#493447`** : navigation, actions principales, repère de page. Évoque les tenues de chœur sans emprunter les codes des applications financières.
-- **Encre `#302c32`** : texte courant et chiffres.
-- **Papier `#faf9f6`** et **blanc `#ffffff`** : fond de travail et surfaces de saisie.
-- **Ligne `#dedad6`** : séparations des listes et des groupes de champs.
-- **Laiton `#9a743e`** : petits repères et filet de signature ; jamais du texte clair peu contrasté.
+- **Turquoise `#0a6f78`** : actions principales, titres de page, prochain rendez-vous. C’est la seule couleur de commande. Au survol : `#07565e`.
+- **Turquoise clair `#dcf0f0`** : page ouverte dans le menu, conseils, élément non lu.
+- **Corail `#ff8a70`** : un seul repère fort par écran, comme le carré de la date. Toujours en fond, avec un texte foncé ; jamais en texte (contraste insuffisant), jamais sur une erreur ou une commande.
+- **Encre `#14292c`** : texte courant et chiffres. Texte secondaire : `#4e6061`.
+- **Fond `#f5fbfb`** et **blanc `#ffffff`** : fond de travail et surfaces de saisie. **Ligne `#d0dddd`** : séparations.
 
-Alegreya pour les titres, inspirée de la composition des recueils ; Source Sans 3 pour la navigation, les libellés et les données. Les fontes sont hébergées avec l’application : aucune requête vers un fournisseur de polices au chargement. Les tableaux conservent des chiffres tabulaires et des montants alignés. Les couleurs de statut (erreur, alerte, réussite) gardent leur sens.
+Figtree pour toute l’interface : titres en graisse 700, libellés en 500 ou 600, texte en 400. Une seule famille allège le chargement et reste lisible en petite taille. Les fontes sont hébergées avec l’application : aucune requête vers un fournisseur de polices. Les tableaux conservent des chiffres tabulaires et des montants alignés. Les couleurs de statut (vert, orange, rouge) gardent leur sens et ne servent jamais de décoration.
+
+Formes : boutons en gélule, champs à 12 px, cartes à 16 px, blocs de l’accueil à 20 px. Pas de dégradé.
 
 ## Composition
 
-Une colonne de navigation prune, un bandeau de contexte sobre, un titre typographique aligné à gauche et des actions à droite. Les chiffres se lisent dans des bandes de synthèse ouvertes ; les listes utilisent des séparations horizontales. Les formulaires et tableaux sont des surfaces blanches, avec des angles modérés. Les raccourcis sont des liens lisibles avec de petites icônes fonctionnelles, sans grandes tuiles répétitives.
+Une colonne de navigation blanche, où seule la page ouverte est colorée, un bandeau de contexte sobre, un titre typographique aligné à gauche et des actions à droite. Les chiffres se lisent dans des bandes de synthèse ouvertes ; les listes utilisent des séparations horizontales. Les formulaires et tableaux sont des surfaces blanches, avec des angles arrondis. Les raccourcis sont des liens lisibles avec de petites icônes fonctionnelles, sans grandes tuiles répétitives.
 
 ```
 Navigation │ contexte, année, compte
@@ -33,7 +35,7 @@ Sur téléphone : menu à ouverture explicite, actions qui passent à la ligne, 
 
 ## Relecture du parti pris
 
-Pas de fond crème avec accent terracotta, de dégradé violet, de pastilles multicolores pour chaque chiffre ou de faux vocabulaire musical dans les commandes. La référence au chœur se trouve dans la typographie et les couleurs ; les libellés restent ceux du travail réel. Les titres restent en casse de phrase. Les icônes servent la navigation et les actions, et non la décoration des titres.
+Pas de dégradé, de pastilles multicolores pour chaque chiffre ou de faux vocabulaire musical dans les commandes. La référence au chœur se trouve dans la typographie et les couleurs ; les libellés restent ceux du travail réel. Les titres restent en casse de phrase. Les icônes servent la navigation et les actions, et non la décoration des titres.
 
 ## Périmètre et entretien
 
@@ -82,12 +84,12 @@ Pour une saisie répétée sur chaque ligne, comme les présences, utiliser des 
 
 ## Accueil et navigation
 
-L’accueil répond d’abord à « Que dois-je savoir aujourd’hui ? » : prochain rendez-vous, travail en attente, cotisation, chants à préparer. Une rubrique sans contenu n’apparaît pas. Les raccourcis et les chiffres viennent ensuite.
+L’accueil répond d’abord à « Que dois-je savoir aujourd’hui ? » : prochain rendez-vous (à côté de la photo du chœur sur ordinateur), travail en attente, cotisation, chants à préparer. Une rubrique sans contenu n’apparaît pas. Les raccourcis et les chiffres viennent ensuite.
 
 Le menu montre les liens personnels ; les autres rubriques sont repliées, sauf celle de la page ouverte. Sur téléphone, la barre du bas porte cinq destinations au plus. Ne pas y ajouter de rubrique de gestion.
 
 ## Couleurs et visages
 
-Une couleur par pupitre, la même partout : soprano rose, alto violet, contre-ténor orange, ténor vert d’eau, basse bleu ciel. Les catégories (type de chant, d’activité, de célébration) restent neutres. Le vert, l’orange et le rouge des statuts gardent leur sens et s’accompagnent toujours d’un mot.
+Une couleur par pupitre, la même partout : soprano rose, alto violet, contre-ténor orange, ténor bleu, basse bronze. Aucune ne reprend le turquoise de l’application ni le vert d’un statut. Les catégories (type de chant, d’activité, de célébration) et les rôles restent neutres. Le vert, l’orange et le rouge des statuts gardent leur sens et s’accompagnent toujours d’un mot.
 
 `x-member-avatar` montre la photo seulement à qui peut ouvrir le dossier du choriste, sinon les initiales. La photo du chœur s’affiche après connexion uniquement : elle peut montrer des mineurs.

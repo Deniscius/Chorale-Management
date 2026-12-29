@@ -26,8 +26,10 @@
             <img src="{{ $cover }}" alt="{{ $chorale->name() }}" class="home-cover">
         @endif
         <section class="next-event" aria-labelledby="next-event-title">
-            <div class="score-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-            <div class="min-w-0">
+            @if($next)
+                <p class="next-date" aria-hidden="true"><b>{{ $next['at']->day }}</b>{{ $next['at']->translatedFormat('M') }}</p>
+            @endif
+            <div class="next-text min-w-0">
                 @if($next)
                     <p class="text-sm">{{ $member ? 'Votre prochain rendez-vous' : 'Prochain rendez-vous de la chorale' }}@if($next['at']->isToday()) · aujourd’hui @elseif($next['at']->isTomorrow()) · demain @endif</p>
                     <h2 id="next-event-title">{{ $next['title'] }}</h2>

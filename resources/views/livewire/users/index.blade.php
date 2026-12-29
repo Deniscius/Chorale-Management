@@ -97,9 +97,9 @@
                         {{ $user->updated_at?->diffForHumans() ?? '—' }}
                     </td>
                     <td class="whitespace-nowrap px-4 py-3 text-right">
-                        <a href="{{ route('users.commissions', $user) }}" wire:navigate class="help-control mb-2 inline-flex items-center rounded-lg px-2 text-sm font-semibold text-choir-700 underline">Commissions et accès</a>
+                        <a href="{{ route('users.commissions', $user) }}" wire:navigate class="help-control flex items-center justify-end rounded-lg px-2 text-sm font-semibold text-choir-700 underline">Commissions et accès</a>
                         <button type="button" wire:click="openPasswordReset({{ $user->id }})"
-                            class="help-control mb-2 inline-flex items-center rounded-lg px-2 text-sm font-semibold text-amber-700 underline">
+                            class="help-control ml-auto flex items-center rounded-lg px-2 text-sm font-semibold text-choir-700 underline">
                             Réinitialiser le mot de passe
                         </button>
                         <x-row-actions edit="edit" :id="$user->id" remove="delete"

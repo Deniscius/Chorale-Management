@@ -30,7 +30,7 @@
                 @if($commission->module_key)<p class="mt-1 hidden text-xs text-slate-500 sm:block">{{ \App\Models\ChoirCommission::moduleLabels()[$commission->module_key] ?? '' }}</p>@endif
                 <div class="mt-auto flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                     <button type="button" wire:click="view({{ $commission->id }})" class="btn btn-secondary">Ouvrir la commission</button>
-                    @if(app(\App\Services\CommissionReportAccess::class)->allows(auth()->user(), $commission))<a href="{{ route('commissions.activities', $commission) }}" class="btn btn-primary">Activités et bilan</a>@endif
+                    @if(app(\App\Services\CommissionReportAccess::class)->allows(auth()->user(), $commission))<a href="{{ route('commissions.activities', $commission) }}" class="btn btn-secondary">Activités et bilan</a>@endif
                     @if(auth()->user()->isAdmin() || auth()->user()->can('manage-commissions'))
                         <details class="w-full" wire:ignore.self>
                             <summary class="help-control cursor-pointer py-3 text-sm font-semibold text-slate-700">Gérer cette commission</summary>

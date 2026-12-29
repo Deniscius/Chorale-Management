@@ -35,7 +35,7 @@
         </div>
 
         <div class="flex items-center justify-end">
-            <x-primary-button class="w-full justify-center bg-slate-900 hover:bg-slate-700 focus:bg-slate-700">
+            <x-primary-button class="w-full justify-center">
                 Réinitialiser le mot de passe
             </x-primary-button>
         </div>

@@ -52,17 +52,8 @@ enum UserRole: string
 
     public static function colors(): array
     {
-        return [
-            self::Admin->value => 'red',
-            self::Directeur->value => 'blue',
-            self::CommissionLiturgique->value => 'purple',
-            self::CommissionInstruments->value => 'orange',
-            self::CommissionVieCulturelle->value => 'pink',
-            self::CommissionSuivieFormation->value => 'indigo',
-            self::Tresorier->value => 'emerald',
-            self::Secretaire->value => 'cyan',
-            self::Choriste->value => 'slate',
-        ];
+        // Un rôle se lit, il ne se devine pas à sa couleur : elle est réservée aux voix et aux statuts.
+        return array_fill_keys(array_column(self::cases(), 'value'), 'slate');
     }
 
     /**

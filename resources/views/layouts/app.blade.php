@@ -11,7 +11,7 @@
         <meta name="tenant-access-expires" content="{{ $accessEnd->toIso8601String() }}">
         <meta name="tenant-server-time" content="{{ now()->toIso8601String() }}">
     @endif
-    <meta name="theme-color" content="#493447">
+    <meta name="theme-color" content="#0a6f78">
 
     <title>{{ isset($title) ? $title . ' · ' : '' }}{{ $chorale->name() }}</title>
 

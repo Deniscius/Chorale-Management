@@ -95,16 +95,16 @@
     class="app-sidebar fixed inset-y-0 left-0 z-50 flex w-72 flex-col transition-transform duration-200 lg:translate-x-0 lg:w-64"
     aria-label="Navigation principale">
 
-    <div class="sidebar-brand flex min-h-20 shrink-0 items-center gap-3 border-b border-slate-800/80 px-4 py-3">
-        <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-700 bg-white p-1 text-slate-900 shadow-sm" aria-hidden="true">
+    <div class="sidebar-brand flex min-h-20 shrink-0 items-center gap-3 border-b px-4 py-3">
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1 text-choir-800" aria-hidden="true">
             <x-chorale-logo icon-class="h-7 w-7" class="block h-full w-full object-contain" />
         </span>
         <div class="min-w-0 flex-1">
-            <p class="break-words text-sm font-semibold leading-snug text-white">{{ $chorale->name() }}</p>
-            <p class="truncate text-xs text-choir-200">{{ $chorale->tagline() }}</p>
+            <p class="break-words text-sm font-semibold leading-snug text-slate-900">{{ $chorale->name() }}</p>
+            <p class="truncate text-xs text-slate-600">{{ $chorale->tagline() }}</p>
         </div>
         <button type="button" @click="close()" aria-label="Fermer le menu"
-            class="help-control ml-auto -mr-1.5 rounded-lg p-1.5 text-choir-200 transition hover:bg-slate-800 hover:text-white lg:hidden">
+            class="help-control ml-auto -mr-1.5 rounded-lg p-1.5 text-slate-600 transition hover:bg-choir-50 hover:text-slate-900 lg:hidden">
             <x-icon name="x" class="h-5 w-5" />
         </button>
     </div>
@@ -180,7 +180,7 @@
     </nav>
 
     <div class="sidebar-note shrink-0 border-t p-4">
-        <p class="text-xs text-choir-200">
+        <p class="text-xs text-slate-600">
             Gestion de la chorale
         </p>
     </div>

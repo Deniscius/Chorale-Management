@@ -39,7 +39,7 @@ try {
         await writeFile(`${directory}/audit.json`, JSON.stringify({ results, failures, errors, remote }, null, 2));
     }
     await capture('/login', 'login-desktop', true);
-    assert.ok((await page.locator('body').evaluate(e => getComputedStyle(e).fontFamily)).includes('Source Sans 3'));
+    assert.ok((await page.locator('body').evaluate(e => getComputedStyle(e).fontFamily)).includes('Figtree'));
     await page.locator('#login').fill(credentials.administrator);
     await page.locator('#password').fill(credentials.password);
     await Promise.all([page.waitForURL('**/c/**'), page.getByRole('button', { name: 'Se connecter', exact: true }).click()]);

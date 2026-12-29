@@ -92,7 +92,7 @@
 
             <div class="flex items-end lg:col-span-1">
                 <button type="submit" wire:loading.attr="disabled" wire:target="add"
-                    class="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/30">
+                    class="w-full rounded-lg bg-choir-800 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-choir-900 focus:outline-none focus:ring-2 focus:ring-slate-900/30">
                     Ajouter
                 </button>
             </div>

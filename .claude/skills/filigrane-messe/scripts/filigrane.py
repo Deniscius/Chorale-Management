@@ -115,6 +115,9 @@ def chiffre(c):
                   .intersection(secteur(cx, cy, 2*R, 165, 306)))
         f = crosse.union(bol).difference(disque(196, 329, 82, 70))
         return f, bol, 85, None
+    if c == "7":
+        g = Polygon([(0, 0), (338, 0), (338, 74), (162, H), (59, H), (226, TRAIT), (0, TRAIT)])
+        return g, g, 72, None
     g = texte(c, 800, 100)
     x0, y0, x1, y1 = g.bounds
     k = H / (y1 - y0)

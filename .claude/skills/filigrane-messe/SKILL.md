@@ -44,7 +44,7 @@ très haut et déborde sur ses voisines. Préférer alors une formule plus longu
 - L'entrelacement alterne : la boucle du 2 passe devant le chiffre suivant, qui entaille à son tour le pied du 2.
 - La seconde rangée est décalée à droite d'une demi-largeur et mord sur le bas du 0.
 
-Les chiffres 2, 0 et 6 sont dessinés sur mesure ; les autres viennent de Montserrat
+Les chiffres 2, 0, 6 et 7 sont dessinés sur mesure ; les autres viennent de Montserrat
 ExtraBold, avec les mêmes découpes. Ils sont donc un peu moins fidèles au style.
 
 ## Changer le portrait

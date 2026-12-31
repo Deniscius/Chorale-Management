@@ -17,19 +17,19 @@ python3 <dossier-du-skill>/scripts/filigrane.py --sortie <dossier> --nom sylvest
 ```
 
 Trois fichiers : `<nom>.png` (transparent, à poser sur la vidéo ou la photo),
-`<nom>-fond-noir.png` (carré 2048 px, pour le partage) et `<nom>.svg` (texte et
+`<nom>-fond-noir.png` (carré, pour le partage) et `<nom>.svg` (texte et
 chiffres vectoriels, portrait en image).
 
 | Option | Défaut | Rôle |
 |---|---|---|
 | `--annee` | `2026` | quatre chiffres |
 | `--disposition` | `empile` | `empile` : 20 au-dessus de 26, à droite du texte. `ligne` : 2026 sous le titre, comme le filigrane d'origine |
-| `--ligne1` / `--ligne2` | `Messe de la` / `Sainte Sylvestre` | titre, léger puis gras |
+| `--ligne1` / `--ligne2` | `Messe de la` / `Saint-Sylvestre` | titre, léger puis gras |
 | `--ligne3` / `--ligne4` | commission / paroisse | signature |
 | `--portrait` | saint Pierre | autre PNG transparent |
 | `--opacite` | `1` | `0.6` environ pour un filigrane discret |
 | `--ombre` | `0.55` | `0` pour l'enlever |
-| `--largeur` | `3000` | largeur en px |
+| `--largeur` | `3000` | largeur en px ; `6000` pour la haute qualité |
 
 Exemple : `--ligne2 "Nativité du Seigneur" --annee 2027`. Chaque ligne est
 justifiée sur la même largeur : un mot court seul en `--ligne2` (« Noël ») devient
@@ -63,5 +63,5 @@ filigrane d'origine (1024 x 1024).
 ## Avant de livrer
 
 1. Regarder le PNG transparent posé sur un fond clair **et** un fond sombre : les défauts de détourage ne se voient pas sur le noir.
-2. Relire le texte lettre par lettre. L'usage est « la Saint-Sylvestre » (saint Sylvestre est un pape) ; le filigrane d'origine porte « Sainte Sylvestre ». Le signaler, sans changer le texte à l'insu de l'utilisateur.
+2. Relire le texte lettre par lettre. L'usage est « la Saint-Sylvestre » (saint Sylvestre est un pape), orthographe validée par l'utilisateur (son premier logo portait « Sainte Sylvestre »). Signaler toute autre faute avant de la corriger.
 3. Ne pas reprendre la photo ni le slogan de l'affiche de Lourdes : seul le style des chiffres sert d'inspiration.

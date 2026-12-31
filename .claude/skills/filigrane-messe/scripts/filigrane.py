@@ -237,7 +237,7 @@ def rendre(a):
     out = Path(a.sortie); out.mkdir(parents=True, exist_ok=True)
     transp.save(out / f"{a.nom}.png", optimize=True)
 
-    c = 2048
+    c = a.largeur * 2 // 3
     v = logo.resize((round(c * .86), round(c * .86 * Hh / W)), Image.LANCZOS)
     noir = Image.new("RGBA", (c, c), "black")
     noir.alpha_composite(v, ((c - v.width) // 2, (c - v.height) // 2))
@@ -259,7 +259,7 @@ if __name__ == "__main__":
     p.add_argument("--annee", default="2026")
     p.add_argument("--disposition", choices=["empile", "ligne"], default="empile")
     p.add_argument("--ligne1", default="Messe de la")
-    p.add_argument("--ligne2", default="Sainte Sylvestre")
+    p.add_argument("--ligne2", default="Saint-Sylvestre")
     p.add_argument("--ligne3", default="COMMISSION MASS MEDIA")
     p.add_argument("--ligne4", default="Paroisse Saint Pierre Apôtre de Bè-Bassadji")
     p.add_argument("--portrait", default=str(ASSETS / "saint-pierre.png"), help="PNG transparent")

@@ -1352,3 +1352,22 @@
 }
 /* Contenir aussi les libellés masqués des colonnes dans le tableau défilant. */
 .p-table-wrap { position:relative; }
+
+/* Téléphone : chaque chorale devient une fiche lisible, sans défilement latéral. */
+@media(max-width:1000px) {
+    .p-shell { align-content:start; grid-template-rows:auto 1fr; }
+    .p-nav a { justify-content:center; text-align:center; }
+}
+@media(max-width:700px) {
+    .p-topbar { flex-wrap:nowrap; }
+    .p-breadcrumb { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .p-topbar-right { flex:none; }
+    .p-table-cards, .p-table-cards tbody, .p-table-cards tr { display:block; width:100%; min-width:0; }
+    .p-table-cards thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .p-table-cards tr { padding:16px 18px; border-bottom:1px solid #d0dddd; }
+    .p-table-cards tr:last-child { border-bottom:0; }
+    .p-table-cards td { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:44px; padding:6px 0; border:0; white-space:normal; }
+    .p-table-cards td[data-label]::before { content:attr(data-label); color:#4e6061; font-size:14px; }
+    .p-table-cards td br { display:none; }
+    .p-table-cards .p-list-name { min-width:0; }
+}

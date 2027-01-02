@@ -23,7 +23,8 @@ du jour, puis l'accorder à l'esprit de la fête.
 | Pentecôte | rouge | rouge, orangé, or (le feu) |
 | Trinité, Saint-Sacrement, Sacré-Cœur, Christ Roi | blanc | blanc et or ; rouge en accent pour Sacré-Cœur et Christ Roi |
 | Fêtes de la Vierge Marie | blanc | bleu marial, blanc, or |
-| Saints Pierre et Paul, apôtres, martyrs | rouge | rouge bordeaux, or |
+| **Chaire de saint Pierre (22 février), fête patronale de la paroisse** | blanc | blanc, or, touche de bordeaux |
+| Saints Pierre et Paul, (29 juin, pas la fête patronale), apôtres, martyrs | rouge | rouge bordeaux, or |
 | Toussaint | blanc | blanc, or, lumière |
 | Fidèles défunts (2 novembre) | violet | violet sombre, sobre, sans décor festif |
 | Temps ordinaire | vert | vert, blanc, touche d'or |

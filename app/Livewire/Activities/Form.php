@@ -6,6 +6,7 @@ use App\Enums\ActivityStatus;
 use App\Enums\ActivityType;
 use App\Enums\UserRole;
 use App\Livewire\Concerns\InteractsWithModule;
+use App\Livewire\Concerns\SuggestsPastValues;
 use App\Models\Activity;
 use App\Models\Choir;
 use App\Models\ChoirCommission;
@@ -24,6 +25,7 @@ use Livewire\Component;
 class Form extends Component
 {
     use InteractsWithModule;
+    use SuggestsPastValues;
 
     public const MODULE_KEY = UserRole::MODULE_ACTIVITES;
 
@@ -114,7 +116,7 @@ class Form extends Component
                 'participation_fee_due_on' => $activity->participation_fee_due_on?->format('Y-m-d'),
             ]);
         } else {
-            $this->starts_at = now()->addWeek()->format('Y-m-d\\TH:i');
+            $this->starts_at = now()->addWeek()->startOfHour()->format('Y-m-d\\TH:i');
             $this->choir_id = Choir::query()->value('id');
             $this->choir_commission_id = ChoirCommission::query()
                 ->whereNull('archived_at')
@@ -238,6 +240,13 @@ class Form extends Component
     public function statusOptions(): array
     {
         return ActivityStatus::options();
+    }
+
+    /** @return list<string> */
+    #[Computed]
+    public function knownVenues(): array
+    {
+        return $this->pastValues(Activity::class, 'venue');
     }
 
     public function render(): View

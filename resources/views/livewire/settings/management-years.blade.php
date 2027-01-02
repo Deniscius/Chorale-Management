@@ -40,7 +40,7 @@
 
     <div class="overflow-x-auto rounded-xl border bg-white">
         <table {{ \App\Support\CardTable::attributes(['Année', 'Type', 'Période', 'Thème', 'État', '']) }} class="table table-cards w-full text-left text-sm">
-            <thead class="bg-slate-50"><tr><th class="p-3">Année</th><th class="p-3">Type</th><th class="p-3">Période</th><th class="p-3">Thème</th><th class="p-3">État</th><th class="p-3"></th></tr></thead>
+            <thead class="bg-slate-50"><tr><th class="p-3">Année</th><th class="p-3">Type</th><th class="p-3">Période</th><th class="p-3">Thème</th><th class="p-3">État</th><th class="p-3"><span class="sr-only">Actions</span></th></tr></thead>
             <tbody>
                 @foreach($years as $year)
                     <tr wire:key="year-{{ $year->id }}" class="border-t">

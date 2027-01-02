@@ -58,7 +58,7 @@ try {
     await page.getByRole('heading', { name: 'Nouvel intervenant extérieur', exact: true }).waitFor();
     await page.locator('#members-form-first_name').fill('Intervenant');
     await page.locator('#members-form-last_name').fill('Extérieur');
-    await page.getByRole('button', { name: 'Continuer', exact: true }).click();
+    await page.getByText('Ajouter des précisions').click();
     await page.locator('#members-form-status').waitFor({ state: 'visible' });
     await page.screenshot({ path: `${directory}/external-member-form-mobile.png` });
     assert.equal(await page.locator('#members-form-status').inputValue(), 'externe');

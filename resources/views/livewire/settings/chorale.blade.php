@@ -18,7 +18,7 @@
             <div class="flex flex-col items-center gap-4 text-center">
                 <div
                     class="flex h-32 w-32 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3 text-slate-400">
-                    @if ($logo)
+                    @if ($logo?->isPreviewable())
                         <img src="{{ $logo->temporaryUrl() }}" alt="Aperçu du logo"
                             class="h-full w-full object-contain" />
                     @elseif (app(\App\Services\ChoraleIdentity::class)->hasLogo())
@@ -41,7 +41,7 @@
 
                 <x-input-error :messages="$errors->get('logo')" class="text-center" />
 
-                @if ($logo)
+                @if ($logo?->isPreviewable())
                     <button type="button" wire:click="cancelLogoUpload" class="btn btn-soft btn-sm">
                         Annuler la sélection
                     </button>
@@ -54,7 +54,7 @@
 
         <x-card title="Photo du chœur" subtitle="Affichée en haut de l’accueil, après connexion seulement. JPG, PNG ou WEBP — 3 Mo maximum." class="lg:col-span-1">
             <div class="flex aspect-[2/1] items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-slate-50">
-                @if ($cover)
+                @if ($cover?->isPreviewable())
                     <img src="{{ $cover->temporaryUrl() }}" alt="Aperçu de la photo du chœur" class="h-full w-full object-cover" />
                 @elseif ($coverUrl = app(\App\Services\ChoraleIdentity::class)->coverUrl())
                     <img src="{{ $coverUrl }}" alt="Photo du chœur" class="h-full w-full object-cover" />
@@ -68,7 +68,7 @@
             <p wire:loading wire:target="cover" class="mt-2 text-sm text-slate-500">Téléversement…</p>
             <p class="mt-2 text-sm text-slate-600">Vérifiez que les personnes visibles, et les parents des mineurs, sont d’accord.</p>
             <x-input-error :messages="$errors->get('cover')" class="mt-2" />
-            @if ($cover)
+            @if ($cover?->isPreviewable())
                 <button type="button" wire:click="cancelCoverUpload" class="btn btn-soft btn-sm mt-2">Annuler la sélection</button>
                 <p class="mt-2 text-sm text-slate-600">Choisissez « Enregistrer » pour la publier.</p>
             @elseif (app(\App\Services\ChoraleIdentity::class)->coverUrl())

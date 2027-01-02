@@ -3,17 +3,12 @@
     'cancelLabel' => 'Annuler', 'buttonClass' => 'btn btn-primary',
     'triggerClass' => 'btn btn-secondary', 'icon' => null, 'iconOnly' => false,
 ])
-<div x-data="{ open: false }" x-on:confirm-close="open = false" class="inline-flex">
-    <button type="button" x-on:click="open = true" class="{{ $triggerClass }}" title="{{ $label }}" aria-label="{{ $label }}">
-        @if($icon)<x-icon :name="$icon" class="h-4 w-4" />@endif
-        <span @class(['action-text' => $iconOnly])>{{ $label }}</span>
-    </button>
-    <template x-if="open">
-        <x-modal-panel :title="$title" :subtitle="$message" close-event="confirm-close" size="sm">
-            <div class="flex justify-end gap-3">
-                <button type="button" x-on:click="open = false" class="btn btn-secondary">{{ $cancelLabel }}</button>
-                <button type="button" wire:click="{{ $call }}" x-on:click="open = false" wire:loading.attr="disabled" class="{{ $buttonClass }}">{{ $label }}</button>
-            </div>
-        </x-modal-panel>
-    </template>
-</div>
+{{-- La fenêtre est unique et placée dans la mise en page (layouts/confirm-dialog) :
+     la répéter à chaque ligne doublait le poids des listes. --}}
+<button type="button" x-data x-on:click="$dispatch('confirm-open', {{ \Illuminate\Support\Js::from([
+        'title' => (string) $title, 'message' => (string) $message, 'label' => (string) $label,
+        'cancelLabel' => (string) $cancelLabel, 'buttonClass' => (string) $buttonClass,
+    ]) }})" x-on:confirm-accepted.stop="$wire.{{ $call }}" class="{{ $triggerClass }}" title="{{ $label }}" aria-label="{{ $label }}">
+    @if($icon)<x-icon :name="$icon" class="h-4 w-4" />@endif
+    <span @class(['action-text' => $iconOnly])>{{ $label }}</span>
+</button>

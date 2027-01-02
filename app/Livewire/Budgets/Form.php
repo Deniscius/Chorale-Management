@@ -49,6 +49,11 @@ class Form extends Component
         ];
     }
 
+    protected function messages(): array
+    {
+        return ['category.unique' => 'Une ligne de budget existe déjà pour cette catégorie et cette année. Modifiez-la plutôt que d’en créer une autre.'];
+    }
+
     public function mount(?Budget $budget = null): void
     {
         $this->authorizeManage();

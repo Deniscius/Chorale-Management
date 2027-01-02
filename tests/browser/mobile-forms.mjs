@@ -31,36 +31,31 @@ try {
     await page.locator('#password').fill(credentials.password);
     await Promise.all([page.waitForURL('**/c/**'), button('Se connecter').click()]);
 
-    // A long form is filled step by step, and a server error brings back its step.
+    // The form fits on one screen; the rest waits in a fold, which opens when the server refuses something in it.
     await page.goto(origin + '/membres');
     const taken = (await page.locator('a[href^="mailto:"]').first().getAttribute('href')).slice(7);
     await button('Nouveau choriste').click();
-    const dialog = page.getByRole('dialog').filter({ has: page.locator('form.form-steps') });
-    await dialog.getByText('Étape 1 sur 3').waitFor();
-    assert.equal(await dialog.getByRole('button', { name: 'Enregistrer' }).isVisible(), false);
-    await shot('member-step-1');
-    await audit('member step 1');
-    await page.locator('#members-form-last_name').fill('Parcours');
-    await page.locator('#members-form-last_name').press('Enter');
-    assert.equal(await page.locator('#members-form-first_name').evaluate(e => e === document.activeElement), true, 'A missing name blocks the step');
+    const dialog = page.getByRole('dialog').filter({ has: page.locator('form.form-compact') });
+    await dialog.waitFor();
+    assert.equal(await dialog.getByRole('button', { name: 'Enregistrer' }).isVisible(), true);
+    assert.equal(await page.locator('#members-form-birth_date').isVisible(), false);
+    await shot('member-essentials');
+    await audit('member essentials');
     await page.locator('#members-form-first_name').fill('Test');
+    await page.locator('#members-form-last_name').fill('Parcours');
     await page.locator('#members-form-email').fill(taken);
-    await page.locator('#members-form-last_name').press('Enter');
-    await dialog.getByText('Étape 2 sur 3').waitFor();
-    assert.equal(await page.locator('#members-form-last_name').isVisible(), false);
-    await dialog.getByRole('button', { name: 'Continuer' }).click();
-    await dialog.getByText('Étape 3 sur 3').waitFor();
-    await shot('member-step-3');
     await dialog.locator('button[type=submit]').click();
-    await dialog.getByText('Étape 1 sur 3').waitFor();
-    assert.equal(await page.locator('#members-form-email').evaluate(e => e === document.activeElement), true, 'The field refused by the server gets the focus');
+    await page.locator('#members-form-email[aria-invalid="true"]').waitFor();
+    assert.equal(await page.locator('#members-form-birth_date').isVisible(), false);
+    await dialog.getByText('Ajouter des précisions').click();
+    await page.locator('#members-form-birth_date').fill('2090-01-01');
+    await dialog.getByText('Ajouter des précisions').click();
+    await dialog.locator('button[type=submit]').click();
+    await page.locator('#members-form-birth_date[aria-invalid="true"]').waitFor({ state: 'visible' });
     await shot('member-error');
 
-    // The same form shows every section at once on a computer.
     await page.setViewportSize({ width: 1280, height: 900 });
-    assert.equal(await dialog.getByRole('heading', { name: 'Autres informations' }).isVisible(), true);
     assert.equal(await dialog.locator('button[type=submit]').isVisible(), true);
-    assert.equal(await dialog.getByRole('button', { name: 'Continuer' }).isVisible(), false);
     await shot('member-desktop');
     await page.setViewportSize({ width: 390, height: 844 });
 
@@ -75,9 +70,15 @@ try {
     for (const [url, open] of [['oeuvres', /Nouvelle œuvre|Ajouter/], ['courriers', /Nouveau courrier/], ['activites', /Nouvelle activité/], ['transactions', /Nouvelle opération/], ['cotisations', /Nouvelle cotisation/], ['celebrations', /Nouve/], ['dons', /./]]) {
         await page.goto(`${origin}/${url}`);
         await page.locator('.page-actions .btn-primary').filter({ hasText: open }).click();
-        await page.getByText(/^Étape 1 sur \d$/).waitFor();
-        const form = page.locator('form.form-steps');
-        assert.equal(await form.locator('.form-step:visible').count(), 1, url);
+        const form = page.locator('form.form-steps, form.form-compact');
+        await form.waitFor();
+        if (await form.evaluate(e => e.classList.contains('form-steps'))) {
+            await page.getByText(/^Étape 1 sur \d$/).waitFor();
+            assert.equal(await form.locator('.form-step:visible').count(), 1, url);
+        } else {
+            const fields = await form.locator(':is(input, select, textarea):visible').count();
+            assert.ok(fields <= 8 || url === 'celebrations', `${url}: ${fields} fields before the optional ones`);
+        }
         assert.equal(await form.evaluate(e => e.scrollWidth > e.clientWidth + 1), false, url + ': form overflow');
         await shot(`form-${url}`);
     }

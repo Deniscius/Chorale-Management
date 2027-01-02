@@ -96,7 +96,7 @@
                                 <div class="flex items-center gap-3">
                                     <x-member-avatar :member="$member" />
                                     <div>
-                                        @if ($member->trashed())
+                                        @if ($member->trashed() || auth()->user()->cannot('view-member-dossier', $member))
                                             <p class="text-sm font-semibold text-slate-900">{{ $member->full_name }}</p>
                                         @else
                                         <a href="{{ route('members.show', $member) }}" wire:navigate
@@ -169,7 +169,7 @@
                                         @if ($member->status->value === 'inactif')
                                             <x-confirm-action :call="'unban('.$member->id.')'" title="Réautoriser ce choriste" :message="'Réautoriser '.$member->full_name.' à accéder à la chorale ?'" label="Réautoriser" trigger-class="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50" />
                                         @else
-                                            <x-confirm-action :call="'ban('.$member->id.')'" title="Bannir ce choriste" :message="'Le compte de '.$member->full_name.' ne pourra plus accéder à la chorale. Sa fiche et son historique restent conservés.'" label="Bannir" trigger-class="rounded-lg p-2 text-amber-700 transition hover:bg-amber-50" button-class="btn bg-amber-600 text-white hover:bg-amber-700" />
+                                            <x-confirm-action :call="'ban('.$member->id.')'" title="Bannir ce choriste" :message="'Le compte de '.$member->full_name.' ne pourra plus accéder à la chorale. Sa fiche et son historique restent conservés.'" label="Bannir" trigger-class="rounded-lg p-2 text-amber-700 transition hover:bg-amber-50" button-class="btn bg-amber-700 text-white hover:bg-amber-800" />
                                         @endif
                                         <x-confirm-action :call="'delete('.$member->id.')'" title="Supprimer le choriste"
                                             :message="'Retirer '.$member->full_name.' de la liste des choristes ? Son accès sera fermé, mais la fiche pourra être rétablie.'" label="Supprimer" icon="trash" icon-only

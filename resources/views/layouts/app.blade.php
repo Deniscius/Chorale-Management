@@ -67,6 +67,7 @@
 
     </div>
 
+    @include('layouts.confirm-dialog')
     @stack('scripts')
 </body>
 

@@ -13,6 +13,7 @@ use App\Rules\PersonName;
 use App\Rules\ReadableText;
 use App\Services\MemberAccessGuard;
 use App\Services\MemberOnboarding;
+use App\Support\PhoneNumber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,8 @@ class Form extends Component
     public const MODULE_KEY = UserRole::MODULE_MEMBERS;
 
     public ?Member $member = null;
+
+    protected bool $another = false;
 
     #[Locked]
     public ?string $activationLink = null;
@@ -134,7 +137,7 @@ class Form extends Component
         $this->first_name = trim(preg_replace('/\\s+/u', ' ', $this->first_name));
         $this->last_name = trim(preg_replace('/\\s+/u', ' ', $this->last_name));
         $this->email = filled($this->email) ? mb_strtolower(trim($this->email)) : null;
-        $this->phone = filled($this->phone) ? trim($this->phone) : null;
+        $this->phone = $this->member ? (filled($this->phone) ? trim($this->phone) : null) : PhoneNumber::fromInput($this->phone);
         $this->profession = filled($this->profession) ? trim(preg_replace('/\\s+/u', ' ', $this->profession)) : null;
         $this->address = filled($this->address) ? trim(preg_replace('/\\s+/u', ' ', $this->address)) : null;
         $this->validate();
@@ -181,9 +184,27 @@ class Form extends Component
         }
 
         $this->dispatch('toast', type: 'success', message: $message);
-        if (! $this->activationLink) {
+        if (! $this->activationLink && ! $this->another) {
             $this->dispatch('close-form');
         }
+    }
+
+    /** Saisie en série : la voix et la date d'adhésion sont gardées, le reste repart à zéro. */
+    public function saveAndAddAnother(): void
+    {
+        $this->another = true;
+        $this->save();
+        if (! $this->activationLink) {
+            $this->addAnother();
+        }
+    }
+
+    public function addAnother(): void
+    {
+        $this->authorizeManage();
+
+        $this->resetExcept('voice', 'status', 'choir_id', 'joined_on');
+        $this->resetValidation();
     }
 
     #[Computed]

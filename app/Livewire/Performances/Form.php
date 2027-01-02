@@ -6,6 +6,7 @@ use App\Enums\EventStatus;
 use App\Enums\PerformanceType;
 use App\Enums\UserRole;
 use App\Livewire\Concerns\InteractsWithModule;
+use App\Livewire\Concerns\SuggestsPastValues;
 use App\Models\Performance;
 use App\Models\Work;
 use App\Services\PerformanceFundingPolicy;
@@ -19,6 +20,7 @@ use Livewire\Component;
 class Form extends Component
 {
     use InteractsWithModule;
+    use SuggestsPastValues;
 
     public const MODULE_KEY = UserRole::MODULE_LITURGIQUE;
 
@@ -90,6 +92,7 @@ class Form extends Component
             ]);
         } else {
             $this->scheduled_at = now()->addWeek()->startOfHour()->format('Y-m-d\TH:i');
+            $this->venue = Performance::query()->latest('scheduled_at')->value('venue');
             $this->budget = (string) app(PerformanceFundingPolicy::class)->defaultFor($this->type);
         }
     }
@@ -165,6 +168,13 @@ class Form extends Component
     public function statusOptions(): array
     {
         return EventStatus::options();
+    }
+
+    /** @return list<string> */
+    #[Computed]
+    public function knownVenues(): array
+    {
+        return $this->pastValues(Performance::class, 'venue');
     }
 
     public function render(): View

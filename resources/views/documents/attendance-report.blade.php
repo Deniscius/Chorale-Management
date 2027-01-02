@@ -5,7 +5,7 @@
 @include('documents.partials.design-style')
 @include('documents.partials.paper-style')
 </style></head>
-<body><div class="toolbar"><button type="button" onclick="window.print()">Imprimer / enregistrer en PDF</button><a href="{{ $backUrl }}">Retour</a></div><main class="page">
+<body><div class="toolbar" role="navigation" aria-label="Actions sur le document"><button type="button" onclick="window.print()">Imprimer / enregistrer en PDF</button><a href="{{ $backUrl }}">Retour</a></div><main class="page">
 <table class="report-layout" role="presentation"><thead><tr><td><x-document-letterhead :header="$header" :width-mm="$headerWidthMm" :identity="$identity" /></td></tr></thead><tbody><tr><td><div class="document-body">
 <section class="report-title"><h2>{{ $documentTitle }}{{ !$complete && !$sheet && $finance !== null ? ' et point financier' : '' }}</h2><p>{{ $title }} · {{ $date->format('d/m/Y') }}</p></section>
 <section class="meta"><div><strong>Événement</strong>{{ $label }}</div><div><strong>Lieu</strong>{{ $venue ?: 'Non renseigné' }}</div><div><strong>État de la fiche</strong>{{ $record->attendance_finalized_at ? 'Finalisée le '.$record->attendance_finalized_at->format('d/m/Y à H:i') : 'Brouillon — rapport provisoire' }}</div><div><strong>Validée par</strong>{{ $record->attendance_finalized_at ? ($record->attendanceFinalizer?->name ?: 'Compte supprimé') : 'Non validée' }}</div></section>

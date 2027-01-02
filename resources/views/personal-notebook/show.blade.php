@@ -33,7 +33,7 @@
                 </div>
                 <div class="rounded-xl bg-white/10 px-5 py-3 text-center backdrop-blur">
                     <p class="text-3xl font-bold">{{ $timeline->count() }}</p>
-                    <p class="text-xs text-choir-100">rendez-vous dans les {{ $notebookDays }} prochains jours</p>
+                    <p class="text-xs text-white">rendez-vous dans les {{ $notebookDays }} prochains jours</p>
                 </div>
             </div>
         </section>

@@ -6,6 +6,7 @@ use App\Console\Commands\SyncRehearsalRhythms;
 use App\Console\Commands\SyncSubscriptions;
 use App\Models\Tenant;
 use App\Services\ReminderDispatcher;
+use App\Services\SubscriptionAccess;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -19,7 +20,7 @@ Artisan::command('inspire', function () {
 Schedule::call(fn () => DB::table('platform_usage_daily')->where('day', '<', today()->subDays(90)->toDateString())->delete())->dailyAt('03:30')->name('platform:prune-usage')->withoutOverlapping();
 
 Schedule::command(SyncSubscriptions::class)->everyFiveMinutes()->withoutOverlapping(30)
-    ->when(fn () => (bool) config('tenancy.chariow.api_key') && (bool) config('tenancy.chariow.product_id'));
+    ->when(fn () => SubscriptionAccess::syncable());
 
 Schedule::command(SyncContributionSchedules::class)
     ->dailyAt('00:15')->withoutOverlapping()->onOneServer();

@@ -21,7 +21,7 @@ Commencer par le guide qui correspond à votre besoin. Les audits décrivent l'�
 | Guide | Contenu |
 | --- | --- |
 | [Espaces clients](TENANCY.md) | Isolation des chorales et essai |
-| [Abonnement mensuel](ABONNEMENT-MENSUEL.md) | Paiement et licence Chariow |
+| [Abonnement mensuel](ABONNEMENT-MENSUEL.md) | Paiement mensuel SasPay, licences Chariow |
 | [Portail propriétaire](PLATFORM.md) | Suivi des chorales et supervision |
 
 ## Mettre en ligne et exploiter

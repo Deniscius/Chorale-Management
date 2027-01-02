@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\GitHubActionsTokenVerifier;
+use App\Services\SubscriptionAccess;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,12 +40,12 @@ final class RunReminderSchedulerController extends Controller
     }
 
     /**
-     * Null when Chariow is not configured. A provider outage is reported without failing
+     * Null when no payment provider is configured. A provider outage is reported without failing
      * the request, otherwise the caller would retry and hold back the reminders.
      */
     private function syncSubscriptions(Kernel $console): ?bool
     {
-        if (! config('tenancy.chariow.api_key') || ! config('tenancy.chariow.product_id')) {
+        if (! SubscriptionAccess::syncable()) {
             return null;
         }
         // Bounded batch: the caller waits for this response. Oldest checks go first.

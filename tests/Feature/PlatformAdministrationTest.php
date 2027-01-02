@@ -132,6 +132,19 @@ class PlatformAdministrationTest extends TestCase
         $this->assertArrayNotHasKey('password', session()->getOldInput());
     }
 
+    public function test_owner_sees_saspay_payments_without_the_secret_key(): void
+    {
+        [$tenant] = $this->client();
+        $base = ['tenant_id' => $tenant->id, 'amount' => 2000, 'currency' => 'XOF', 'checkout_url' => 'https://pay.saspay.me/x', 'expires_at' => now(), 'created_at' => now()];
+        DB::table('subscription_payments')->insert($base + ['session_id' => '11111111-4b1a-4f0e-9c3d-2a1b3c4d5e6f', 'status' => 'paid', 'paid_at' => now()]);
+        DB::table('subscription_payments')->insert($base + ['session_id' => '22222222-4b1a-4f0e-9c3d-2a1b3c4d5e6f', 'status' => 'review', 'paid_at' => null]);
+        $this->loginOwner();
+        $this->get('/plateforme')->assertOk()->assertSee('Paiements Chariow')->assertDontSee('Paiements SasPay');
+        config(['tenancy.saspay.api_key' => 'SECRET_NOT_FOR_OUTPUT']);
+        $this->get('/plateforme')->assertOk()->assertSee('Paiements SasPay')->assertSee('2 000 FCFA')->assertDontSee('Paiements Chariow')->assertDontSee('SECRET_NOT_FOR_OUTPUT');
+        $this->get('/plateforme/chorales/'.$tenant->id)->assertOk()->assertSee('Derniers paiements SasPay')->assertSee('Payé')->assertSee('À vérifier')->assertDontSee('SECRET_NOT_FOR_OUTPUT');
+    }
+
     public function test_dashboard_counts_disjoint_statuses_and_filters_clients(): void
     {
         [$trial] = $this->client('trial');

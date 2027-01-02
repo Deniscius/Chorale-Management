@@ -42,7 +42,7 @@ Le disque `/var/data/chorale` conserve partitions, archives, courriers et logos.
 3. Préparer une URL HTTPS publique : domaine personnel ou adresse `onrender.com` attribuée au service. L'URL peut être corrigée dans les variables après création ; ne pas ouvrir les inscriptions avant cette vérification.
 4. Préparer un fournisseur SMTP avec expéditeur vérifié. Le Blueprint utilise SMTP sur le port 587 (STARTTLS). Adapter les paramètres si votre fournisseur impose un autre port/protocole. Ne jamais coller les identifiants dans GitHub, un document ou une conversation.
 5. Obtenir et vérifier les adresses/CIDR réels des proxies de confiance utilisés devant le service. Renseigner `TRUSTED_PROXIES` avec une liste séparée par des virgules. **Ne pas utiliser `*`, `0.0.0.0/0` ou `::/0`**. Les adresses de sortie des services Render ne sont pas automatiquement les adresses des proxies entrants. Confirmer les adresses avec Render et vérifier la stabilité de cette liste avant ouverture. À défaut, laisser `TRUSTED_PROXIES` vide : `CLIENT_IP_HEADER=CF-Connecting-IP`, déjà présent dans le Blueprint, donne l’adresse de chaque visiteur (voir `RENDER-GRATUIT.md`). `TRUSTED_PROXIES` est prioritaire si les deux sont définis.
-6. Ajouter plus tard le lien Chariow, la clé API et le produit de licence mensuelle 2 000 XOF. Sans cela, les essais peuvent fonctionner, mais l'achat/activation commercial ne peut pas être validé. La reconduction automatique dépend de la configuration et du fonctionnement réel du produit Chariow.
+6. Renseigner `SASPAY_API_KEY` pour ouvrir le paiement mensuel (voir [Abonnement mensuel](ABONNEMENT-MENSUEL.md)). À défaut, ajouter le lien Chariow, la clé API et le produit de licence mensuelle 2 000 XOF. Sans cela, les essais peuvent fonctionner, mais l'achat/activation commercial ne peut pas être validé. La reconduction automatique dépend de la configuration et du fonctionnement réel du produit Chariow.
 
 ## 2. Créer le Blueprint (première installation seulement)
 
@@ -80,7 +80,7 @@ php artisan queue:failed
 php artisan schedule:list
 ```
 
-Le contrôle de production est en lecture seule et n'affiche aucun secret. Il doit réussir avant ouverture commerciale ; tant que Chariow n'est pas renseigné, ses contrôles restent en échec. Il ne remplace pas les vérifications opérationnelles suivantes :
+Le contrôle de production est en lecture seule et n'affiche aucun secret. Il doit réussir avant ouverture commerciale ; tant que ni SasPay ni Chariow n'est renseigné, le contrôle du paiement reste en échec. Il ne remplace pas les vérifications opérationnelles suivantes :
 
 - `/up` répond 200 ; connexion, déconnexion et formulaire Livewire fonctionnent en HTTPS sans contenu mixte ni erreur 419.
 - Confirmer que l'IP client détectée et les en-têtes HTTPS correspondent aux requêtes réelles ; une requête avec des en-têtes proxy falsifiés ne doit pas usurper l'utilisateur ni contourner les limites de connexion.

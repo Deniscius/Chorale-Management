@@ -52,7 +52,7 @@
         </div>
         <label class="flex items-start gap-3 text-sm leading-5 text-slate-600">
             <input type="checkbox" name="terms" value="1" required class="mt-1 rounded border-slate-300" @checked(old('terms'))>
-            <span>J’ai compris qu’après les 72 heures d’essai, l’abonnement coûte {{ \App\Services\SubscriptionPlan::price() }} par mois pour ma chorale. La souscription et l’autorisation du renouvellement se font sur Chariow.</span>
+            <span>J’ai compris qu’après les 72 heures d’essai, l’abonnement coûte {{ \App\Services\SubscriptionPlan::price() }} par mois pour ma chorale. {{ \App\Services\SasPayCheckout::ready() ? 'Le paiement se fait chaque mois, sans prélèvement automatique.' : 'La souscription et l’autorisation du renouvellement se font sur Chariow.' }}</span>
         </label>
         <x-input-error :messages="$errors->get('terms')" />
         <x-primary-button class="w-full justify-center">Démarrer mon essai gratuit</x-primary-button>

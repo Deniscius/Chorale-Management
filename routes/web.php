@@ -119,6 +119,8 @@ Route::middleware(['auth', 'chorale.session'])->group(function () {
     Route::delete('/notifications/appareil', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:20,1')->name('notifications.push.destroy');
     Route::get('/parametres/contributions', FinancialTypes::class)->middleware('can:manage-settings')->name('settings.financial-types');
     Route::get('/abonnement', [BillingController::class, 'show'])->name('billing.show');
+    Route::post('/abonnement/payer', [BillingController::class, 'pay'])->middleware('throttle:6,1,billing-pay:')->name('billing.pay');
+    Route::get('/abonnement/retour', [BillingController::class, 'paymentReturn'])->middleware('throttle:10,1,billing-return:')->name('billing.return');
     Route::post('/abonnement/activer', [BillingController::class, 'activate'])->middleware('throttle:5,1,billing-activation:')->name('billing.activate');
     Route::post('/abonnement/actualiser', [BillingController::class, 'refresh'])->middleware('throttle:5,1,billing-refresh:')->name('billing.refresh');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

@@ -142,8 +142,7 @@ final class ChariowLicense
 
     private function updateAccess(Tenant $tenant): void
     {
-        $expires = DB::table('tenant_licenses')->where('tenant_id', $tenant->id)->where('status', 'active')->max('expires_at');
-        $tenant->forceFill(['paid_until' => $expires])->save();
+        SubscriptionAccess::refresh($tenant);
     }
 
     private function reject(string $message): never

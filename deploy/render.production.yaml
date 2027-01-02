@@ -45,6 +45,8 @@ services:
         sync: false
       - key: MAIL_FROM_ADDRESS
         sync: false
+      - key: SASPAY_API_KEY
+        sync: false
       - key: CHARIOW_PAYMENT_URL
         sync: false
       - key: CHARIOW_API_KEY
@@ -102,6 +104,8 @@ services:
         fromService: {type: web, name: chorale-web, envVarKey: APP_KEY}
       - key: APP_URL
         fromService: {type: web, name: chorale-web, envVarKey: APP_URL}
+      - key: SASPAY_API_KEY
+        fromService: {type: web, name: chorale-web, envVarKey: SASPAY_API_KEY}
       - key: CHARIOW_PAYMENT_URL
         fromService: {type: web, name: chorale-web, envVarKey: CHARIOW_PAYMENT_URL}
       - key: CHARIOW_API_KEY

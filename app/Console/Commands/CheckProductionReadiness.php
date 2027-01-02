@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Services\MailConfiguration;
+use App\Services\SasPayCheckout;
+use App\Services\SubscriptionAccess;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -32,8 +34,7 @@ final class CheckProductionReadiness extends Command
             'Cache persistant configuré' => ! in_array(config('cache.default'), ['array', 'null', null], true),
             'Envoi e-mail configuré hors simulation' => ! in_array(config('mail.default'), ['log', 'array', null], true),
             'Livraison e-mail activée et paramètres renseignés' => ! in_array(false, app(MailConfiguration::class)->checks(), true),
-            'Lien commercial Chariow en HTTPS' => $https($payment),
-            'Vérification des licences Chariow configurée' => filled(config('tenancy.chariow.api_key')) && filled(config('tenancy.chariow.product_id')),
+            'Paiement de l’abonnement configuré (SasPay ou Chariow)' => SasPayCheckout::ready() || ($https($payment) && SubscriptionAccess::chariowReady()),
         ];
         try {
             $checks['Clé de chiffrement utilisable'] = Crypt::decryptString(Crypt::encryptString('readiness')) === 'readiness';
@@ -63,7 +64,7 @@ final class CheckProductionReadiness extends Command
         }
         $this->table(['Résultat', 'Contrôle'], $rows);
         $this->line('Aucun secret affiché. Aucun paramètre ou compte modifié.');
-        $this->line('À vérifier séparément : e-mails réels, achat Chariow, HTTPS externe, sauvegardes/restauration, workers et planificateur.');
+        $this->line('À vérifier séparément : e-mails réels, paiement réel de l’abonnement, HTTPS externe, sauvegardes/restauration, workers et planificateur.');
 
         return in_array(false, $checks, true) ? self::FAILURE : self::SUCCESS;
     }

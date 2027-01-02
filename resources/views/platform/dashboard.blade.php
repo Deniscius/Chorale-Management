@@ -18,6 +18,17 @@
                     <div style="margin-bottom:17px"><div class="p-summary-row" style="margin-bottom:0"><span>{{ $label }}</span><strong>{{ $stats->$key ?? 0 }} <span class="p-muted">/ {{ $stats->total }}</span></strong></div><meter class="p-meter" min="0" max="{{ max(1, $stats->total) }}" value="{{ $stats->$key ?? 0 }}" aria-label="{{ $label }}">{{ $stats->$key ?? 0 }} sur {{ $stats->total }}</meter></div>
                 @endforeach
             </div></section>
+            @if(\App\Services\SasPayCheckout::ready())
+            <section class="p-panel"><div class="p-panel-head"><h2>Paiements SasPay</h2><x-icon name="banknotes" class="w-5 h-5 text-slate-400" /></div><div class="p-panel-body">
+                @php($payments = \Illuminate\Support\Facades\DB::table('subscription_payments'))
+                <div class="p-summary-row"><span>Abonnement par chorale</span><strong>{{ \App\Services\SubscriptionPlan::price() }} / mois</strong></div>
+                <div class="p-summary-row"><span>Encaissé ce mois-ci, avant frais</span><strong>{{ number_format((int) (clone $payments)->where('status', 'paid')->where('paid_at', '>=', now()->startOfMonth())->sum('amount'), 0, ',', ' ') }} FCFA</strong></div>
+                <div class="p-summary-row"><span>En attente de confirmation</span><span>{{ (clone $payments)->where('status', 'pending')->count() }}</span></div>
+                <div class="p-summary-row"><span>À vérifier</span><span>{{ (clone $payments)->where('status', 'review')->count() }}</span></div>
+                @if(config('tenancy.saspay.sandbox'))<p class="p-note"><x-icon name="info" /><span>Mode test : aucun argent réel n’est encaissé.</span></p>@endif
+                <p class="p-note"><x-icon name="info" /><span>Les remboursements et les frais se consultent dans votre compte SasPay.</span></p>
+            </div></section>
+            @else
             <section class="p-panel"><div class="p-panel-head"><h2>Paiements Chariow</h2><x-icon name="banknotes" class="w-5 h-5 text-slate-400" /></div><div class="p-panel-body">
                 @php($url = (string) config('tenancy.chariow.payment_url'))
                 @php($paymentReady = filter_var($url, FILTER_VALIDATE_URL) && parse_url($url, PHP_URL_SCHEME) === 'https')
@@ -27,6 +38,7 @@
                 <div class="p-summary-row"><span>Vérification des licences</span><span class="p-badge {{ filled(config('tenancy.chariow.api_key')) && filled(config('tenancy.chariow.product_id')) ? 'p-badge-paid' : 'p-badge-trial' }}">{{ filled(config('tenancy.chariow.api_key')) && filled(config('tenancy.chariow.product_id')) ? 'Configurée' : 'À configurer' }}</span></div>
                 <p class="p-note"><x-icon name="info" /><span>Les ventes et remboursements ne sont pas encore synchronisés. Consultez votre compte Chariow pour les montants encaissés.</span></p>
             </div></section>
+            @endif
         </div>
     </div>
 </x-platform-layout>

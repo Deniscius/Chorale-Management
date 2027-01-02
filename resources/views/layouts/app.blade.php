@@ -49,6 +49,11 @@
                         <span>Essai gratuit · fin le {{ request()->attributes->get('tenant')->trial_ends_at->timezone(config('app.timezone'))->format('d/m/Y à H:i') }}</span>
                         <a href="{{ route('billing.show') }}" class="font-semibold underline">Mon accès</a>
                     </div>
+                @elseif(\App\Services\SasPayCheckout::ready() && auth()->user()?->isAdmin() && ($paying = request()->attributes->get('tenant')) && $paying->paid_until?->isFuture() && \App\Services\SasPayCheckout::payable($paying))
+                    <div class="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                        <span>L’accès de votre chorale se termine le {{ $paying->paid_until->timezone(config('app.timezone'))->format('d/m/Y à H:i') }}.</span>
+                        <a href="{{ route('billing.show') }}" class="font-semibold underline">Payer le mois suivant</a>
+                    </div>
                 @endif
                 @isset($header)
                     <div class="mb-6">{{ $header }}</div>

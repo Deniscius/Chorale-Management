@@ -18,6 +18,10 @@ L’essai est enregistré côté serveur à la création de l’espace pour exac
 
 À l’instant où l’essai expire, les modules, téléchargements et actions Livewire sont bloqués. Une page déjà ouverte reçoit un refus d’accès et rejoint l’écran /abonnement. La connexion, déconnexion, récupération du compte et vérification de l’e-mail restent disponibles. L’écran d’abonnement est accessible à tous les membres ; seul un administrateur de l’espace peut activer une licence. Les autres membres sont invités à contacter leur administrateur.
 
+## Paiement de l’abonnement
+
+SasPay est utilisé dès que `SASPAY_API_KEY` est renseignée : voir [Abonnement mensuel](ABONNEMENT-MENSUEL.md). Les paramètres Chariow ci-dessous restent une solution de rechange.
+
 ## Chariow : paramètres à renseigner ultérieurement
 
 ```dotenv

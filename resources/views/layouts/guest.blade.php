@@ -10,6 +10,14 @@
 
     <title>{{ isset($title) ? $title . ' · ' : '' }}{{ $chorale->name() }}</title>
 
+    @isset($description)
+        <meta name="description" content="{{ $description }}">
+        <link rel="canonical" href="{{ url()->current() }}">
+    @else
+        {{-- Connexions et liens personnels : rien à montrer dans les moteurs de recherche. --}}
+        <meta name="robots" content="noindex">
+    @endisset
+
     <link rel="icon" href="{{ asset('brand-icon.svg') }}" type="image/svg+xml">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])

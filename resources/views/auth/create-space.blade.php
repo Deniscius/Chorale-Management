@@ -1,5 +1,6 @@
 <x-guest-layout>
-    <x-slot name="title">Créer mon espace</x-slot>
+    <x-slot name="title">Créer l’espace de votre chorale</x-slot>
+    <x-slot name="description">Ouvrez l’espace de votre chorale en quelques minutes et essayez gratuitement pendant 72 heures : choristes, répétitions, partitions et cotisations.</x-slot>
     <span class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">3 jours pour découvrir</span>
     <h2 class="mt-4 text-2xl font-semibold text-slate-900">Un espace pour votre chorale</h2>
     <p class="mt-2 text-sm leading-6 text-slate-600">Testez l’application pendant 72 heures, avec un accès immédiat sans confirmation par e-mail. Vos données restent dans votre espace. Aucun paiement automatique à la fin de l’essai.</p>

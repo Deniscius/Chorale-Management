@@ -30,6 +30,7 @@ Commencer par le guide qui correspond à votre besoin. Les audits décrivent l'�
 | --- | --- |
 | [Mettre une version en ligne](MISE-EN-LIGNE.md) | **À suivre à chaque nouvelle version** |
 | [Render gratuit](RENDER-GRATUIT.md) | Limites, variables et premier accès du propriétaire |
+| [Référencement](REFERENCEMENT.md) | Page publique, plan de site et déclaration à Google |
 | [Déploiement Render détaillé](DEPLOIEMENT-RENDER.md) | Installation et seeders |
 | [Migration vers Neon](MIGRATION-NEON.md) et [Neon CLI](NEON-CLI.md) | Base de données hébergée |
 | [PostgreSQL](POSTGRESQL.md) | Base neuve et règles comptables |

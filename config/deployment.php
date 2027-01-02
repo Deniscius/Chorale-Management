@@ -3,6 +3,8 @@
 return [
     'demo' => env('APP_DEMO_MODE', false),
     'canonical_https' => env('APP_CANONICAL_HTTPS', false),
+    // Code donné par Google Search Console (méthode « Balise HTML »).
+    'google_site_verification' => trim((string) env('GOOGLE_SITE_VERIFICATION', '')),
     'bootstrap_enabled' => env('PLATFORM_BOOTSTRAP_ENABLED', false),
     'setup_token' => env('PLATFORM_SETUP_TOKEN'),
     'ephemeral_files' => env('FILES_EPHEMERAL', false),

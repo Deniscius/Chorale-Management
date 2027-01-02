@@ -11,6 +11,7 @@ use App\Http\Controllers\CommissionReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\DocumentPreviewController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InstrumentImageController;
 use App\Http\Controllers\InstrumentLabelsController;
 use App\Http\Controllers\LetterheadFileController;
@@ -70,7 +71,12 @@ use App\Livewire\Users\Index as UsersIndex;
 use App\Livewire\Works\Index as WorksIndex;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('dashboard'));
+Route::get('/', [HomeController::class, 'show'])->name('home');
+// Sans session : un robot ne réveille pas la base pour lire ces deux fichiers.
+Route::withoutMiddleware('web')->group(function () {
+    Route::get('/robots.txt', [HomeController::class, 'robots'])->name('robots');
+    Route::get('/sitemap.xml', [HomeController::class, 'sitemap'])->name('sitemap');
+});
 
 Route::post('/internal/reminders/run', RunReminderSchedulerController::class)
     ->middleware('throttle:6,1')->name('internal.reminders.run');

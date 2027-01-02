@@ -3,13 +3,16 @@
     $home = rtrim(url('/'), '/').'/';
     $pageTitle = 'Logiciel de gestion de chorale paroissiale · '.$brand;
     $description = 'Gérez votre chorale depuis un téléphone : choristes, répétitions, présences, partitions, cotisations et comptabilité. Essai gratuit de 72 heures.';
-    $features = [
-        ['Les choristes', 'Une fiche par choriste, avec son pupitre et ses coordonnées. Chacun active son compte avec un lien personnel.'],
-        ['Les répétitions', 'Fixez le rythme de la semaine une seule fois. Les séances se créent seules et les choristes sont prévenus.'],
-        ['Les présences', 'Marquez les présents, les absents et les excusés depuis votre téléphone, pendant la répétition.'],
-        ['Les chants et les partitions', 'Rangez les partitions et les enregistrements par voix : soprano, alto, ténor et basse.'],
-        ['Les cotisations', 'Voyez qui est à jour. Les rappels partent automatiquement, et le trésorier enregistre chaque paiement reçu.'],
-        ['La comptabilité', 'Recettes, dépenses, dons et budgets au même endroit, avec des rapports à imprimer pour le bureau.'],
+    $roles = [
+        ['Le maître de chœur', 'Planifie les répétitions, prépare le programme et partage les partitions et les enregistrements par voix.'],
+        ['Le trésorier', 'Enregistre les cotisations et les dons, suit les dépenses et imprime ses rapports.'],
+        ['Le secrétaire', 'Tient les fiches des choristes, marque les présences et classe les courriers et les documents.'],
+        ['Le choriste', 'Retrouve ses répétitions, ses chants et sa situation de cotisation sur son téléphone.'],
+    ];
+    $steps = [
+        ['Créez votre espace', 'Donnez le nom de la chorale et votre adresse e-mail, puis choisissez votre mot de passe.'],
+        ['Invitez les choristes', 'Ajoutez-les, puis envoyez à chacun son lien personnel d’activation.'],
+        ['Laissez les rappels partir', 'Fixez le rythme des répétitions et les cotisations. Les rappels suivent.'],
     ];
     $faq = [
         ['Faut-il installer une application ?', 'Non. Le site s’ouvre dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur.'],
@@ -57,81 +60,90 @@
     @vite('resources/css/app.css')
     <script type="application/ld+json">@json($structured, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG)</script>
 </head>
-<body class="bg-slate-50 font-sans text-slate-900 antialiased">
+<body class="bg-white font-sans text-slate-900 antialiased">
     <a href="#contenu" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3">Aller au contenu</a>
     <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
-            <a href="{{ $home }}" class="flex min-h-[44px] items-center gap-3 font-semibold text-choir-900">
-                <x-icon name="music" class="h-7 w-7 text-choir-800" /><span>{{ $brand }}</span>
+            <a href="{{ $home }}" class="flex min-h-[44px] items-center gap-2 font-bold leading-tight text-choir-800 sm:text-lg">
+                <x-icon name="music" class="h-7 w-7 shrink-0" /><span>{{ $brand }}</span>
             </a>
-            <nav aria-label="Navigation principale" class="flex items-center gap-2">
-                <a href="#fonctions" class="hidden min-h-[44px] items-center px-3 text-sm font-medium text-slate-700 hover:underline md:flex">Fonctions</a>
-                <a href="#tarif" class="hidden min-h-[44px] items-center px-3 text-sm font-medium text-slate-700 hover:underline md:flex">Tarif</a>
-                <a href="#questions" class="hidden min-h-[44px] items-center px-3 text-sm font-medium text-slate-700 hover:underline md:flex">Questions</a>
-                <a href="{{ route('login') }}" class="btn btn-secondary">Se connecter</a>
+            <nav aria-label="Navigation principale" class="flex items-center gap-5">
+                <a href="#roles" class="hidden min-h-[44px] items-center font-semibold hover:text-choir-800 hover:underline md:flex">Fonctions</a>
+                <a href="#tarif" class="hidden min-h-[44px] items-center font-semibold hover:text-choir-800 hover:underline md:flex">Tarif</a>
+                <a href="#questions" class="hidden min-h-[44px] items-center font-semibold hover:text-choir-800 hover:underline md:flex">Questions</a>
+                <a href="{{ route('login') }}" class="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl border border-choir-800 px-4 font-semibold text-choir-800 hover:bg-choir-50">Se connecter</a>
             </nav>
         </div>
     </header>
 
     <main id="contenu">
-        <section class="bg-choir-800 text-white">
-            <div class="mx-auto max-w-6xl px-5 pb-12 pt-12 sm:pt-20">
-                <h1 class="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">Le logiciel de gestion pour votre chorale paroissiale</h1>
-                <p class="mt-5 max-w-2xl text-lg leading-8 text-choir-100">Choristes, répétitions, présences, partitions, cotisations et comptabilité : tout est réuni dans un seul espace, simple à utiliser depuis un téléphone.</p>
-                <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <a href="{{ route('spaces.create') }}" class="inline-flex min-h-[48px] items-center justify-center rounded-3xl bg-coral px-6 text-center py-3 font-semibold text-slate-950 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Essayer gratuitement pendant 72 heures</a>
-                    <p class="text-sm text-choir-100">Sans paiement automatique à la fin de l’essai.</p>
+        <section class="overflow-hidden bg-choir-50">
+            <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-10 md:grid-cols-2 md:gap-14 md:py-16">
+                <div>
+                    <h1 class="text-balance text-4xl font-bold leading-[1.1] tracking-tight lg:text-[3.35rem]">Toute la vie de votre chorale, au même endroit</h1>
+                    <p class="mt-5 max-w-lg text-lg leading-8 text-slate-600">Le logiciel de gestion des chorales paroissiales : répétitions, présences, partitions, cotisations et comptes.</p>
+                    <div class="mt-8 flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:flex-wrap sm:items-center">
+                        <a href="{{ route('spaces.create') }}" class="inline-flex min-h-[52px] items-center justify-center whitespace-nowrap rounded-xl bg-choir-800 px-7 font-bold text-white hover:bg-choir-900">Essayer gratuitement</a>
+                        <a href="#roles" class="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap font-semibold text-choir-800 underline underline-offset-4">Voir les fonctions</a>
+                    </div>
+                    <p class="mt-3 text-center text-slate-600 sm:text-left">72 heures d’essai, sans paiement automatique.</p>
                 </div>
-                <img src="{{ asset('images/accueil-gestion-chorale.webp') }}" srcset="{{ asset('images/accueil-gestion-chorale-720.webp') }} 720w, {{ asset('images/accueil-gestion-chorale.webp') }} 1200w" sizes="(min-width: 1152px) 1112px, calc(100vw - 40px)" width="1200" height="750" alt="Page d’accueil d’un espace de chorale : prochaine répétition, tâches à faire et chants à préparer" class="mt-10 h-auto w-full rounded-2xl" fetchpriority="high">
-                <p class="mt-3 text-sm text-choir-100">Écran réel, avec des données d’exemple.</p>
+                <div class="relative h-[390px] md:h-[500px]">
+                    <img src="{{ asset('images/gestion-chorale-sur-ordinateur.webp') }}" width="1200" height="750" loading="lazy" decoding="async" alt="Accueil du responsable sur un ordinateur : prochaine répétition, tâches à faire et chants à préparer" class="absolute left-16 top-4 hidden h-[440px] w-auto max-w-none rounded-2xl border border-slate-200 md:block">
+                    <img src="{{ asset('images/chorale-sur-telephone.webp') }}" width="540" height="999" fetchpriority="high" alt="Accueil d’une choriste sur son téléphone : sa prochaine répétition et ses chants à préparer" class="relative mx-auto h-auto w-[270px] rounded-[30px] border-[7px] border-slate-950 bg-white md:absolute md:bottom-0 md:left-0 md:mx-0 md:w-[220px]">
+                </div>
             </div>
         </section>
 
-        <section id="fonctions" class="mx-auto max-w-6xl px-5 py-16">
-            <h2 class="text-3xl font-bold text-choir-800">Tout ce qu’il faut pour gérer une chorale</h2>
-            <p class="mt-3 max-w-2xl leading-7 text-slate-600">Fini les cahiers perdus, les listes en double et les messages éparpillés. Le bureau et les commissions travaillent sur les mêmes informations.</p>
-            <div class="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach($features as [$name, $text])
-                    <div class="border-t border-slate-300 pt-5">
-                        <h3 class="text-lg font-semibold">{{ $name }}</h3>
+        <section id="roles" class="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+            <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">Chacun trouve ce dont il a besoin</h2>
+            <p class="mt-3 max-w-2xl text-lg leading-8 text-slate-600">Chaque personne a son propre accès et ne voit que ce qui la concerne.</p>
+            <div class="mt-8 grid gap-x-14 md:grid-cols-2">
+                @foreach($roles as [$name, $text])
+                    <div class="border-t border-slate-200 py-6">
+                        <h3 class="text-xl font-semibold">{{ $name }}</h3>
                         <p class="mt-2 leading-7 text-slate-600">{{ $text }}</p>
                     </div>
                 @endforeach
             </div>
-            <p class="mt-10 max-w-3xl leading-7 text-slate-600">L’application suit aussi les <strong>activités et célébrations</strong>, les <strong>temps liturgiques</strong>, les <strong>instruments</strong>, les <strong>courriers</strong>, les <strong>documents</strong> et le travail des <strong>commissions</strong>.</p>
+            <p class="max-w-3xl border-t border-slate-200 pt-6 leading-7 text-slate-600 md:border-t-0">L’application suit aussi les activités et célébrations, les temps liturgiques, les instruments et le travail des commissions.</p>
         </section>
 
-        <section class="border-y border-slate-200 bg-white">
-            <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 md:grid-cols-[1.4fr_1fr]">
-                <div>
-                    <h2 class="text-3xl font-bold text-choir-800">Pensé pour le téléphone et pour tous les âges</h2>
-                    <p class="mt-4 leading-7 text-slate-600">Chaque choriste retrouve son carnet, ses répétitions, ses chants et ses cotisations. Une aide peut lire les écrans à voix haute ou agrandir le texte.</p>
-                    <h3 class="mt-8 text-lg font-semibold">Commencer en trois étapes</h3>
-                    <ol class="mt-3 list-decimal space-y-3 pl-5 leading-7 text-slate-600">
-                        <li>Créez l’espace de votre chorale avec son nom et votre adresse e-mail.</li>
-                        <li>Ajoutez les choristes et envoyez à chacun son lien personnel.</li>
-                        <li>Fixez le rythme des répétitions et les cotisations. Les rappels suivent.</li>
-                    </ol>
-                </div>
-                <img src="{{ asset('images/repetitions-chorale-mobile.webp') }}" width="540" height="999" loading="lazy" decoding="async" alt="Liste des répétitions d’une chorale sur un téléphone" class="mx-auto h-auto w-full max-w-[260px] rounded-3xl border border-slate-300">
+        <section class="bg-slate-50">
+            <div class="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+                <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">Prêt en trois étapes</h2>
+                <ol class="mt-8 grid gap-8 md:grid-cols-3">
+                    @foreach($steps as [$name, $text])
+                        <li class="flex gap-4">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-choir-800 text-lg font-bold text-white" aria-hidden="true">{{ $loop->iteration }}</span>
+                            <div><h3 class="text-lg font-semibold">{{ $name }}</h3><p class="mt-1 leading-7 text-slate-600">{{ $text }}</p></div>
+                        </li>
+                    @endforeach
+                </ol>
+                <p class="mt-10 max-w-3xl leading-7 text-slate-600"><strong class="text-slate-900">Simple à tout âge.</strong> Une aide lit les écrans à voix haute et agrandit le texte, directement dans l’application.</p>
             </div>
         </section>
 
-        <section id="tarif" class="mx-auto max-w-6xl px-5 py-16">
-            <h2 class="text-3xl font-bold text-choir-800">Un tarif unique par chorale</h2>
-            <p class="mt-5"><span class="text-4xl font-bold">{{ $price }}</span> <span class="text-slate-600">par mois et par chorale</span></p>
-            <p class="mt-3 max-w-2xl leading-7 text-slate-600">Le prix est le même quel que soit le nombre de choristes. L’essai de 72 heures est gratuit et donne accès immédiatement à votre espace.</p>
-            <a href="{{ route('spaces.create') }}" class="btn btn-primary btn-lg mt-6">Créer l’espace de ma chorale</a>
+        <section id="tarif" class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-14 sm:py-20 md:grid-cols-2 md:gap-14">
+            <div>
+                <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">Un seul prix, quel que soit le nombre de choristes</h2>
+                <p class="mt-4 text-lg leading-8 text-slate-600">Vous essayez d’abord. Vos données sont conservées à la fin de l’essai, et vous décidez de continuer ou non.</p>
+            </div>
+            <div class="rounded-2xl bg-choir-800 p-7 text-white sm:p-9">
+                <p class="text-5xl font-bold tracking-tight">{{ $price }}</p>
+                <p class="mt-2 text-lg">par mois et par chorale</p>
+                <a href="{{ route('spaces.create') }}" class="mt-6 flex min-h-[52px] items-center justify-center rounded-xl bg-coral px-5 text-center font-bold text-slate-950 hover:bg-white">Créer l’espace de ma chorale</a>
+            </div>
         </section>
 
-        <section id="questions" class="border-t border-slate-200 bg-white">
-            <div class="mx-auto max-w-3xl px-5 py-16">
-                <h2 class="text-3xl font-bold text-choir-800">Questions fréquentes</h2>
+        <section id="questions" class="border-t border-slate-200">
+            <div class="mx-auto max-w-3xl px-5 py-14 sm:py-20">
+                <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Questions fréquentes</h2>
                 <div class="mt-6 divide-y divide-slate-200">
                     @foreach($faq as [$question, $answer])
-                        <details class="py-2">
-                            <summary class="cursor-pointer py-3 font-semibold">{{ $question }}</summary>
-                            <p class="pb-3 leading-7 text-slate-600">{{ $answer }}</p>
+                        <details class="group">
+                            <summary class="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">{{ $question }}<x-icon name="chevron-down" class="h-5 w-5 shrink-0 text-choir-800 transition group-open:rotate-180" /></summary>
+                            <p class="pb-5 leading-7 text-slate-600">{{ $answer }}</p>
                         </details>
                     @endforeach
                 </div>
@@ -140,9 +152,9 @@
     </main>
 
     <footer class="bg-choir-900 text-choir-100">
-        <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
-            <p>&copy; {{ date('Y') }} {{ $brand }}. Logiciel de gestion de chorale, en français.</p>
-            <p class="flex flex-wrap gap-x-5"><a href="{{ route('login') }}" class="py-3 underline">Se connecter</a><a href="{{ route('spaces.create') }}" class="py-3 underline">Créer un espace</a></p>
+        <div class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 sm:flex-row sm:items-center sm:justify-between">
+            <p>&copy; {{ date('Y') }} {{ $brand }}. Les écrans montrés contiennent des données d’exemple.</p>
+            <p class="flex flex-wrap gap-x-6"><a href="{{ route('login') }}" class="py-3 underline">Se connecter</a><a href="{{ route('spaces.create') }}" class="py-3 underline">Créer un espace</a></p>
         </div>
     </footer>
 </body>

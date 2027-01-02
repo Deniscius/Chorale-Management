@@ -58,7 +58,11 @@ jobs:
           docker run -d --name web --network chorale-ci --env-file /tmp/chorale-ci.env -p 10000:10000 chorale-production
           for attempt in $(seq 1 30); do curl --fail --silent http://localhost:10000/up && break; sleep 2; done
           curl --fail --silent http://localhost:10000/up > /dev/null
-          curl --fail --silent http://localhost:10000/login > /dev/null
+          curl --fail --silent http://localhost:10000/login > /tmp/login.html
+          # Without this script no button or form of the application responds.
+          script=$(grep -o '/livewire-[^"]*\.js?[^"]*' /tmp/login.html | head -1)
+          test -n "$script"
+          curl --fail --silent "http://localhost:10000$script" > /dev/null
           docker run --rm --network chorale-ci --env-file /tmp/chorale-ci.env chorale-production schedule
           docker run --rm --network chorale-ci --env-file /tmp/chorale-ci.env chorale-production php artisan queue:work database --once --stop-when-empty
       - name: Check first owner installation without demo branding

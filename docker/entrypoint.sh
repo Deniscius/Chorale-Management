@@ -13,6 +13,8 @@ if [ -n "${PRIVATE_FILES_ROOT:-}" ]; then
     chown www-data:www-data "$PRIVATE_FILES_ROOT"
 fi
 php artisan config:cache
+# Livewire derives its endpoints from APP_KEY, which the image build does not know.
+php artisan route:cache
 case "${1:-web}" in
     web)
         if [ "${RUN_MIGRATIONS_ON_START:-false}" = 'true' ]; then

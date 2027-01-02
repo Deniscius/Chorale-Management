@@ -2,7 +2,7 @@
     <nav role="navigation" aria-label="Pagination" class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 py-3">
         <p class="text-sm text-slate-600">Affichage de {{ $paginator->firstItem() }} à {{ $paginator->lastItem() }} sur {{ $paginator->total() }} résultats</p>
         <div class="flex flex-wrap items-center gap-1">
-            <button type="button" wire:click="previousPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" @disabled($paginator->onFirstPage()) class="btn btn-secondary btn-sm" aria-label="Page précédente">Précédent</button>
+            <button type="button" wire:click="previousPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" @disabled($paginator->onFirstPage()) class="btn btn-secondary btn-sm">Précédent</button>
             @foreach ($elements as $element)
                 @if (is_string($element)) <span class="px-2 text-slate-500" aria-hidden="true">{{ $element }}</span> @endif
                 @if (is_array($element))
@@ -15,7 +15,7 @@
                     @endforeach
                 @endif
             @endforeach
-            <button type="button" wire:click="nextPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" @disabled(!$paginator->hasMorePages()) class="btn btn-secondary btn-sm" aria-label="Page suivante">Suivant</button>
+            <button type="button" wire:click="nextPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" @disabled(!$paginator->hasMorePages()) class="btn btn-secondary btn-sm">Suivant</button>
         </div>
     </nav>
 @endif

@@ -26,7 +26,7 @@ Renseigner le jeton uniquement dans les variables secrètes Render ; la valeur v
 
 Les SMS ne partent que si les rappels sont activés, le canal SMS est activé, le choriste est actif, a choisi les SMS et possède un numéro. Les règles et réservations multi-chorales existantes continuent de s’appliquer. Les anciens numéros enregistrés ne sont pas modifiés.
 
-Saisir les numéros avec un indicatif international, par exemple `+228` suivi des huit chiffres du numéro au Togo. Les espaces, points, tirets et parenthèses sont retirés lors de l’envoi ; le préfixe `00` est converti en `+`. Un numéro local sans indicatif est refusé : l’application ne devine pas le pays.
+Saisir les numéros avec un indicatif international, par exemple `+228` suivi des huit chiffres du numéro au Togo. Les espaces, points, tirets et parenthèses sont retirés lors de l’envoi ; le préfixe `00` est converti en `+`. À la création d’un choriste, dans **Mes informations** et dans une demande d’adhésion, huit chiffres valides au Togo reçoivent automatiquement le `+228`. À l’envoi, un ancien numéro resté sans indicatif est refusé : l’application ne devine pas le pays.
 
 ## Validation sans envoi, puis essai autorisé
 

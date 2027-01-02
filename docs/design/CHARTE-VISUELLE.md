@@ -74,9 +74,15 @@ Sous 640 px, `x-data-table` présente chaque ligne en fiche : le titre d’abord
 
 Pour un tableau écrit à la main, ajouter `{{ CardTable::attributes([...]) }}` et la classe `table-cards` : la même présentation s’applique.
 
+## Formulaires
+
+Par défaut, une fiche tient sur un seul écran (`form-compact`) : au plus sept ou huit champs visibles, les obligatoires en premier. Le reste va dans `x-optional-fields`, qui s’ouvre seul quand une information y est déjà saisie ou refusée. Un champ obligatoire ne doit jamais se trouver dans une partie masquée : le navigateur bloquerait l’enregistrement sans rien expliquer.
+
+Préremplir ce qui se devine et proposer les valeurs déjà connues avec `x-past-values` et le trait `SuggestsPastValues`. Les confirmations passent par `x-confirm-action`, qui utilise l’unique fenêtre de la page.
+
 ## Formulaires longs
 
-Au-delà d’une dizaine de champs, regrouper les champs dans des `x-form-step` titrés. Sur ordinateur, toutes les sections restent visibles. Sur téléphone, une seule s’affiche, avec la progression et le bouton « Continuer ». Les champs obligatoires se placent dans les premières étapes. Une erreur ouvre l’étape qui la contient. En modification, « Enregistrer » reste disponible à chaque étape.
+Les cotisations et les dons gardent des étapes. Dans ce cas, regrouper les champs dans des `x-form-step` titrés. Sur ordinateur, toutes les sections restent visibles. Sur téléphone, une seule s’affiche, avec la progression et le bouton « Continuer ». Les champs obligatoires se placent dans les premières étapes. Une erreur ouvre l’étape qui la contient. En modification, « Enregistrer » reste disponible à chaque étape.
 
 ## Choix répétés
 

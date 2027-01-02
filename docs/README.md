@@ -40,7 +40,7 @@ Commencer par le guide qui correspond à votre besoin. Les audits décrivent l'�
 
 ## Audits
 
-- [Corrections et règles métier](AUDIT-CORRECTIONS.md) — octobre et décembre 2026
+- [Corrections et règles métier](AUDIT-CORRECTIONS.md) — octobre 2026 à janvier 2027
 - [Interface et fiabilité](AUDIT-INTERFACE.md)
 - [Transversal SaaS](AUDIT-SAAS.md)
 - Sécurité : [28 octobre 2026](AUDIT-SECURITE-2026-10-28.md) et [29 octobre 2026](AUDIT-SECURITE-2026-10-29.md)

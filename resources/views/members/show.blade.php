@@ -60,7 +60,7 @@
                         <h2 class="font-semibold text-slate-900">Présences et assiduité</h2>
                         <p class="mt-1 text-sm text-slate-600">{{ $attendanceStats['present'] ?? 0 }} présence(s), {{ $attendanceStats['late'] ?? 0 }} retard(s), {{ $attendanceStats['absent'] ?? 0 }} absence(s), {{ $attendanceStats['excuse'] ?? 0 }} absence(s) excusée(s).</p>
                     </div>
-                    <div class="max-h-96 overflow-auto">
+                    <div class="max-h-96 overflow-auto" tabindex="0" role="region" aria-label="Historique des présences">
                         <table {{ \App\Support\CardTable::attributes(['Date', 'Événement', 'Statut', 'Précision'], 2) }} class="table table-cards min-w-full divide-y divide-slate-200 text-sm">
                             <thead class="sticky top-0 bg-slate-50"><tr><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Événement</th><th class="px-4 py-3 text-left">Statut</th><th class="px-4 py-3 text-left">Précision</th></tr></thead>
                             <tbody class="divide-y divide-slate-100">

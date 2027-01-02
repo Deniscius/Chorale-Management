@@ -37,6 +37,11 @@ const registerModal = () => window.Alpine.data('modalPanel', modalPanel);
 document.addEventListener('alpine:init', registerModal, { once: true });
 if (window.Alpine) registerModal();
 
+import { confirmDialog } from './confirm-dialog';
+const registerConfirm = () => window.Alpine.data('confirmDialog', confirmDialog);
+document.addEventListener('alpine:init', registerConfirm, { once: true });
+if (window.Alpine) registerConfirm();
+
 import { actionError } from './action-errors';
 
 document.addEventListener('livewire:init', () => {

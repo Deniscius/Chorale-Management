@@ -9,6 +9,7 @@ use App\Models\Member;
 use App\Models\MemberJoinRequest;
 use App\Models\User;
 use App\Rules\PersonName;
+use App\Support\PhoneNumber;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ final class TenantJoinRequestController extends Controller
         $data['first_name'] = trim(preg_replace('/\s+/u', ' ', $data['first_name']));
         $data['last_name'] = trim(preg_replace('/\s+/u', ' ', $data['last_name']));
         $data['email'] = mb_strtolower(trim($data['email']));
-        $data['phone'] = filled($data['phone'] ?? null) ? trim($data['phone']) : null;
+        $data['phone'] = PhoneNumber::fromInput($data['phone'] ?? null);
 
         $alreadyPending = app(TenantContext::class)->run($tenant->id, fn () => MemberJoinRequest::query()
             ->where('email', $data['email'])->where('status', MemberJoinRequest::STATUS_PENDING)->exists());

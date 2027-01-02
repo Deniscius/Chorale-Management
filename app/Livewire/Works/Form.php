@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Enums\Voice;
 use App\Enums\WorkType;
 use App\Livewire\Concerns\InteractsWithModule;
+use App\Livewire\Concerns\SuggestsPastValues;
 use App\Models\Document;
 use App\Models\LiturgicalSeason;
 use App\Models\Work;
@@ -20,6 +21,7 @@ use Livewire\Component;
 class Form extends Component
 {
     use InteractsWithModule;
+    use SuggestsPastValues;
 
     public const MODULE_KEY = UserRole::MODULE_LITURGIQUE;
 
@@ -235,6 +237,13 @@ class Form extends Component
     public function voiceOptions(): array
     {
         return Voice::options();
+    }
+
+    /** @return list<string> */
+    #[Computed]
+    public function knownComposers(): array
+    {
+        return $this->pastValues(Work::class, 'composer');
     }
 
     public function render(): View

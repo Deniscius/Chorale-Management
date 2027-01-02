@@ -35,7 +35,7 @@
     </section>
 
     @if($showTypeModal)
-        <x-modal-panel :title="$editingId ? 'Modifier la règle' : 'Nouvelle règle'" subtitle="Le calcul automatique respecte la date d’adhésion et le jour d’échéance." close-event="cancel" size="lg">
+        <x-modal-panel :title="$editingId ? 'Modifier la règle' : 'Nouvelle règle'" subtitle="Le calcul automatique respecte la date d’adhésion et le jour d’échéance." close-event="close-type" size="lg">
             <form wire:submit="save" class="space-y-4">
                 <x-validation-summary />
                 <div><x-input-label for="finance-kind" value="Rubrique" /><x-choice id="finance-kind" wire:model.live="kind" class="form-select mt-1" :disabled="(bool) $editingId"><option value="contribution">Cotisations</option><option value="donation">Dons ponctuels</option></x-choice></div>

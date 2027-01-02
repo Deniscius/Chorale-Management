@@ -11,6 +11,13 @@ Les noms en **gras** sont ceux du menu ou des boutons. Chacun ne voit que les ru
 - **Mes informations** : coordonnées, mot de passe et choix des rappels.
 - **Lire plus facilement** : en haut des pages, **Écouter**, **Grand texte** et **Voix plus lente**.
 
+### Remplir une fiche
+
+- **L'essentiel d'abord** : seuls les champs marqués d'une étoile rouge sont obligatoires.
+- **Ajouter des précisions (facultatif)** : ouvrir ce volet pour le reste. On peut aussi le remplir plus tard ; pour un choriste, ses informations personnelles sont alors modifiées par lui-même.
+- **Moins à taper** : une nouvelle répétition reprend les heures et le lieu de la précédente ; une célébration reprend le dernier lieu. Les lieux et compositeurs déjà saisis sont proposés.
+- **Téléphone** : huit chiffres suffisent pour un numéro du Togo, le +228 s'ajoute tout seul. Pour un autre pays, saisir l'indicatif.
+
 ### Les messages que vous recevez
 
 | Message | Quand |
@@ -25,9 +32,10 @@ Les délais des rappels sont ceux de la configuration habituelle ; l'hébergeur 
 
 ## Responsable des choristes
 
-1. **Choristes → Nouveau choriste**, remplir la fiche et enregistrer.
-2. Copier le lien d'activation affiché et l'envoyer **à la personne seulement**.
-3. Pour changer ses droits : **Utilisateurs → Commissions et accès** (administrateur).
+1. **Choristes → Nouveau choriste** : le prénom et le nom suffisent, puis **Enregistrer**. La personne complétera elle-même **Mes informations**.
+2. Copier le lien d'activation affiché et l'envoyer **à la personne seulement**. Ce lien n'apparaît que pour un administrateur.
+3. Pour saisir plusieurs personnes à la suite : **Ajouter un autre choriste** (administrateur, après avoir copié le lien) ou **Enregistrer et ajouter un autre**. La voix, le statut et la date d'adhésion sont conservés.
+4. Pour changer ses droits : **Utilisateurs → Commissions et accès** (administrateur).
 
 **Retirer un choriste** ferme aussitôt son accès, sans effacer son historique. Pour revenir en arrière : filtre **Fiches retirées**, puis **Rétablir la fiche**.
 
@@ -46,7 +54,7 @@ L'annulation d'une activité ou d'une célébration ne prévient personne automa
 
 - **Courriers** : enregistrer, confier à quelqu'un, suivre puis clôturer. Choisir la confidentialité **Confidentiel** pour que l'objet ne figure dans aucun message envoyé.
 - **Fiches de présence** : pointer les présents, puis **Finaliser la fiche**. C'est possible à partir du jour de l'événement. Une répétition qui possède une fiche ne peut plus être supprimée.
-- **Activités** : si une participation est demandée, chaque participant reçoit une échéance. Retirer un participant ou annuler l'activité efface ce qui n'est pas payé ; les paiements reçus restent.
+- **Activités** : l'intitulé, le type et la date suffisent. Le budget et la participation demandée sont dans **Ajouter des précisions**. Si une participation est demandée, chaque participant reçoit une échéance. Retirer un participant ou annuler l'activité efface ce qui n'est pas payé ; les paiements reçus restent.
 
 ## Trésorerie
 

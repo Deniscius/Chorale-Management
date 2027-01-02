@@ -72,7 +72,7 @@
             </div>
 
             <div class="grid grid-cols-2 gap-3 md:col-span-3">
-                <x-choice id="serviceId" wire:model.live="serviceId"
+                <x-choice id="serviceId" aria-label="Service" wire:model.live="serviceId"
                     class="form-select">
                     <option value="">Tous les services</option>
                     @foreach ($this->services as $service)
@@ -80,7 +80,7 @@
                     @endforeach
                 </x-choice>
 
-                <x-choice id="year" wire:model.live="year"
+                <x-choice id="year" aria-label="Année" wire:model.live="year"
                     class="form-select">
                     <option value="">Année</option>
                     @foreach ($this->years as $year)

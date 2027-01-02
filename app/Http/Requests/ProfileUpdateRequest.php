@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\User;
 use App\Rules\PersonName;
 use App\Rules\ReadableText;
+use App\Support\PhoneNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -20,6 +21,9 @@ class ProfileUpdateRequest extends FormRequest
         }
         if (is_string($this->input('email'))) {
             $this->merge(['email' => mb_strtolower(trim($this->input('email')))]);
+        }
+        if (is_string($this->input('phone'))) {
+            $this->merge(['phone' => PhoneNumber::fromInput($this->input('phone'))]);
         }
         if (is_string($this->input('username'))) {
             $this->merge(['username' => mb_strtolower(trim($this->input('username')))]);

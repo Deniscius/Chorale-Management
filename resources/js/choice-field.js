@@ -19,10 +19,12 @@ export function choiceField() {
             this.observer?.disconnect();
             window.visualViewport?.removeEventListener('resize', this.onViewport);
             window.visualViewport?.removeEventListener('scroll', this.onViewport);
-            this.$refs.native.form?.removeEventListener('reset', this.onReset);
+            this.$refs.native?.form?.removeEventListener('reset', this.onReset);
         },
         refresh() {
             const native = this.$refs.native;
+            // Le formulaire vient d'être refermé : il n'y a plus de liste à relire.
+            if (!native) return;
             this.options = [...native.options].map(option => ({
                 value: option.value, text: option.textContent.replace(/\s+/g, ' ').trim(),
                 group: option.parentElement.tagName === 'OPTGROUP' ? option.parentElement.label : '',

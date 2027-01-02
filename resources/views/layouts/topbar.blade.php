@@ -11,10 +11,11 @@
         <span class="text-xs font-medium text-slate-500">{{ now()->translatedFormat('l j F Y') }}</span>
     </div>
 
-    <a href="{{ route('dashboard') }}" wire:navigate aria-label="Revenir à l’accueil"
+    <a href="{{ route('dashboard') }}" wire:navigate
         class="help-control inline-flex min-w-0 items-center gap-2 rounded-xl py-2 font-semibold text-slate-800 hover:bg-slate-100 sm:px-3">
         <x-icon name="home" class="hidden h-6 w-6 sm:block" /><span class="hidden sm:inline">Accueil</span>
         <span class="topbar-brand sm:hidden"><span class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded"><x-chorale-logo icon-class="h-6 w-6" /></span><span class="line-clamp-2 break-words text-left text-sm leading-tight">{{ app(\App\Services\ChoraleIdentity::class)->name() }}</span></span>
+        <span class="sr-only">Revenir à l’accueil</span>
     </a>
     <div class="flex-1"></div>
 
@@ -82,12 +83,13 @@
     <x-dropdown align="right" width="48">
         <x-slot name="trigger">
             <button type="button" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'"
-                aria-label="Menu du compte"
+                title="Menu du compte"
                 class="flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
                 <span
                     class="flex h-9 w-9 items-center justify-center rounded-full bg-choir-100 text-sm font-semibold text-choir-900">
                     {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
                 </span>
+                <span class="sr-only">Menu du compte</span>
                 <span class="hidden min-w-0 md:block">
                     <span class="block truncate text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</span>
                     <span class="block truncate text-xs text-slate-500">{{ auth()->user()->role->label() }}</span>

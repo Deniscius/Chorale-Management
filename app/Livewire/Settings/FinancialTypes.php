@@ -150,6 +150,7 @@ class FinancialTypes extends Component
         $this->showTypeModal = true;
     }
 
+    #[On('close-type')]
     public function cancel(): void
     {
         $this->authorizeSettings();

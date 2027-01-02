@@ -8,7 +8,7 @@
             <p id="instruments-form-image-help" class="mt-1 text-xs text-slate-600">JPEG, PNG ou WebP, 5 Mo maximum. La photo reste privée dans l’espace de la chorale.</p>
             <x-input-error id="instruments-form-image-error" :messages="$errors->get('image')" class="mt-1" />
             <div wire:loading wire:target="image" class="mt-2 text-sm text-slate-600">Chargement de l’image…</div>
-            @if($image)
+            @if($image?->isPreviewable())
                 <img src="{{ $image->temporaryUrl() }}" alt="Nouvelle photo de l’instrument" class="mt-3 h-32 w-48 rounded-lg object-cover">
             @elseif($instrument?->image_path && !$remove_image)
                 <div class="mt-3 flex flex-wrap items-end gap-3">

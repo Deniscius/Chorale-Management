@@ -27,7 +27,7 @@
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <x-input name="username" label="Identifiant de connexion" :value="old('username', $user->username)" maxlength="50" pattern="[a-z0-9][a-z0-9._-]*" required autocomplete="username" autocapitalize="none" spellcheck="false" help="Minuscules, chiffres, points ou tirets. Conservez votre nouvel identifiant pour la prochaine connexion." />
                 <x-input name="email" label="Adresse e-mail" type="email" :value="old('email', $user->email)" maxlength="255" required autocomplete="email" />
-                <x-input name="phone" label="Téléphone" type="tel" :value="old('phone', $user->member?->phone)" maxlength="30" autocomplete="tel" help="Pour les SMS, utilisez un numéro international : +228 suivi des 8 chiffres au Togo." />
+                <x-input name="phone" label="Téléphone" type="tel" :value="old('phone', $user->member?->phone)" maxlength="30" autocomplete="tel" help="8 chiffres suffisent pour un numéro du Togo. Ajoutez l’indicatif pour un autre pays." />
                 <x-input name="address" label="Adresse" :value="old('address', $user->member?->address)" maxlength="255" autocomplete="street-address" />
             </div>
         </fieldset>

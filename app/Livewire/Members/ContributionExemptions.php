@@ -2,12 +2,14 @@
 
 namespace App\Livewire\Members;
 
+use App\Models\Contribution;
 use App\Models\ContributionExemption;
 use App\Models\Member;
 use App\Services\ContributionExemptionManager;
 use App\Services\FinancialCatalog;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 final class ContributionExemptions extends Component
@@ -46,6 +48,7 @@ final class ContributionExemptions extends Component
         $this->showModal = true;
     }
 
+    #[On('close-exemption')]
     public function cancel(): void
     {
         $this->resetValidation();
@@ -97,7 +100,7 @@ final class ContributionExemptions extends Component
     #[Computed]
     public function activityContributions()
     {
-        return \App\Models\Contribution::query()->with('activity:id,title,starts_at')->where('member_id', $this->member->id)->whereNotNull('activity_id')->where('paid_amount', '<=', 0)->get();
+        return Contribution::query()->with('activity:id,title,starts_at')->where('member_id', $this->member->id)->whereNotNull('activity_id')->where('paid_amount', '<=', 0)->get();
     }
 
     public function render()

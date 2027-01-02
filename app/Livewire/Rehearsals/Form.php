@@ -6,6 +6,7 @@ use App\Enums\EventStatus;
 use App\Enums\RehearsalType;
 use App\Enums\UserRole;
 use App\Livewire\Concerns\InteractsWithModule;
+use App\Livewire\Concerns\SuggestsPastValues;
 use App\Models\Rehearsal;
 use App\Models\Work;
 use Illuminate\Contracts\View\View;
@@ -18,6 +19,7 @@ use Livewire\Component;
 class Form extends Component
 {
     use InteractsWithModule;
+    use SuggestsPastValues;
 
     public const MODULE_KEY = UserRole::MODULE_LITURGIQUE;
 
@@ -85,6 +87,11 @@ class Form extends Component
             ]);
         } else {
             $this->date = today()->format('Y-m-d');
+            // Une répétition ressemble presque toujours à la précédente : on reprend ses horaires et son lieu.
+            $last = Rehearsal::query()->where('is_special', false)->latest('date')->latest('id')->first();
+            $this->starts_at = $last?->starts_at ? substr($last->starts_at, 0, 5) : null;
+            $this->ends_at = $last?->ends_at ? substr($last->ends_at, 0, 5) : null;
+            $this->venue = $last?->venue;
         }
     }
 
@@ -151,6 +158,13 @@ class Form extends Component
     public function statusOptions(): array
     {
         return EventStatus::options();
+    }
+
+    /** @return list<string> */
+    #[Computed]
+    public function knownVenues(): array
+    {
+        return $this->pastValues(Rehearsal::class, 'venue');
     }
 
     public function render(): View

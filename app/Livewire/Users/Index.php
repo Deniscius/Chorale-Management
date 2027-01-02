@@ -75,6 +75,7 @@ class Index extends Component
         $this->showForm = true;
     }
 
+    #[On('close-form')]
     public function closeForm(): void
     {
         $this->showForm = false;

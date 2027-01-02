@@ -59,3 +59,18 @@ Chaque règle ci-dessous est protégée par `tests/Feature/FunctionalAuditTest.p
 - **Limites de tentatives** : propres à chaque visiteur derrière Render grâce à `CLIENT_IP_HEADER`.
 
 Ces trois règles sont protégées par `RehearsalCancellationNoticeTest`, `CorrespondenceEmailNotificationTest` et `DeploymentProxyTest`.
+
+## Parcours et saisie — 2 janvier 2027
+
+Les neuf rôles ont été parcourus sur téléphone et sur ordinateur, sur une copie de démonstration.
+
+- **Activité sans participation** : un champ obligatoire masqué bloquait l'enregistrement sans message. Il n'est exigé que si une participation est demandée.
+- **Fenêtres** : celles des utilisateurs, des règles de contribution et des exonérations se ferment après enregistrement, avec la croix et avec Échap.
+- **Photo** : un fichier PDF choisi par erreur affiche un message au lieu d'une erreur 500.
+- **Liste des choristes** : le nom n'est un lien que pour les rôles autorisés à ouvrir le dossier.
+- **Messages d'erreur** : noms des champs en français.
+- **Fiches** : choristes, activités, œuvres, courriers, opérations, répétitions et célébrations réduites à l'essentiel.
+- **Listes** : une seule fenêtre de confirmation par page, donc des pages plus légères.
+- **Portail propriétaire sur téléphone** : liste des chorales en fiches, journal sans bande vide.
+
+Ces règles sont protégées par `ScreenQualityTest`, `confirm-dialog.test.js` et les parcours `mobile-forms.mjs` et `design.mjs`.

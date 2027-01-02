@@ -27,7 +27,8 @@ RUN --mount=type=secret,id=proxy_ca \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY --from=assets /build/public/build ./public/build
 # Vues préparées ici : le réveil du service et la première page sont plus rapides.
-# Les routes, elles, dépendent d'APP_KEY (adresses Livewire) : voir docker/entrypoint.sh.
+# Ne pas ajouter route:cache : les adresses de Livewire dépendent d'APP_KEY, inconnue ici,
+# et le faire au démarrage coûterait 2 à 3 s à chaque réveil pour environ 1 ms par page.
 RUN php artisan view:cache
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/php.ini /usr/local/etc/php/conf.d/chorale.ini

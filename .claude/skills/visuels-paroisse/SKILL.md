@@ -33,6 +33,15 @@ du jour, puis l'accorder à l'esprit de la fête.
 - Le texte doit rester bien contrasté : une couleur claire (or, jaune) sert au décor, pas aux petits textes.
 - Les visuels d'une même fête (couverture, programme, statut) partagent la même palette.
 
+## Le design varie aussi
+
+La commission a refusé une série où seules la couleur et l'image changeaient. Pour
+chaque fête, changer aussi la composition (centrée, en deux panneaux, en mosaïque,
+en colonnes, dans un cadre...) et la famille de lettres (bâton, à empattements,
+manuscrite). Partir d'une idée propre à la fête : le mot « Baptême » plongé dans
+l'eau, sept flammes pour les sept dons, quatre bougies datées pour l'Avent.
+Seuls l'en-tête officiel et la qualité de lecture restent constants.
+
 ## Préférences constantes
 
 - En-tête : logo de la commission, puis « ARCHIDIOCÈSE DE LOMÉ / PAROISSE SAINT PIERRE APÔTRE / DE BÈ-BASSADJI / COMMISSION MASS-MÉDIA ».

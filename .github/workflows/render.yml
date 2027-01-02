@@ -63,6 +63,13 @@ jobs:
           script=$(grep -o '/livewire-[^"]*\.js?[^"]*' /tmp/login.html | head -1)
           test -n "$script"
           curl --fail --silent "http://localhost:10000$script" > /dev/null
+          # Public page, sitemap and long-lived cache of the versioned assets.
+          curl --fail --silent http://localhost:10000/ > /tmp/home.html
+          grep -q 'rel="canonical"' /tmp/home.html
+          curl --fail --silent http://localhost:10000/sitemap.xml | grep -q '<loc>'
+          curl --fail --silent http://localhost:10000/robots.txt | grep -q '^Sitemap: '
+          style=$(grep -o '/build/assets/app-[^"]*\.css' /tmp/home.html | head -1)
+          curl --fail --silent --head "http://localhost:10000$style" | grep -qi 'cache-control: .*immutable'
           docker run --rm --network chorale-ci --env-file /tmp/chorale-ci.env chorale-production schedule
           docker run --rm --network chorale-ci --env-file /tmp/chorale-ci.env chorale-production php artisan queue:work database --once --stop-when-empty
       - name: Check first owner installation without demo branding

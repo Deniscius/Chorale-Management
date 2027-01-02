@@ -7,7 +7,7 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * La racine redirige vers le tableau de bord.
+     * Installation pour une seule chorale : pas de page de présentation.
      */
     public function test_the_application_redirects_to_the_dashboard(): void
     {

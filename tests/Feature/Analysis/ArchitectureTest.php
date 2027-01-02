@@ -31,6 +31,8 @@ class ArchitectureTest extends TestCase
      * @var list<string>
      */
     protected array $routesPubliques = [
+        // Page de présentation et fichiers destinés aux moteurs de recherche.
+        'home', 'robots', 'sitemap',
         'login',
         'password.request',
         'password.email',
